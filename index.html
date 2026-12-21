@@ -458,10 +458,9 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
   <div class="spbar"><i id="spFill"></i></div>
   <div class="spmsg" id="spMsg"><span id="spTxt">보안 점검을 시작합니다</span><span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i></span></div>
   <div class="spsec" id="spSec">
-   <div class="sph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.600V11c0 4.600-3 8.300-7 10-4-1.700-7-5.400-7-10V5.600z"/><path d="M8.800 12.200l2.300 2.300 4.200-4.600"/></svg><b>보안 점검</b><span id="spCnt">0 / 6</span></div>
+   <div class="sph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.600V11c0 4.600-3 8.300-7 10-4-1.700-7-5.400-7-10V5.600z"/><path d="M8.800 12.200l2.300 2.300 4.200-4.600"/></svg><b>보안 점검</b><span id="spCnt">0 / 5</span></div>
    <ul>
     <li id="sc-https"><i></i><span>보안 연결 (HTTPS)</span><em></em></li>
-    <li id="sc-origin"><i></i><span>정식 주소 확인</span><em></em></li>
     <li id="sc-frame"><i></i><span>다른 사이트 끼워넣기 차단</span><em></em></li>
     <li id="sc-data"><i></i><span>취합 데이터 연결</span><em></em></li>
     <li id="sc-log"><i></i><span>접속 로그 기록</span><em></em></li>
@@ -1173,7 +1172,7 @@ function spMsg(txt,cls){const m=$('spMsg');if(!m)return;$('spTxt').textContent=t
 const spWait=ms=>new Promise(r=>setTimeout(r,ms));
 function scRun(id){const li=$('sc-'+id);if(li)li.className='run'}
 function scRes(id,ok,txt){const li=$('sc-'+id);if(!li)return;li.className=ok?'ok':'no';li.querySelector('i').innerHTML=ic(ok?'check':'x');li.querySelector('em').textContent=txt||'';
- SP.n++;const f=$('spFill');if(f)f.style.width=Math.round(8+SP.n/6*92)+'%';const c=$('spCnt');if(c)c.textContent=SP.n+' / 6';if(!ok)SP.bad=true}
+ SP.n++;const f=$('spFill');if(f)f.style.width=Math.round(8+SP.n/5*92)+'%';const c=$('spCnt');if(c)c.textContent=SP.n+' / 5';if(!ok)SP.bad=true}
 function spClose(ok){if(SP.done)return;SP.done=true;const s=$('splash');if(!s)return;
   s.classList.add('spok');if(!ok)s.classList.add('bad');
   const open=()=>{const st=s.querySelector('.stage');if(st){const r=st.getBoundingClientRect();s.style.setProperty('--cx',(r.left+r.width/2)+'px');s.style.setProperty('--cy',(r.top+r.height/2)+'px')}
@@ -1190,20 +1189,19 @@ function spData(ok,msg){if(SP.data)return;SP.data=true;spDataRes({ok,msg})}
 /* 보안 점검: 실제로 확인한 결과만 한 줄씩 표시 */
 (async function spRunAll(){
  const host=location.hostname,local=/^(localhost|127\.0\.0\.1)$/.test(host);
- await spWait(900);
- scRun('https');spMsg('보안 연결을 확인하고 있습니다');await spWait(520);
+ await spWait(750);
+ scRun('https');spMsg('보안 점검을 하고 있습니다');await spWait(200);
  const sec=location.protocol==='https:';scRes('https',sec||local,sec?'암호화됨':local?'로컬 테스트':'암호화 안 됨');
- scRun('origin');spMsg('정식 주소인지 확인하고 있습니다');await spWait(520);
- const off=host==='cmjungspc-afk.github.io';scRes('origin',off||local,off?'정식 주소':local?'로컬 테스트':'다른 주소');
- scRun('frame');spMsg('화면 끼워넣기를 확인하고 있습니다');await spWait(520);
+ scRun('frame');await spWait(200);
  let top=false;try{top=self===self.top}catch(e){}scRes('frame',top,top?'정상':'다른 사이트 안');
  scRun('data');spMsg('취합 데이터에 연결하고 있습니다');
- const d=await spDataP;await spWait(300);scRes('data',d.ok,d.ok?(SAMPLE?'예시 데이터':DEMO?'데모':'실시간 연결'):(d.msg||'실패'));
+ const d=await spDataP;await spWait(150);scRes('data',d.ok,d.ok?(SAMPLE?'예시 데이터':DEMO?'데모':'실시간 연결'):(d.msg||'실패'));
  if(!d.ok){spMsg(d.msg||'데이터에 연결하지 못했어요','bad');try{drawWM()}catch(e){}await spWait(1300);spClose(false);return}
- scRun('log');spMsg('로그 기록 및 워터마크 생성 중입니다');
- const lg=await writeLog();SP.log=lg;await spWait(520);scRes('log',lg!==false,lg===null?'예시는 기록 안 함':lg?'기기 #'+DEV.slice(-4):'기록 실패');
- scRun('wm');await spWait(520);let wm=true;try{drawWM()}catch(e){wm=false}scRes('wm',wm,wm?'화면 전체 적용':'실패');
- await spWait(450);spMsg(SP.bad?'접속 완료 (점검 항목 확인 필요)':'접속 완료','fin');await spWait(350);spClose(wm);
+ scRun('log');spMsg('접속 로그를 기록하고 있습니다');
+ const lg=await writeLog();SP.log=lg;await spWait(200);scRes('log',lg!==false,lg===null?'예시는 기록 안 함':lg?'기기 #'+DEV.slice(-4):'기록 실패');
+ /* 마지막 워터마크만 천천히 */
+ scRun('wm');spMsg('기기 워터마크를 생성하고 있습니다');await spWait(1500);let wm=true;try{drawWM()}catch(e){wm=false}scRes('wm',wm,wm?'화면 전체 적용':'실패');
+ await spWait(500);spMsg(SP.bad?'접속 완료 (점검 항목 확인 필요)':'접속 완료','fin');await spWait(350);spClose(wm);
 })();
 setTimeout(()=>spData(false,'연결이 늦어지고 있어요'),9000);
 
@@ -1342,7 +1340,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='21';
+const VER='22';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
