@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XM취합봇 · 크리스마스 케이크 일일 취합</title>
+<meta name="claude:search" content="파리크라상 직영 매장의 크리스마스 케이크 일일 취합 앱. 12월 21~25일 날짜별로 매장이 케이크 12종의 재고·생산·온라인·오프라인 예약 수량을 입력하면 전 매장 취합표와 입력 현황이 실시간으로 갱신된다. 구글 시트 붙여넣기용 복사와 엑셀 저장을 지원한다.">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#b8121d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="XM취합봇">
+<script>try{var _t=localStorage.getItem('xmcount_theme');if(_t)document.documentElement.dataset.theme=_t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+/* 매장에서 한 손으로 숫자만 넣는 취합판 — 숫자가 주인공, 색은 구분(재고 초록·생산 금색·온라인 분홍·오프라인 파랑)에만 쓴다 */
+:root{color-scheme:dark;
+ --bg:light-dark(#f5f1ec,#141210);--panel:light-dark(#fff,#1f1c19);--panel2:light-dark(#faf7f3,#272320);
+ --ink:light-dark(#221a14,#f2ece6);--mute:light-dark(#6f6259,#a89d93);--line:light-dark(#e6ddd3,#39322d);
+ --red:#b8121d;--red2:light-dark(#a3111b,#ef5a62);
+ --stock:light-dark(#1d6b40,#55c585);--prod:light-dark(#96600a,#f0c252);--on:light-dark(#c8387a,#f087b3);--off:light-dark(#1f6fd0,#62a8f7);
+ --ok:light-dark(#1d6b40,#55c585);--warn:light-dark(#b45309,#f5a94a);--bad:light-dark(#b8121d,#ff7178);
+ --shadow:0 1px 2px rgba(0,0,0,.06),0 6px 20px rgba(0,0,0,.06)}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--off);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 머리 */
+header{background:var(--red);color:#fff;padding:12px 14px 12px;padding-top:max(12px,env(safe-area-inset-top))}
+.hwrap{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:10px;background:#fff;color:var(--red);display:grid;place-items:center;font-weight:900;font-size:15px;letter-spacing:-.5px;flex:none}
+.htitle{flex:1;line-height:1.2}
+.htitle b{display:block;font-size:17px;font-weight:900;letter-spacing:-.3px}
+.htitle span{font-size:12px;opacity:.85}
+.hbtn{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:18px;display:grid;place-items:center;flex:none}
+.hbtn:active{background:rgba(255,255,255,.3)}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.22);color:#fff;white-space:nowrap;flex:none}
+.sync i{width:8px;height:8px;border-radius:50%;background:#ffd76a}
+.sync[data-s=ok] i,.sync[data-s=saved] i{background:#6ee7a0}
+.sync[data-s=saving] i{background:#ffd76a;animation:pulse 1s infinite}
+.sync[data-s=offline] i,.sync[data-s=denied] i,.sync[data-s=fail] i{background:#fff;box-shadow:0 0 0 2px #ff9aa0}
+@keyframes pulse{50%{opacity:.3}}
+
+/* 탭 */
+.tabs{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tabs div{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 12px}
+.tab{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:15px;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+main{max-width:1100px;margin:0 auto;padding:12px}
+.banner{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--bad) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);font-size:14px;font-weight:500}
+.banner b{color:var(--bad)}
+.banner.demo{background:color-mix(in srgb,var(--warn) 14%,var(--panel));border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+
+/* 날짜 칩 */
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.day{height:54px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;position:relative}
+.day b{font-size:18px;font-weight:900}
+.day span{font-size:11px;color:var(--mute);font-weight:500}
+.day[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.day[aria-pressed=true] span{color:rgba(255,255,255,.85)}
+.day.today::after{content:"오늘";position:absolute;top:-7px;right:-3px;font-size:10px;font-weight:700;background:var(--prod);color:#1a1408;padding:1px 6px;border-radius:999px}
+
+/* 매장 선택 */
+.storebtn{width:100%;height:60px;border-radius:16px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;padding:0 16px;margin-bottom:10px;text-align:left}
+.storebtn small{display:block;font-size:11px;color:var(--mute);font-weight:500;line-height:1.2}
+.storebtn b{display:block;font-size:19px;font-weight:900;letter-spacing:-.3px;line-height:1.25}
+.storebtn .chev{margin-left:auto;font-size:13px;font-weight:700;color:var(--red2);border:1px solid color-mix(in srgb,var(--red2) 40%,transparent);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.pin{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--red) 16%,transparent);display:grid;place-items:center;font-size:17px;flex:none}
+
+/* 입력 표 */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:clip}
+.grid{display:grid;grid-template-columns:minmax(92px,1fr) repeat(4,minmax(46px,84px));gap:0 5px;padding:0 10px;align-items:center}
+.gh{position:sticky;top:61px;z-index:20;background:var(--panel2);border-bottom:1px solid var(--line);padding-top:8px;padding-bottom:8px;font-size:12px;font-weight:700;color:var(--mute)}
+.gh span.c{text-align:center;padding:5px 0;border-radius:8px;font-size:13px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.c-stock{--c:var(--stock)}.c-prod{--c:var(--prod)}.c-on{--c:var(--on)}.c-off{--c:var(--off)}
+.gr{min-height:52px;border-bottom:1px solid var(--line)}
+.gr .nm{font-weight:700;font-size:15px;letter-spacing:-.3px;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;padding:4px 0}
+.cell{width:100%;height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);text-align:center;font-size:17px;font-weight:700;padding:0;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield;caret-color:var(--c)}
+.cell::placeholder{color:color-mix(in srgb,var(--mute) 45%,transparent);font-weight:400}
+.cell:focus{outline:0;border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent);background:var(--panel)}
+.cell.has{border-color:color-mix(in srgb,var(--c) 55%,var(--line));background:color-mix(in srgb,var(--c) 9%,var(--bg))}
+.cell.flash{animation:flash 1.2s}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--prod)}100%{box-shadow:0 0 0 3px transparent}}
+.gf{background:var(--panel2);padding-top:10px;padding-bottom:10px;font-weight:900}
+.gf .s{text-align:center;font-size:17px;color:var(--c)}
+.gz{padding-top:8px;padding-bottom:10px;background:var(--panel2);border-top:1px dashed var(--line);font-size:12px;color:var(--mute);font-weight:500}
+.zbtn{height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-size:12px;font-weight:700;color:var(--mute);padding:0}
+.zbtn:active{background:var(--line)}
+.hint{font-size:13px;color:var(--mute);margin:12px 4px 0}
+
+/* 취합표 */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tile{border-radius:14px;border:1.5px solid var(--line);background:var(--panel);padding:9px 4px 8px;text-align:center;line-height:1.2}
+.tile small{display:block;font-size:12px;font-weight:700;color:var(--c)}
+.tile b{display:block;font-size:21px;font-weight:900;margin-top:2px}
+.tile[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--panel));box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 25%,transparent)}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.btn{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;white-space:nowrap}
+.btn:active{transform:translateY(1px);background:var(--panel2)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri:active{background:#9c0f19}
+.btn.pri.alt{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.pri.alt:active{background:var(--mute)}
+.btn:disabled{opacity:.6}
+.btn .ic{font-size:15px}
+.acts.two{grid-template-columns:1fr 1fr}
+.acts.two .pri{height:52px;font-size:15px}
+.twrap{overflow:auto;max-height:calc(100dvh - 74px);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+th,td{padding:10px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+thead th{position:sticky;top:0;z-index:3;background:var(--panel2);font-size:12px;font-weight:700;color:var(--mute);white-space:normal;word-break:break-all;min-width:46px;line-height:1.2;vertical-align:bottom}
+tbody th,thead th:first-child{position:sticky;left:0;z-index:2;background:var(--panel);text-align:left;font-weight:700;min-width:100px;max-width:124px;white-space:normal;word-break:keep-all;border-right:1px solid var(--line);padding-left:12px}
+thead th:first-child{z-index:4;background:var(--panel2)}
+tr.tot th,tr.tot td{position:sticky;top:var(--hh,40px);z-index:3;background:color-mix(in srgb,var(--c) 14%,var(--panel));font-weight:900;color:var(--c)}
+tr.tot th{z-index:5}
+td.sum,th.sum{font-weight:900;border-left:1px solid var(--line)}
+td.z{color:var(--mute)}
+td.e{color:color-mix(in srgb,var(--mute) 40%,transparent)}
+tbody tr.row{cursor:pointer}
+tbody tr.row:active th,tbody tr.row:active td{background:var(--panel2)}
+tr.none th{color:var(--mute);font-weight:500}
+
+/* 입력 현황 */
+.prog{padding:14px 16px;margin-bottom:10px}
+.prog .top{display:flex;align-items:baseline;gap:8px}
+.prog .top b{font-size:26px;font-weight:900}
+.prog .top span{color:var(--mute);font-size:13px}
+.bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:999px;transition:width .3s}
+.srow{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.srow:last-child{border-bottom:0}
+.srow:active{background:var(--panel2)}
+.srow .n{flex:1;font-weight:700;word-break:keep-all;line-height:1.25}
+.srow .n small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+.pills{display:flex;gap:4px;flex:none}
+.pill{width:38px;height:26px;border-radius:8px;font-size:11px;font-weight:700;display:grid;place-items:center;border:1px dashed var(--line);color:color-mix(in srgb,var(--mute) 60%,transparent)}
+.pill.on{border:0;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+.done{font-size:12px;font-weight:900;color:var(--ok);width:18px;text-align:center;flex:none}
+
+/* 매장 고르기 */
+dialog{border:0;padding:0;background:var(--panel);color:var(--ink);border-radius:20px 20px 0 0;width:100%;max-width:560px;margin:auto auto 0;max-height:86dvh;box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+@media (min-width:600px){dialog{border-radius:20px;margin:auto}}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dh{position:sticky;top:0;background:var(--panel);display:flex;align-items:center;padding:14px 16px 10px;border-bottom:1px solid var(--line);z-index:1}
+.dh b{flex:1;font-size:17px;font-weight:900}
+.x{width:38px;height:38px;border-radius:50%;border:0;background:var(--panel2);font-size:16px}
+.slist{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px calc(16px + env(safe-area-inset-bottom))}
+.sopt{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:15px;padding:6px 10px;word-break:keep-all;line-height:1.25}
+.sopt[aria-current=true]{background:var(--red);border-color:var(--red);color:#fff}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:380px){.grid{gap:0 4px;padding:0 8px;grid-template-columns:minmax(86px,1fr) repeat(4,minmax(42px,84px))}.gr .nm{font-size:14px}.sync{padding:6px 8px}.htitle span{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="hwrap">
+  <div class="logo" aria-hidden="true">XM</div>
+  <div class="htitle"><b>XM취합봇</b><span>크리스마스 케이크 일일 취합</span></div>
+  <div class="sync" id="sync" data-s="loading" role="status"><i></i><span id="syncT">연결 중…</span></div>
+  <button class="hbtn" id="themeBtn" aria-label="밝은 화면/어두운 화면 바꾸기">☀</button>
+ </div>
+</header>
+
+<nav class="tabs"><div role="tablist">
+ <button class="tab" role="tab" data-v="in" aria-selected="true">입력</button>
+ <button class="tab" role="tab" data-v="sum" aria-selected="false">취합표</button>
+ <button class="tab" role="tab" data-v="st" aria-selected="false">입력 현황</button>
+</div></nav>
+
+<main>
+ <div class="banner" id="banner" hidden></div>
+ <div class="days" id="days"></div>
+
+ <!-- 입력 -->
+ <section id="v-in">
+  <button class="storebtn" id="storeBtn" aria-haspopup="dialog">
+   <span class="pin" aria-hidden="true">📍</span>
+   <span><small>입력 중인 매장</small><b id="storeName">매장 선택</b></span>
+   <span class="chev">매장 바꾸기</span>
+  </button>
+  <div class="card" id="gridCard"></div>
+  <p class="hint">숫자를 넣으면 자동으로 저장되고, 다른 사람 화면에도 바로 반영돼요. 엔터(다음)를 누르면 아래 칸으로 넘어가요.</p>
+ </section>
+
+ <!-- 취합표 -->
+ <section id="v-sum" hidden>
+  <div class="tiles" id="tiles"></div>
+  <div class="acts two">
+   <button class="btn pri" id="xlsxBtn"><span class="ic" aria-hidden="true">⬇</span><span class="lb">엑셀 다운</span></button>
+   <button class="btn pri alt" id="imgBtn"><span class="ic" aria-hidden="true">⬇</span><span class="lb">이미지 다운</span></button>
+   <button class="btn" id="copyNum">숫자만 복사</button>
+   <button class="btn" id="copyAll">표 전체 복사</button>
+  </div>
+  <div class="card"><div class="twrap" id="twrap"></div></div>
+  <p class="hint"><b>엑셀 다운</b>은 21~25일 전체(탭 20개), <b>이미지 다운</b>은 지금 보고 있는 날짜·구분 표 한 장이에요. <b>숫자만 복사</b>는 구글 시트 취합표의 첫 매장·첫 케이크 칸(B3)에 그대로 붙여넣을 수 있어요. 매장 줄을 누르면 그 매장 입력 화면으로 가요.</p>
+ </section>
+
+ <!-- 입력 현황 -->
+ <section id="v-st" hidden>
+  <div class="card prog">
+   <div class="top"><b class="num" id="pgN">0/23</b><span id="pgT">매장 입력 완료</span></div>
+   <div class="bar"><i id="pgBar" style="width:0"></i></div>
+  </div>
+  <div class="acts" style="grid-template-columns:1fr"><button class="btn" id="copyMiss">미입력 매장 이름 복사</button></div>
+  <div class="card" id="stList"></div>
+  <p class="hint">구분(재고·생산·온라인·오프라인)에 숫자가 하나라도 들어가면 불이 켜져요. 넷 다 켜지면 완료(✓)예요.</p>
+ </section>
+</main>
+
+<dialog id="storeDlg" aria-label="매장 고르기">
+ <div class="dh"><b>매장 고르기</b><button class="x" id="dlgX" aria-label="닫기">✕</button></div>
+ <div class="slist" id="slist"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ───────── 기준 데이터 (구글 시트 순서 그대로) ───────── */
+const FIREBASE_CONFIG={apiKey:"AIzaSyDQc581uTIftCreCMgXrG46-7CX1_kGFKs",authDomain:"ichon-schedule.firebaseapp.com",projectId:"ichon-schedule",storageBucket:"ichon-schedule.firebasestorage.app",messagingSenderId:"156976976207",appId:"1:156976976207:web:ea6c92532387681f5b353a"};
+const COLLECTION='xmcount';
+const STORE_NAMES=['반포서래','서울역','도곡','교대역','분당정자','여의도2호','광화문','올림픽공원','삼성역','서울대병원','이대서울병원','여의도 현대백화점','동탄 롯데백화점','예술의전당','이촌','인천롯데백화점','신세계백화점본점','인천공항 T2 랜드사이드','한남점','강남역','원그로브','목동현대백화점','판교현대백화점'];
+const CAKE_NAMES=['트리','회전목마','초대장','폴라베어','꼬마눈사람','초코나무숲','초코생크림','화이트생크림','딸기리스','그린리스','보석상자','타르트'];
+const pad=n=>String(n).padStart(2,'0');
+const STORES=STORE_NAMES.map((n,i)=>({id:'s'+pad(i+1),n}));
+const CAKES=CAKE_NAMES.map((n,i)=>({id:'c'+pad(i+1),n}));
+const DAYS=[{d:'21',w:'월'},{d:'22',w:'화'},{d:'23',w:'수'},{d:'24',w:'목'},{d:'25',w:'금'}];
+const CATS=[{k:'stock',n:'재고',s:'재고'},{k:'prod',n:'생산',s:'생산'},{k:'on',n:'온라인',s:'온'},{k:'off',n:'오프라인',s:'오프'}];
+const DEFAULT_STORE='s15'; // 이촌
+
+/* ───────── 상태 ───────── */
+const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);
+const DEMO=qs.get('demo')==='1';
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let DATA={};            // DATA[매장id]={v:{날짜:{구분:{케이크id:수량}}},t:{날짜:{구분:수정시각}}}
+let LOADED=false;
+const now=new Date();
+const TODAY=(now.getFullYear()===2026&&now.getMonth()===11)?String(now.getDate()):'';
+let day=DAYS.some(x=>x.d===TODAY)?TODAY:'21';
+let store=(()=>{const p=qs.get('s'),k=ls.get('xmcount_store');return STORES.some(s=>s.id===p)?p:STORES.some(s=>s.id===k)?k:DEFAULT_STORE})();
+let view='in', cat='stock';
+const val=(sid,d,k,cid)=>{const n=DATA[sid]?.v?.[d]?.[k]?.[cid];return typeof n==='number'&&isFinite(n)?n:undefined};
+const entered=(sid,d,k)=>CAKES.some(c=>val(sid,d,k,c.id)!==undefined);
+const storeName=id=>STORES.find(s=>s.id===id)?.n||'';
+
+/* ───────── 저장소: Firebase(실시간) / 데모(이 기기) ───────── */
+function fireBackend(){
+ let col;
+ return{
+  start(onData,onState){
+   try{firebase.initializeApp(FIREBASE_CONFIG);col=firebase.firestore().collection(COLLECTION)}catch(e){onState('fail');return}
+   const slow=setTimeout(()=>{if(!LOADED)onState('slow')},10000);
+   col.onSnapshot({includeMetadataChanges:true},sn=>{
+    clearTimeout(slow);const o={};sn.forEach(d=>{o[d.id]=d.data()||{}});onData(o);
+    onState(sn.metadata.hasPendingWrites?(navigator.onLine?'saving':'offline'):(sn.metadata.fromCache&&!navigator.onLine?'offline':'ok'));
+   },e=>{clearTimeout(slow);onState(e&&e.code==='permission-denied'?'denied':'fail')});
+  },
+  write(sid,d,k,vals){
+   const F=firebase.firestore.FieldValue,m={};
+   for(const c in vals)m[c]=vals[c]==null?F.delete():vals[c];
+   return col.doc(sid).set({v:{[d]:{[k]:m}},t:{[d]:{[k]:Date.now()}},at:F.serverTimestamp()},{merge:true});
+  }
+ };
+}
+function demoBackend(){
+ const KEY='xmcount_demo';let cb;const ch=('BroadcastChannel'in self)?new BroadcastChannel(KEY):null;
+ const load=()=>{try{return JSON.parse(ls.get(KEY)||'{}')}catch(e){return{}}};
+ return{
+  start(onData,onState){cb=onData;setTimeout(()=>{onData(load());onState('ok')},60);if(ch)ch.onmessage=()=>onData(load())},
+  write(sid,d,k,vals){
+   const o=load(),s=o[sid]||(o[sid]={v:{},t:{}});s.v=s.v||{};s.t=s.t||{};
+   const m=((s.v[d]||(s.v[d]={}))[k])||(s.v[d][k]={});
+   for(const c in vals){if(vals[c]==null)delete m[c];else m[c]=vals[c]}
+   (s.t[d]||(s.t[d]={}))[k]=Date.now();
+   ls.set(KEY,JSON.stringify(o));cb(o);if(ch)ch.postMessage(1);
+   return new Promise(r=>setTimeout(r,120));
+  }
+ };
+}
+const backend=DEMO?demoBackend():fireBackend();
+
+/* ───────── 연결 상태 표시 ───────── */
+const SYNC={loading:'연결 중…',ok:'실시간 연결',saving:'저장 중…',saved:'저장됨',offline:'오프라인',denied:'저장 불가',fail:'연결 실패',slow:'연결 지연'};
+let syncState='loading',savedTimer,lastWasSaving=false;
+function setSync(s){
+ if(s==='ok'&&lastWasSaving){s='saved';clearTimeout(savedTimer);savedTimer=setTimeout(()=>{if(syncState==='saved')setSync('ok')},1600)}
+ lastWasSaving=(s==='saving');
+ if(syncState==='denied'&&s!=='denied')return; // 권한 문제는 계속 보여 준다
+ syncState=s;$('sync').dataset.s=s;$('syncT').textContent=DEMO&&s==='ok'?'데모':SYNC[s]||s;
+ const b=$('banner');
+ if(s==='denied'){b.hidden=false;b.className='banner';b.innerHTML='<b>저장이 막혀 있어요.</b> Firebase 콘솔 → Firestore Database → 규칙에 <b>xmcount</b> 허용 규칙을 추가해야 해요. 지금 넣은 숫자는 저장되지 않아요.'}
+ else if(s==='fail'){b.hidden=false;b.className='banner';b.innerHTML='<b>서버에 연결하지 못했어요.</b> 인터넷 연결을 확인하고 새로고침해 주세요.'}
+ else if(s==='offline'){b.hidden=false;b.className='banner demo';b.innerHTML='<b>오프라인이에요.</b> 넣은 숫자는 이 화면을 열어 둔 채 다시 연결되면 저장돼요.'}
+ else if(DEMO){b.hidden=false;b.className='banner demo';b.innerHTML='<b>데모 모드</b> — 이 기기에만 저장되는 연습 화면이에요.'}
+ else b.hidden=true;
+}
+addEventListener('offline',()=>setSync('offline'));
+addEventListener('online',()=>{if(syncState==='offline')setSync('ok')});
+
+let toastT;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ───────── 저장 (칸마다 0.4초 모아서 한 번) ───────── */
+const timers=new Map(), dirty=new Map(); // key=매장|날짜|구분|케이크
+const keyOf=(sid,d,k,cid)=>[sid,d,k,cid].join('|');
+function send(sid,d,k,vals){
+ setSync('saving');
+ return backend.write(sid,d,k,vals).then(()=>{if(DEMO)setSync('ok')}).catch(e=>{
+  if(e&&e.code==='permission-denied'){setSync('denied');toast('저장이 막혀 있어요 (권한 없음)')}
+  else{toast('저장하지 못했어요. 다시 시도해 주세요')}
+ });
+}
+function queue(sid,d,k,cid,v){
+ const key=keyOf(sid,d,k,cid);dirty.set(key,v);clearTimeout(timers.get(key));
+ timers.set(key,setTimeout(()=>flush(key),400));
+}
+function flush(key){
+ if(!dirty.has(key))return;clearTimeout(timers.get(key));timers.delete(key);
+ const v=dirty.get(key);dirty.delete(key);const[sid,d,k,cid]=key.split('|');
+ if(val(sid,d,k,cid)===(v==null?undefined:v))return; // 바뀐 게 없으면 보내지 않는다
+ send(sid,d,k,{[cid]:v});
+}
+function flushAll(){[...dirty.keys()].forEach(flush)}
+addEventListener('pagehide',flushAll);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll()});
+
+/* ───────── 날짜 칩 ───────── */
+function renderDays(){
+ $('days').innerHTML=DAYS.map(x=>`<button class="day${x.d===TODAY?' today':''}" data-d="${x.d}" aria-pressed="${x.d===day}"><b class="num">${x.d}일</b><span>${x.w}요일</span></button>`).join('');
+}
+$('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b||b.dataset.d===day)return;flushAll();day=b.dataset.d;renderDays();buildGrid();render()});
+
+/* ───────── 입력 화면 ───────── */
+function buildGrid(){
+ $('storeName').textContent=storeName(store);
+ let h=`<div class="grid gh"><span>12월 ${day}일</span>${CATS.map(c=>`<span class="c c-${c.k}">${c.n}</span>`).join('')}</div>`;
+ CAKES.forEach((ck,i)=>{
+  h+=`<div class="grid gr"><span class="nm">${ck.n}</span>${CATS.map((c,j)=>`<input class="cell c-${c.k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="next" placeholder="–" data-k="${c.k}" data-c="${ck.id}" data-i="${j*CAKES.length+i}" aria-label="${ck.n} ${c.n}">`).join('')}</div>`;
+ });
+ h+=`<div class="grid gf"><span>합계</span>${CATS.map(c=>`<span class="s num c-${c.k}" id="sum-${c.k}">0</span>`).join('')}</div>`;
+ h+=`<div class="grid gz"><span>빈칸을 0으로</span>${CATS.map(c=>`<button class="zbtn" data-z="${c.k}" aria-label="${c.n} 빈칸을 0으로 채우기">0 채움</button>`).join('')}</div>`;
+ $('gridCard').innerHTML=h;
+ syncGrid(false);
+}
+function syncGrid(flash){
+ const act=document.activeElement;
+ $('gridCard').querySelectorAll('.cell').forEach(inp=>{
+  const k=inp.dataset.k,c=inp.dataset.c;
+  if(inp!==act&&!dirty.has(keyOf(store,day,k,c))){
+   const v=val(store,day,k,c),s=v===undefined?'':String(v);
+   if(inp.value!==s){inp.value=s;if(flash&&LOADED){inp.classList.remove('flash');void inp.offsetWidth;inp.classList.add('flash')}}
+  }
+  inp.classList.toggle('has',inp.value!=='');
+ });
+ gridSums();
+}
+function gridSums(){
+ CATS.forEach(c=>{let t=0;$('gridCard').querySelectorAll(`.cell[data-k="${c.k}"]`).forEach(i=>{t+=Number(i.value)||0});$('sum-'+c.k).textContent=t.toLocaleString()});
+}
+const gc=$('gridCard');
+gc.addEventListener('input',e=>{
+ const inp=e.target;if(!inp.classList.contains('cell'))return;
+ const clean=inp.value.replace(/[^0-9]/g,'').slice(0,4);if(clean!==inp.value)inp.value=clean;
+ inp.classList.toggle('has',clean!=='');gridSums();
+ queue(store,day,inp.dataset.k,inp.dataset.c,clean===''?null:Number(clean));
+});
+gc.addEventListener('focusin',e=>{if(e.target.classList.contains('cell')){try{e.target.select()}catch(_){}}});
+gc.addEventListener('focusout',e=>{const inp=e.target;if(!inp.classList.contains('cell'))return;
+ if(inp.value!=='')inp.value=String(Number(inp.value)); // 007 → 7
+ flush(keyOf(store,day,inp.dataset.k,inp.dataset.c))});
+gc.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||!e.target.classList.contains('cell'))return;e.preventDefault();
+ const nx=gc.querySelector(`.cell[data-i="${Number(e.target.dataset.i)+1}"]`);if(nx)nx.focus();else e.target.blur();
+});
+gc.addEventListener('click',e=>{
+ const b=e.target.closest('.zbtn');if(!b)return;const k=b.dataset.z,vals={};
+ CAKES.forEach(c=>{const inp=gc.querySelector(`.cell[data-k="${k}"][data-c="${c.id}"]`);if(inp.value===''){vals[c.id]=0;inp.value='0';inp.classList.add('has')}});
+ const n=Object.keys(vals).length,nm=CATS.find(c=>c.k===k).n;
+ if(!n){toast(`${nm}에 빈칸이 없어요`);return}
+ send(store,day,k,vals);toast(`${nm} 빈칸 ${n}개를 0으로 채웠어요`);gridSums();
+});
+
+/* ───────── 매장 고르기 ───────── */
+const dlg=$('storeDlg');
+function openStores(){
+ $('slist').innerHTML=STORES.map(s=>`<button class="sopt" data-s="${s.id}" aria-current="${s.id===store}">${s.n}</button>`).join('');
+ dlg.showModal();
+}
+$('storeBtn').addEventListener('click',openStores);
+$('dlgX').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{
+ if(e.target===dlg){dlg.close();return}
+ const b=e.target.closest('.sopt');if(!b)return;setStore(b.dataset.s);dlg.close();
+});
+function setStore(id){flushAll();store=id;ls.set('xmcount_store',id);buildGrid()}
+
+/* ───────── 취합표 ───────── */
+function total(d,k,cid){let t=0,any=false;STORES.forEach(s=>{const v=val(s.id,d,k,cid);if(v!==undefined){t+=v;any=true}});return any?t:undefined}
+function renderTiles(){
+ $('tiles').innerHTML=CATS.map(c=>{let t=0;CAKES.forEach(ck=>{t+=total(day,c.k,ck.id)||0});
+  return `<button class="tile c-${c.k}" data-k="${c.k}" aria-pressed="${c.k===cat}"><small>${c.n}</small><b class="num">${t.toLocaleString()}</b></button>`}).join('');
+}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;cat=b.dataset.k;renderSum()});
+function matrix(d,k){ // 구글 시트와 같은 모양: 매장 줄 × 케이크 칸 (+합계)
+ return STORES.map(s=>{const r=CAKES.map(c=>val(s.id,d,k,c.id));const has=r.some(v=>v!==undefined);return{s,r,has,sum:r.reduce((a,v)=>a+(v||0),0)}});
+}
+function renderSum(){
+ renderTiles();
+ const c=CATS.find(x=>x.k===cat),rows=matrix(day,cat);
+ const colT=CAKES.map((_,i)=>rows.reduce((a,r)=>a+(r.r[i]||0),0)),grand=colT.reduce((a,b)=>a+b,0);
+ const td=v=>v===undefined?'<td class="e">·</td>':`<td${v===0?' class="z"':''}>${v.toLocaleString()}</td>`;
+ let h=`<table class="c-${cat}"><thead><tr><th>${day}일 ${c.n}</th>${CAKES.map(x=>`<th>${x.n}</th>`).join('')}<th class="sum">합계</th></tr></thead><tbody>`;
+ h+=`<tr class="tot"><th>전체 합계</th>${colT.map(v=>`<td>${v.toLocaleString()}</td>`).join('')}<td class="sum">${grand.toLocaleString()}</td></tr>`;
+ rows.forEach(r=>{h+=`<tr class="row${r.has?'':' none'}" data-s="${r.s.id}"><th>${r.s.n}</th>${r.r.map(td).join('')}<td class="sum${r.has?'':' e'}">${r.has?r.sum.toLocaleString():'·'}</td></tr>`});
+ h+='</tbody></table>';
+ const w=$('twrap'),sl=w.scrollLeft,st=w.scrollTop;w.innerHTML=h;w.scrollLeft=sl;w.scrollTop=st;
+ const th=w.querySelector('thead th');if(th)w.style.setProperty('--hh',th.offsetHeight+'px');
+}
+$('twrap').addEventListener('click',e=>{const tr=e.target.closest('tr.row');if(!tr)return;setStore(tr.dataset.s);go('in');scrollTo({top:0})});
+
+function tsv(withHead){
+ const c=CATS.find(x=>x.k===cat),rows=matrix(day,cat);
+ const body=rows.map(r=>(withHead?[r.s.n]:[]).concat(r.r.map(v=>v===undefined?'':v)).concat(withHead?[r.sum]:[]).join('\t'));
+ if(!withHead)return body.join('\n');
+ const colT=CAKES.map((_,i)=>rows.reduce((a,r)=>a+(r.r[i]||0),0));
+ return [[`${day}일 ${c.n}`,...CAKE_NAMES,'합계'].join('\t'),...body,['합계',...colT,colT.reduce((a,b)=>a+b,0)].join('\t')].join('\n');
+}
+async function copy(text,msg){
+ try{await navigator.clipboard.writeText(text)}
+ catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();if(!ok){toast('복사하지 못했어요');return}}
+ toast(msg);
+}
+const catName=()=>CATS.find(x=>x.k===cat).n;
+$('copyNum').addEventListener('click',()=>copy(tsv(false),`${day}일 ${catName()} 숫자를 복사했어요 · 시트 B3에 붙여넣기`));
+$('copyAll').addEventListener('click',()=>copy(tsv(true),`${day}일 ${catName()} 표를 복사했어요`));
+
+/* 엑셀: 구글 시트처럼 '21일 재고' 식의 탭 20개 */
+function sheetRows(d,k){
+ const c=CATS.find(x=>x.k===k),rows=matrix(d,k);
+ const colT=CAKES.map((_,i)=>rows.reduce((a,r)=>a+(r.r[i]||0),0));
+ return [[`${d}일 ${c.n}`,...CAKE_NAMES,'합계'],...rows.map(r=>[r.s.n,...r.r.map(v=>v===undefined?null:v),r.sum]),['합계',...colT,colT.reduce((a,b)=>a+b,0)]];
+}
+function loadXLSX(){return new Promise((res,rej)=>{if(self.XLSX)return res();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>res();s.onerror=rej;document.head.appendChild(s)})}
+$('xlsxBtn').addEventListener('click',async()=>{
+ const b=$('xlsxBtn'),lb=b.querySelector('.lb');b.disabled=true;lb.textContent='만드는 중…';
+ try{
+  await loadXLSX();const wb=XLSX.utils.book_new();
+  DAYS.forEach(x=>CATS.forEach(c=>{const ws=XLSX.utils.aoa_to_sheet(sheetRows(x.d,c.k));ws['!cols']=[{wch:22},...CAKES.map(()=>({wch:11})),{wch:8}];XLSX.utils.book_append_sheet(wb,ws,`${x.d}일 ${c.n}`)}));
+  const p=n=>String(n).padStart(2,'0'),t=new Date();
+  XLSX.writeFile(wb,`크리스마스 케익 취합_${p(t.getMonth()+1)}${p(t.getDate())}_${p(t.getHours())}${p(t.getMinutes())}.xlsx`);
+  toast('엑셀 파일을 받았어요 (날짜·구분별 탭 20개)');
+ }catch(e){toast('엑셀을 만들지 못했어요. 표 전체 복사를 써 주세요')}
+ b.disabled=false;lb.textContent='엑셀 다운';
+});
+
+/* 이미지: 지금 보고 있는 날짜·구분의 취합표 전체를 PNG 한 장으로 (카톡 공유용, 항상 밝은 바탕) */
+const IMG_COL={stock:'#1d6b40',prod:'#96600a',on:'#c8387a',off:'#1f6fd0'};
+function drawTable(){
+ const c=CATS.find(x=>x.k===cat),rows=matrix(day,cat),acc=IMG_COL[cat];
+ const colT=CAKES.map((_,i)=>rows.reduce((a,r)=>a+(r.r[i]||0),0)),grand=colT.reduce((a,b)=>a+b,0);
+ const P=28,W0=200,WC=84,WS=88,HT=86,HH=50,HR=40,S=2;
+ const W=P*2+W0+WC*CAKES.length+WS,H=P+HT+HH+HR*(rows.length+1)+P+26;
+ const cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const g=cv.getContext('2d');g.scale(S,S);
+ const F=(w,px)=>`${w} ${px}px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif`;
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ g.fillStyle='#b8121d';g.fillRect(0,0,W,8);
+ g.textBaseline='middle';g.textAlign='left';g.fillStyle='#221a14';g.font=F(900,28);g.fillText(`12월 ${day}일 ${c.n} 취합`,P,P+30);
+ const t=new Date(),p2=n=>String(n).padStart(2,'0'),done=rows.filter(r=>r.has).length;
+ g.font=F(500,15);g.fillStyle='#6f6259';g.fillText(`크리스마스 케이크 · 입력 ${done}/${rows.length}개 매장 · ${t.getMonth()+1}/${t.getDate()} ${p2(t.getHours())}:${p2(t.getMinutes())} 기준`,P,P+64);
+ g.textAlign='right';g.font=F(900,30);g.fillStyle=acc;g.fillText(`합계 ${grand.toLocaleString()}`,W-P,P+34);
+ let y=P+HT;const x0=P,xc=i=>P+W0+WC*i,xs=P+W0+WC*CAKES.length;
+ g.fillStyle='#f3ede6';g.fillRect(x0,y,W-P*2,HH);
+ g.font=F(700,14);g.fillStyle='#4a3f37';g.textAlign='left';g.fillText('매장',x0+14,y+HH/2);g.textAlign='center';
+ CAKES.forEach((k,i)=>g.fillText(k.n,xc(i)+WC/2,y+HH/2));g.fillText('합계',xs+WS/2,y+HH/2);y+=HH;
+ rows.forEach((r,ri)=>{
+  if(ri%2){g.fillStyle='#faf7f3';g.fillRect(x0,y,W-P*2,HR)}
+  g.textAlign='left';g.font=F(r.has?700:500,15);g.fillStyle=r.has?'#221a14':'#a89d93';g.fillText(r.s.n,x0+14,y+HR/2);
+  g.textAlign='center';
+  r.r.forEach((v,i)=>{if(v===undefined)return;g.font=F(v?700:400,16);g.fillStyle=v?'#221a14':'#b5aaa0';g.fillText(v.toLocaleString(),xc(i)+WC/2,y+HR/2)});
+  if(r.has){g.font=F(900,16);g.fillStyle=acc;g.fillText(r.sum.toLocaleString(),xs+WS/2,y+HR/2)}
+  else{g.font=F(400,13);g.fillStyle='#c9bfb5';g.fillText('미입력',xs+WS/2,y+HR/2)}
+  y+=HR;
+ });
+ g.fillStyle=acc;g.fillRect(x0,y,W-P*2,HR);g.fillStyle='#fff';g.font=F(900,16);g.textAlign='left';g.fillText('합계',x0+14,y+HR/2);g.textAlign='center';
+ colT.forEach((v,i)=>g.fillText(v.toLocaleString(),xc(i)+WC/2,y+HR/2));g.fillText(grand.toLocaleString(),xs+WS/2,y+HR/2);y+=HR;
+ g.strokeStyle='#e6ddd3';g.lineWidth=1;g.beginPath();
+ for(let i=0;i<=rows.length+2;i++){const yy=P+HT+(i===0?0:HH+HR*(i-1))+.5;g.moveTo(x0,yy);g.lineTo(W-P,yy)}
+ [x0,x0+W0,xs,W-P].forEach(x=>{g.moveTo(x+.5,P+HT);g.lineTo(x+.5,y)});g.stroke();
+ g.textAlign='right';g.font=F(400,12);g.fillStyle='#a89d93';g.fillText('XM취합봇',W-P,y+22);
+ return cv;
+}
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('imgBtn').addEventListener('click',async()=>{
+ const b=$('imgBtn'),lb=b.querySelector('.lb');b.disabled=true;lb.textContent='만드는 중…';
+ try{
+  if(document.fonts&&document.fonts.load){await Promise.race([Promise.all([document.fonts.load('900 16px "Noto Sans KR"','취합'),document.fonts.load('500 16px "Noto Sans KR"','취합')]),new Promise(r=>setTimeout(r,2500))])}
+  const cv=drawTable(),blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  if(!blob)throw 0;
+  saveBlob(blob,`케익취합_${day}일_${catName()}.png`);toast(`${day}일 ${catName()} 취합표 이미지를 받았어요`);
+ }catch(e){toast('이미지를 만들지 못했어요')}
+ b.disabled=false;lb.textContent='이미지 다운';
+});
+
+/* ───────── 입력 현황 ───────── */
+function fmtT(ms){if(!ms)return'';const t=new Date(ms),p=n=>String(n).padStart(2,'0');const same=t.toDateString()===new Date().toDateString();return(same?'':`${t.getMonth()+1}/${t.getDate()} `)+`${p(t.getHours())}:${p(t.getMinutes())}`}
+function statusRows(){return STORES.map(s=>{const f=CATS.map(c=>entered(s.id,day,c.k));const ts=Math.max(0,...CATS.map(c=>Number(DATA[s.id]?.t?.[day]?.[c.k])||0));return{s,f,n:f.filter(Boolean).length,ts}})}
+function renderStatus(){
+ const rows=statusRows(),done=rows.filter(r=>r.n===CATS.length).length;
+ $('pgN').textContent=`${done}/${STORES.length}`;$('pgT').textContent=`매장 입력 완료 · 12월 ${day}일`;$('pgBar').style.width=(done/STORES.length*100)+'%';
+ $('stList').innerHTML=rows.map(r=>`<button class="srow" data-s="${r.s.id}"><span class="done">${r.n===CATS.length?'✓':''}</span><span class="n">${r.s.n}<small>${r.ts?fmtT(r.ts)+' 수정':'아직 입력 없음'}</small></span><span class="pills">${CATS.map((c,i)=>`<span class="pill c-${c.k}${r.f[i]?' on':''}">${c.s}</span>`).join('')}</span></button>`).join('');
+}
+$('stList').addEventListener('click',e=>{const b=e.target.closest('.srow');if(!b)return;setStore(b.dataset.s);go('in');scrollTo({top:0})});
+$('copyMiss').addEventListener('click',()=>{
+ const miss=statusRows().filter(r=>r.n<CATS.length);
+ if(!miss.length){toast('모든 매장이 입력을 마쳤어요');return}
+ copy(`[${day}일 미입력] `+miss.map(r=>r.s.n+(r.n?`(${CATS.filter((c,i)=>!r.f[i]).map(c=>c.n).join('·')})`:'')).join(', '),`미입력 매장 ${miss.length}곳을 복사했어요`);
+});
+
+/* ───────── 화면 전환 ───────── */
+function go(v){
+ view=v;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));
+ ['in','sum','st'].forEach(x=>{$('v-'+x).hidden=x!==v});render();
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){flushAll();go(t.dataset.v)}});
+function render(flash){if(view==='in')syncGrid(flash);else if(view==='sum')renderSum();else renderStatus()}
+
+/* ───────── 화면 밝기 ───────── */
+function themeIcon(){$('themeBtn').textContent=document.documentElement.dataset.theme==='light'?'🌙':'☀'}
+$('themeBtn').addEventListener('click',()=>{const r=document.documentElement,n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;ls.set('xmcount_theme',n);themeIcon()});
+
+/* ───────── 시작 ───────── */
+themeIcon();renderDays();buildGrid();
+if(!DEMO&&!self.firebase){setSync('fail')}
+else backend.start(o=>{DATA=o;render(true);LOADED=true},setSync);
+</script>
+</body>
+</html>
