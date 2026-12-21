@@ -97,11 +97,16 @@ main{max-width:1100px;margin:0 auto;padding:14px 12px}
 .day.today::after{content:"";position:absolute;top:7px;right:9px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
 
 /* 점포 */
-.storebtn{width:100%;min-height:62px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:12px;padding:8px 14px;margin-bottom:12px;text-align:left}
-.storebtn small{display:block;font-size:11px;color:var(--mute);line-height:1.2}
-.storebtn b{display:block;font-size:20px;font-weight:700;line-height:1.25}
-.storebtn .chev{margin-left:auto;font-size:13px;font-weight:600;color:var(--gold);display:flex;align-items:center;gap:4px;white-space:nowrap}
-.pin{color:var(--gold);font-size:20px;display:grid;place-items:center;flex:none}
+.storebtn{width:100%;min-height:78px;border-radius:14px;border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 13%,var(--panel));display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:12px;text-align:left;box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 12%,transparent)}
+.storebtn small{display:block;font-size:12px;font-weight:600;color:var(--gold);line-height:1.2;letter-spacing:.04em}
+.storebtn b{display:block;font-size:28px;font-weight:800;line-height:1.2;word-break:keep-all;color:var(--ink)}
+.storebtn.bump b{animation:stBump .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes stBump{0%{transform:scale(.85);color:var(--gold)}100%{transform:none}}
+.ghs{display:flex;flex-direction:column;line-height:1.15}
+.ghs b{font-size:14px;font-weight:800;color:var(--gold);word-break:keep-all}
+.ghs em{font-style:normal;font-size:11px}
+.storebtn .chev{margin-left:auto;font-size:13px;font-weight:600;color:var(--gold);display:flex;align-items:center;gap:4px;white-space:nowrap;border:1px solid var(--gold);border-radius:999px;padding:6px 10px;background:var(--panel)}
+.pin{color:var(--gold);font-size:26px;display:grid;place-items:center;flex:none}
 
 /* 입력 표 */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:clip}
@@ -284,7 +289,7 @@ thead th[data-col] svg.ic{display:block;margin:2px auto 0;font-size:calc(12px*va
 @media (max-width:380px){.donut{grid-template-columns:112px minmax(0,1fr)}.donut>svg{width:112px;height:112px}}
 
 /* 로딩 화면: 금빛 호가 도는 무대 한가운데 문장이 그려지고, 케이크 12종이 둘레를 돈다. 끝나면 상자 뚜껑처럼 위로 열린다 */
-#splash{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(120% 80% at 50% 38%,#16382f 0%,#0c211b 46%,#060f0c 100%);color:#efe9da;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:hidden;border-bottom:1px solid #cfae6a;animation:spAuto .6s 12s forwards}
+#splash{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(120% 80% at 50% 38%,#16382f 0%,#0c211b 46%,#060f0c 100%);color:#efe9da;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:hidden;border-bottom:1px solid #cfae6a;animation:spAuto .6s 17s forwards}
 @property --hole{syntax:'<length>';inherits:false;initial-value:0px}
 #splash.out{-webkit-mask:radial-gradient(circle at var(--cx,50%) var(--cy,40%),transparent var(--hole),#000 calc(var(--hole) + 1.5px));mask:radial-gradient(circle at var(--cx,50%) var(--cy,40%),transparent var(--hole),#000 calc(var(--hole) + 1.5px));animation:spIris .85s cubic-bezier(.65,0,.25,1) forwards;border-bottom:0;box-shadow:none}
 #splash.out .spin{animation:spZoom .85s cubic-bezier(.65,0,.25,1) forwards}
@@ -331,6 +336,28 @@ thead th[data-col] svg.ic{display:block;margin:2px auto 0;font-size:calc(12px*va
 .spmsg.fin{color:#f4e2b4;font-weight:600;letter-spacing:.16em}
 .spmsg.fin .dots,.spmsg.bad .dots{display:none}
 .spmsg.bad{color:#ec6a66}
+/* 보안 점검: 한 줄씩 차례로 확인되는 금테 상자 */
+.spsec{width:min(310px,86vw);margin-top:12px;border:1px solid rgba(207,174,106,.7);border-radius:12px;background:rgba(6,15,12,.55);box-shadow:0 0 0 3px rgba(207,174,106,.1),0 10px 30px rgba(0,0,0,.35);animation:spUp .6s .7s both;overflow:hidden}
+.sph{display:flex;align-items:center;gap:8px;padding:9px 13px;background:linear-gradient(90deg,rgba(207,174,106,.22),rgba(207,174,106,.06));border-bottom:1px solid rgba(207,174,106,.45)}
+.sph svg{width:19px;height:19px;fill:none;stroke:#f4e2b4;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sph b{flex:1;font-size:14px;font-weight:700;color:#f4e2b4;letter-spacing:.14em}
+.sph span{font-size:12px;color:#cfae6a;font-variant-numeric:tabular-nums}
+.spsec ul{list-style:none;margin:0;padding:3px 0}
+.spsec li{display:flex;align-items:center;gap:10px;padding:6px 13px;font-size:13.5px;color:#6f8379;transition:color .3s,background .3s}
+.spsec li i{width:17px;height:17px;border-radius:50%;border:1.5px solid rgba(239,233,218,.25);flex:none;display:grid;place-items:center;font-size:11px;transition:border-color .25s,background .25s}
+.spsec li span{flex:1}
+.spsec li em{font-style:normal;font-size:11.5px;letter-spacing:.04em;opacity:0;transition:opacity .3s}
+.spsec li.run{color:#fff6dc;background:rgba(207,174,106,.12)}
+.spsec li.run i{border-color:#f4e2b4;border-top-color:transparent;animation:spSpin .7s linear infinite}
+.spsec li.ok{color:#efe9da}
+.spsec li.ok i{border-color:#cfae6a;background:#cfae6a;color:#0c211b;animation:spTick .35s cubic-bezier(.2,1.6,.4,1)}
+.spsec li.ok i svg{stroke-width:2.8}
+.spsec li.ok em{opacity:1;color:#cfae6a}
+.spsec li.no{color:#ec6a66}
+.spsec li.no i{border-color:#ec6a66;color:#ec6a66}
+.spsec li.no em{opacity:1;color:#ec6a66}
+@keyframes spTick{from{transform:scale(.4)}to{transform:scale(1)}}
+@media (max-height:720px){.stage{width:min(230px,62vw);--r:calc(min(230px,62vw)/2 - 22px);margin-bottom:12px}.stage .em{inset:70px}.stage .vok{inset:58px}.orbit b{width:38px;height:38px;margin:-19px 0 0 -19px}#splash p{margin-bottom:12px}.spsec li{padding:4px 13px}}
 /* V: 문장이 물러나고 금색 체크가 그려진다 */
 .stage .vok{position:absolute;inset:78px;width:auto;height:auto;fill:none;stroke:#fff1c9;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;filter:drop-shadow(0 0 12px rgba(255,241,201,.75))}
 .stage .vok path{stroke-dasharray:100;stroke-dashoffset:100}
@@ -369,21 +396,32 @@ dialog.full{width:100%;max-width:1100px;height:100dvh;max-height:100dvh;margin:0
 dialog::after{content:"";position:fixed;inset:0;pointer-events:none;background-image:var(--wm,none);background-repeat:repeat;background-size:340px 200px;z-index:5}
 .allb{padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
 .tw2{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table.at{font-size:13.5px;width:100%}
-table.at th,table.at td{padding:9px 8px;position:static}
-table.at thead th{position:static;background:var(--panel2);font-size:12px;min-width:0;white-space:nowrap;word-break:keep-all;vertical-align:middle}
-table.at tbody th,table.at thead th:first-child{position:sticky;left:0;z-index:1;min-width:0;max-width:none;white-space:nowrap;padding-left:14px;display:table-cell}
+dialog.full .dh{z-index:8;gap:8px;padding:10px 12px}
+dialog.full .dh b{font-size:16px;word-break:keep-all;line-height:1.2}
+.azc{display:flex;align-items:center;gap:4px;flex:none}
+.azc .zb,.azc .zf{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel);padding:0;display:grid;place-items:center;font-size:15px}
+.azc .zb:disabled{opacity:.35}
+.azc .zp{min-width:42px;text-align:center;font-weight:700;font-size:13px}
+.allb{--afs:13.5px;--apy:9px;--apx:8px;--aim:26px}
+table.at{font-size:calc(var(--afs)*var(--az,1));width:100%}
+table.at th,table.at td{padding:calc(var(--apy)*var(--az,1)) calc(var(--apx)*var(--az,1));position:static}
+table.at thead th{position:static;background:var(--panel2);font-size:calc(var(--afs)*.9*var(--az,1));min-width:0;white-space:nowrap;word-break:keep-all;vertical-align:middle}
+table.at tbody th,table.at thead th:first-child{position:sticky;left:0;z-index:1;min-width:0;max-width:none;white-space:nowrap;padding-left:calc(14px*var(--az,1));display:table-cell}
 table.at tbody th .nmw{display:flex;align-items:center;gap:7px}
-table.at tbody th img.ck{width:26px;height:26px}
+table.at tbody th img.ck{width:calc(var(--aim)*var(--az,1));height:calc(var(--aim)*var(--az,1))}
 table.at tr.dr{cursor:pointer}
 table.at tr.dr:active th,table.at tr.dr:active td{background:var(--panel2)}
 table.at tr.cur th,table.at tr.cur td{background:color-mix(in srgb,var(--gold) 10%,var(--panel))}
+table.at .key{background:color-mix(in srgb,var(--gold) 12%,var(--panel));font-size:1.06em}
+table.at thead th.key{background:color-mix(in srgb,var(--gold) 24%,var(--panel2));color:var(--gold);font-weight:700}
+table.at tr.sumr .key{background:color-mix(in srgb,var(--gold) 16%,var(--panel2))}
+table.at .ke{border-right:1px solid color-mix(in srgb,var(--gold) 60%,transparent)}
 table.at td.neg{color:var(--bad);font-weight:700}
 table.at td.k{font-weight:700}
 table.at tr.sumr th,table.at tr.sumr td{background:var(--panel2);font-weight:700;border-top:1px solid var(--line)}
 table.at thead th.cur{color:var(--ink);box-shadow:inset 0 -2px 0 var(--gold)}
 .allb .seg{margin:0 0 12px}
-@media (max-width:480px){table.at{font-size:12.5px}table.at th,table.at td{padding:8px 5px}table.at tbody th,table.at thead th:first-child{padding-left:10px}table.at tbody th img.ck{width:22px;height:22px}table.at tbody th .nmw{gap:5px}table.at thead th{font-size:11.5px}}
+@media (max-width:480px){.allb{--afs:12.5px;--apy:8px;--apx:5px;--aim:22px}table.at tbody th .nmw{gap:5px}}
 dialog::backdrop{background:rgba(5,14,11,.7)}
 .dh{position:sticky;top:0;background:var(--panel);display:flex;align-items:center;padding:14px 16px 11px;border-bottom:1px solid var(--line);z-index:1}
 .dh b{flex:1;font-size:17px;font-weight:700}
@@ -418,7 +456,18 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
   <div class="rule"></div>
   <p>크리스마스 케이크 일일 취합</p>
   <div class="spbar"><i id="spFill"></i></div>
-  <div class="spmsg" id="spMsg"><span id="spTxt">보안 연결 확인 중입니다</span><span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i></span></div>
+  <div class="spmsg" id="spMsg"><span id="spTxt">보안 점검을 시작합니다</span><span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i></span></div>
+  <div class="spsec" id="spSec">
+   <div class="sph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.600V11c0 4.600-3 8.300-7 10-4-1.700-7-5.400-7-10V5.600z"/><path d="M8.800 12.200l2.300 2.300 4.200-4.600"/></svg><b>보안 점검</b><span id="spCnt">0 / 6</span></div>
+   <ul>
+    <li id="sc-https"><i></i><span>보안 연결 (HTTPS)</span><em></em></li>
+    <li id="sc-origin"><i></i><span>정식 주소 확인</span><em></em></li>
+    <li id="sc-frame"><i></i><span>다른 사이트 끼워넣기 차단</span><em></em></li>
+    <li id="sc-data"><i></i><span>취합 데이터 연결</span><em></em></li>
+    <li id="sc-log"><i></i><span>접속 로그 기록</span><em></em></li>
+    <li id="sc-wm"><i></i><span>기기 워터마크 생성</span><em></em></li>
+   </ul>
+  </div>
  </div>
 </div>
 <header>
@@ -455,7 +504,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
  <section id="v-in">
   <button class="storebtn" id="storeBtn" aria-haspopup="dialog">
    <span class="pin" aria-hidden="true" data-ic="pin"></span>
-   <span><small>입력 중인 점포</small><b id="storeName">점포 선택</b></span>
+   <span style="flex:1"><small>지금 입력 중인 점포</small><b id="storeName">점포 선택</b></span>
    <span class="chev">점포 바꾸기<i data-ic="chev"></i></span>
   </button>
   <p class="note c-stock"><i></i><span><b>재고</b>에는 쇼케이스에 진열된 수량도 포함해서 적어 주세요.</span></p>
@@ -512,7 +561,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
 </main>
 
 <dialog id="allDlg" class="full" aria-label="날짜별 한눈에 보기">
- <div class="dh"><b>날짜별 한눈에 보기</b><button class="x" id="allX" aria-label="닫기"><i data-ic="x"></i></button></div>
+ <div class="dh"><b>날짜별 한눈에 보기</b><div class="azc" role="group" aria-label="표 크기"><button class="zb" id="azOut" aria-label="표 축소"><i data-ic="minus"></i></button><span class="zp num" id="azPct">100%</span><button class="zb" id="azIn" aria-label="표 확대"><i data-ic="plus"></i></button><button class="zf" id="azFit" aria-label="화면 폭에 맞추기"><i data-ic="fit"></i></button></div><button class="x" id="allX" aria-label="닫기"><i data-ic="x"></i></button></div>
  <div class="allb" id="allBody"></div>
 </dialog>
 <dialog id="storeDlg" aria-label="점포 고르기">
@@ -641,7 +690,7 @@ $('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b||!
 /* ───────── 입력 화면 ───────── */
 function buildGrid(){
  $('storeName').textContent=storeName(store);
- let h=`<div class="grid gh"><span>12월 ${day}일</span>${CATS.map(c=>`<span class="c c-${c.k}">${c.n}</span>`).join('')}</div>`;
+ let h=`<div class="grid gh"><span class="ghs"><b>${storeName(store)}</b><em>12월 ${day}일</em></span>${CATS.map(c=>`<span class="c c-${c.k}">${c.n}</span>`).join('')}</div>`;
  CAKES.forEach((ck,i)=>{
   h+=`<div class="grid gr"><span class="nm">${ckimg(ck.id)}<span>${ck.n}</span></span>${CATS.map((c,j)=>`<input class="cell c-${c.k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="next" data-k="${c.k}" data-c="${ck.id}" data-i="${j*CAKES.length+i}" aria-label="${ck.n} ${c.n}">`).join('')}</div>`;
  });
@@ -700,7 +749,7 @@ dlg.addEventListener('click',e=>{
  if(e.target===dlg){dlg.close();return}
  const b=e.target.closest('.sopt');if(!b)return;setStore(b.dataset.s);dlg.close();
 });
-function setStore(id){flushAll();store=id;ls.set('xmcount_store',id);buildGrid()}
+function setStore(id){const ch=id!==store;flushAll();store=id;ls.set('xmcount_store',id);buildGrid();if(ch){const b=$('storeBtn');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');toast('입력 점포를 '+storeName(id)+'(으)로 바꿨어요')}}
 
 /* ───────── 취합표 ───────── */
 function total(d,k,cid){let t=0,any=false;STORES.forEach(s=>{const v=val(s.id,d,k,cid);if(v!==undefined){t+=v;any=true}});return any?t:undefined}
@@ -1066,13 +1115,13 @@ let allMetric='rs';const AM={rs:'예약',av:'가용',left:'여유/부족'};
 function renderAll(){
  const D=DAYS.map(x=>({x,a:agg(x.d)})),f=n=>n.toLocaleString(),lf=v=>`<td class="num k${v<0?' neg':''}">${sgn(v)}</td>`;
  const sum=k=>D.reduce((s,{a})=>s+a.T[k],0);
- let h=`<div class="card sec"><div class="sech"><h2>날짜별 요약</h2><small>날짜를 누르면 그날로 이동해요</small></div><div class="tw2"><table class="at"><thead><tr><th>날짜</th><th>가용</th><th>예약</th><th>여유/부족</th><th>재고</th><th>생산</th><th>온라인</th><th>오프라인</th><th>입력 완료</th><th>부족</th></tr></thead><tbody>`+
-  D.map(({x,a})=>{const T=a.T;return `<tr class="dr${x.d===day?' cur':''}" data-ad="${x.d}"><th>${x.d}일 ${x.w}</th><td class="num k">${f(T.av)}</td><td class="num k">${f(T.rs)}</td>${lf(T.left)}<td class="num">${f(T.stock)}</td><td class="num">${f(T.prod)}</td><td class="num">${f(T.on)}</td><td class="num">${f(T.off)}</td><td class="num">${a.done}/${STORES.length}</td><td class="num${a.short.length?' neg':''}">${a.short.length?new Set(a.short.map(q=>q.s.id)).size+'개 점포 '+a.short.length+'건':'없음'}</td></tr>`}).join('')+
-  `<tr class="sumr"><th>5일 합계</th><td></td><td class="num">${f(sum('rs'))}</td><td></td><td></td><td class="num">${f(sum('prod'))}</td><td class="num">${f(sum('on'))}</td><td class="num">${f(sum('off'))}</td><td></td><td class="num">${D.reduce((s,{a})=>s+a.short.length,0)}건</td></tr></tbody></table></div></div>
+ let h=`<div class="card sec"><div class="sech"><h2>날짜별 요약</h2><small>날짜를 누르면 그날로 이동해요</small></div><div class="tw2"><table class="at"><thead><tr><th>날짜</th><th class="key">가용</th><th class="key">예약</th><th class="key ke">여유/부족</th><th>재고</th><th>생산</th><th>온라인</th><th>오프라인</th><th>입력 완료</th><th>부족</th></tr></thead><tbody>`+
+  D.map(({x,a})=>{const T=a.T;return `<tr class="dr" data-ad="${x.d}"><th>${x.d}일 ${x.w}</th><td class="num k key">${f(T.av)}</td><td class="num k key">${f(T.rs)}</td>${lf(T.left).replace('class="num k','class="num k key ke')}<td class="num">${f(T.stock)}</td><td class="num">${f(T.prod)}</td><td class="num">${f(T.on)}</td><td class="num">${f(T.off)}</td><td class="num">${a.done}/${STORES.length}</td><td class="num${a.short.length?' neg':''}">${a.short.length?new Set(a.short.map(q=>q.s.id)).size+'개 점포 '+a.short.length+'건':'없음'}</td></tr>`}).join('')+
+  `<tr class="sumr"><th>5일 합계</th><td class="key"></td><td class="num key">${f(sum('rs'))}</td><td class="key ke"></td><td></td><td class="num">${f(sum('prod'))}</td><td class="num">${f(sum('on'))}</td><td class="num">${f(sum('off'))}</td><td></td><td class="num">${D.reduce((s,{a})=>s+a.short.length,0)}건</td></tr></tbody></table></div></div>
   <div class="card sec" id="svLine"></div>
   <div class="seg" role="group" aria-label="아래 표에 보일 값">${Object.keys(AM).map(k=>`<button data-am="${k}" aria-pressed="${k===allMetric}">${AM[k]}</button>`).join('')}</div>`;
  const mat=(title,sub,rows,name)=>{const tot=allMetric!=='left';
-  return `<div class="card sec"><div class="sech"><h2>${title}</h2><small>${sub}</small></div><div class="tw2"><table class="at"><thead><tr><th>${AM[allMetric]}</th>${DAYS.map(x=>`<th${x.d===day?' class="cur"':''}>${x.d}일</th>`).join('')}${tot?'<th>합계</th>':''}</tr></thead><tbody>`+
+  return `<div class="card sec"><div class="sech"><h2>${title}</h2><small>${sub}</small></div><div class="tw2"><table class="at"><thead><tr><th>${AM[allMetric]}</th>${DAYS.map(x=>`<th>${x.d}일</th>`).join('')}${tot?'<th>합계</th>':''}</tr></thead><tbody>`+
    rows.map((r,i)=>{const v=D.map(({a})=>r(a,i)[allMetric]);return `<tr><th>${name(i)}</th>${v.map(n=>allMetric==='left'?lf(n):`<td class="num${n?'':' z'}">${f(n)}</td>`).join('')}${tot?`<td class="num k">${f(v.reduce((s,n)=>s+n,0))}</td>`:''}</tr>`}).join('')+
    `<tr class="sumr"><th>전체</th>${D.map(({a})=>allMetric==='left'?lf(a.T.left):`<td class="num">${f(a.T[allMetric])}</td>`).join('')}${tot?`<td class="num">${f(sum(allMetric))}</td>`:''}</tr></tbody></table></div></div>`};
  h+=mat('케이크별 '+AM[allMetric],'전 점포 합계',CAKES.map(()=>(a,i)=>a.C[i]),i=>`<span class="nmw">${ckimg(CAKES[i].id)}${CAKES[i].n}</span>`);
@@ -1080,7 +1129,14 @@ function renderAll(){
  h+=`<p class="hint">가용은 재고(쇼케이스 포함) + 생산, 예약은 온라인 + 오프라인, 여유는 가용에서 예약을 뺀 수량이에요. 여유/부족에서 +는 남는 수량(여유), 빨간 −는 모자란 수량(부족)이에요.</p>`;
  const b=$('allBody'),st=$('allDlg').scrollTop;b.innerHTML=h;lineSel=lineSel||day;renderLine();$('allDlg').scrollTop=st;
 }
-$('days').addEventListener('click',e=>{if(e.target.closest('#allBtn')){sfx('tap');lineSel=day;renderAll();$('allDlg').showModal();$('allDlg').scrollTop=0}});
+/* 한눈에 보기 안의 표 크기: 50~140%, 처음 열 때는 화면 폭에 맞춘다 */
+const AZ={min:.5,max:1.4,z:Number(ls.get('xmcount_az'))||0};
+function azApply(save){const z=AZ.z||1;$('allBody').style.setProperty('--az',z);$('azPct').textContent=Math.round(z*100)+'%';$('azOut').disabled=z<=AZ.min+.001;$('azIn').disabled=z>=AZ.max-.001;if(save)ls.set('xmcount_az',String(z))}
+function azFit(save){let z=1;for(let i=0;i<4;i++){AZ.z=z;azApply(false);let r=1;$('allBody').querySelectorAll('.tw2').forEach(w=>{const tb=w.querySelector('table');if(tb)r=Math.min(r,w.clientWidth/tb.scrollWidth)});if(r>=.995)break;z=Math.max(AZ.min,Math.floor(z*r*100)/100);if(z<=AZ.min){AZ.z=z;break}}azApply(save)}
+$('azOut').addEventListener('click',()=>{AZ.z=Math.max(AZ.min,Math.round(((AZ.z||1)-.1)*10)/10);azApply(true);sfx('tap')});
+$('azIn').addEventListener('click',()=>{AZ.z=Math.min(AZ.max,Math.round(((AZ.z||1)+.1)*10)/10);azApply(true);sfx('tap')});
+$('azFit').addEventListener('click',()=>{azFit(true);sfx('tap');toast('화면 폭에 맞췄어요 ('+$('azPct').textContent+')')});
+$('days').addEventListener('click',e=>{if(e.target.closest('#allBtn')){sfx('tap');lineSel=day;renderAll();$('allDlg').showModal();$('allDlg').scrollTop=0;if(AZ.z)azApply(false);else azFit(false)}});
 $('allX').addEventListener('click',()=>$('allDlg').close());
 $('allDlg').addEventListener('click',e=>{
  const r=e.target.closest('[data-ld]');if(r){lineSel=r.dataset.ld;renderLine();return}
@@ -1114,11 +1170,12 @@ function writeLog(){
  catch(e){return Promise.resolve(false)}
 }
 function spMsg(txt,cls){const m=$('spMsg');if(!m)return;$('spTxt').textContent=txt;m.className='spmsg'+(cls?' '+cls:'')}
-function spStep(n){const f=$('spFill');if(f)f.style.width=[8,36,68,100][n]+'%'}
-function spClose(ok){if(SP.done)return;SP.done=true;
- const w=Math.max(300,1900-(Date.now()-SP.t0));
- setTimeout(()=>{const s=$('splash');if(!s)return;
-  spStep(3);s.classList.add('spok');if(!ok)s.classList.add('bad');
+const spWait=ms=>new Promise(r=>setTimeout(r,ms));
+function scRun(id){const li=$('sc-'+id);if(li)li.className='run'}
+function scRes(id,ok,txt){const li=$('sc-'+id);if(!li)return;li.className=ok?'ok':'no';li.querySelector('i').innerHTML=ic(ok?'check':'x');li.querySelector('em').textContent=txt||'';
+ SP.n++;const f=$('spFill');if(f)f.style.width=Math.round(8+SP.n/6*92)+'%';const c=$('spCnt');if(c)c.textContent=SP.n+' / 6';if(!ok)SP.bad=true}
+function spClose(ok){if(SP.done)return;SP.done=true;const s=$('splash');if(!s)return;
+  s.classList.add('spok');if(!ok)s.classList.add('bad');
   const open=()=>{const st=s.querySelector('.stage');if(st){const r=st.getBoundingClientRect();s.style.setProperty('--cx',(r.left+r.width/2)+'px');s.style.setProperty('--cy',(r.top+r.height/2)+'px')}
    s.classList.add('out');setTimeout(()=>s.remove(),900)};
   const wantSnd=AU.bgm||AU.sfxOn,live=()=>AU.ctx&&AU.ctx.state==='running';
@@ -1127,17 +1184,28 @@ function spClose(ok){if(SP.done)return;SP.done=true;
     spMsg('화면을 터치하면 소리와 함께 시작해요','fin tap');let went=false;
     const goIn=()=>{if(went)return;went=true;s.removeEventListener('pointerdown',goIn);setTimeout(()=>{sfx('enter');spMsg('접속 완료','fin')},90);setTimeout(open,520)};
     s.addEventListener('pointerdown',goIn);setTimeout(()=>{if(!went){went=true;s.removeEventListener('pointerdown',goIn);open()}},7000)},560)}
-  else{if(wantSnd)setTimeout(()=>sfx('enter'),150);setTimeout(open,820)}},w)}
-async function spData(ok,msg){if(SP.data)return;SP.data=true;
- if(!ok){spMsg(msg||'데이터에 연결하지 못했어요','bad');try{drawWM()}catch(e){}spClose(false);return}
- spStep(2);spMsg(DEMO||SAMPLE?'워터마크 생성 중입니다':'로그 기록 및 워터마크 생성 중입니다');
- let wm=true;try{drawWM()}catch(e){wm=false}
- const tm=Date.now(),lg=await writeLog();SP.log=lg;
- const hold=Math.max(1000-(Date.now()-tm),1500-(Date.now()-SP.t0),0);await new Promise(r=>setTimeout(r,hold));
- spMsg(lg===false?'접속 완료 (로그 기록은 실패)':'접속 완료','fin');spClose(wm);
-}
-{const sec=location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);setTimeout(()=>{if(!SP.data){spStep(1);spMsg(sec?'취합 데이터 연결 중입니다':'보안 연결이 아니에요. 데이터 연결 중입니다')}},500)}
-setTimeout(()=>spData(false,'연결이 늦어지고 있어요'),7000);
+  else{if(wantSnd)setTimeout(()=>sfx('enter'),150);setTimeout(open,900)}}
+let spDataRes;const spDataP=new Promise(r=>{spDataRes=r});
+function spData(ok,msg){if(SP.data)return;SP.data=true;spDataRes({ok,msg})}
+/* 보안 점검: 실제로 확인한 결과만 한 줄씩 표시 */
+(async function spRunAll(){
+ const host=location.hostname,local=/^(localhost|127\.0\.0\.1)$/.test(host);
+ await spWait(900);
+ scRun('https');spMsg('보안 연결을 확인하고 있습니다');await spWait(520);
+ const sec=location.protocol==='https:';scRes('https',sec||local,sec?'암호화됨':local?'로컬 테스트':'암호화 안 됨');
+ scRun('origin');spMsg('정식 주소인지 확인하고 있습니다');await spWait(520);
+ const off=host==='cmjungspc-afk.github.io';scRes('origin',off||local,off?'정식 주소':local?'로컬 테스트':'다른 주소');
+ scRun('frame');spMsg('화면 끼워넣기를 확인하고 있습니다');await spWait(520);
+ let top=false;try{top=self===self.top}catch(e){}scRes('frame',top,top?'정상':'다른 사이트 안');
+ scRun('data');spMsg('취합 데이터에 연결하고 있습니다');
+ const d=await spDataP;await spWait(300);scRes('data',d.ok,d.ok?(SAMPLE?'예시 데이터':DEMO?'데모':'실시간 연결'):(d.msg||'실패'));
+ if(!d.ok){spMsg(d.msg||'데이터에 연결하지 못했어요','bad');try{drawWM()}catch(e){}await spWait(1300);spClose(false);return}
+ scRun('log');spMsg('로그 기록 및 워터마크 생성 중입니다');
+ const lg=await writeLog();SP.log=lg;await spWait(520);scRes('log',lg!==false,lg===null?'예시는 기록 안 함':lg?'기기 #'+DEV.slice(-4):'기록 실패');
+ scRun('wm');await spWait(520);let wm=true;try{drawWM()}catch(e){wm=false}scRes('wm',wm,wm?'화면 전체 적용':'실패');
+ await spWait(450);spMsg(SP.bad?'접속 완료 (점검 항목 확인 필요)':'접속 완료','fin');await spWait(350);spClose(wm);
+})();
+setTimeout(()=>spData(false,'연결이 늦어지고 있어요'),9000);
 
 /* ───────── 화면 크기: 전체를 50~150%로. 폰은 화면 폭 기준을 바꿔서(축소하면 더 넓게 보임), PC는 zoom으로 ───────── */
 const UI={min:.5,max:1.5,z:Math.min(1.5,Math.max(.5,Number(ls.get('xmcount_ui'))||1)),vp:document.querySelector('meta[name=viewport]'),
@@ -1274,7 +1342,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='19';
+const VER='21';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
