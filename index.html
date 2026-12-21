@@ -54,8 +54,37 @@ header{background:var(--head);color:#efe9da;padding:14px 14px 13px;padding-top:m
 .sync[data-s=offline] i,.sync[data-s=denied] i,.sync[data-s=fail] i{background:#ec6a66}
 @keyframes pulse{50%{opacity:.3}}
 
+/* 사용된 AI와 기술: 다른 봇처럼 맨 위에 접어 둔 한 줄 */
+.stx{max-width:1100px;margin:10px auto 0;padding:0 12px}
+.stx-tg{width:100%;display:flex;align-items:center;gap:10px;padding:7px 10px 7px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:left}
+.stx-tg:active{background:var(--panel2)}
+.stx-av{display:flex;flex:none}
+.stx-av svg{width:26px;height:26px;padding:5px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);background:var(--bg);margin-left:-7px}
+.stx-av svg:first-child{margin-left:0}
+.stx-tx{flex:1;line-height:1.25}
+.stx-tx b{display:block;font-size:13px;font-weight:600}
+.stx-tx em{display:block;font-style:normal;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stx-ch{color:var(--mute);font-size:16px;transition:transform .3s cubic-bezier(.3,.7,.2,1)}
+.stx.open .stx-ch{transform:rotate(180deg)}
+.stx-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.3,.7,.2,1)}
+.stx.open .stx-b{grid-template-rows:1fr}
+.stx-in{overflow:hidden;min-height:0;opacity:0;transition:opacity .25s;visibility:hidden}
+.stx.open .stx-in{opacity:1;visibility:visible;padding:4px 2px 0}
+.stx-g{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.stx-g:first-child{border-top:0}
+.stx-k{font-size:11px;font-weight:600;color:var(--mute);line-height:34px;white-space:nowrap}
+.stx-r{display:flex;flex-wrap:wrap;gap:6px}
+.stx-i{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);line-height:1.2;max-width:100%}
+.stx-i>svg{width:24px;height:24px;padding:4px;border-radius:50%;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);flex:none}
+.stx-i b{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.stx-i em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+.stx-on{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mute);text-decoration:none}
+.stx-on.ok{background:var(--ok);animation:stxp 2s ease-out infinite}
+.stx-on.bad{background:var(--bad)}
+@keyframes stxp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}100%{box-shadow:0 0 0 7px transparent}}
+
 /* 탭: 밑줄형 */
-.tabs{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:4px}
+.tabs{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:2px}
 .tabs div{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding:0 12px}
 .tab{height:50px;border:0;background:none;font-weight:600;font-size:15px;color:var(--mute);position:relative}
 .tab[aria-selected=true]{color:var(--ink)}
@@ -226,30 +255,57 @@ button.brow:active{background:var(--panel2)}
 .sech .seg button{height:32px;padding:0 9px;font-size:12px}
 @media (max-width:380px){.donut{grid-template-columns:112px minmax(0,1fr)}.donut svg{width:112px;height:112px}}
 
-/* 로딩 화면 */
-#splash{position:fixed;inset:0;z-index:2147483000;background:#0a1814;color:#efe9da;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;animation:spGone .4s 9s forwards}
-#splash.out{animation:spGone .45s forwards}
-@keyframes spGone{to{opacity:0;visibility:hidden}}
-#splash .em{width:112px;height:112px;color:#cfae6a;margin-bottom:10px}
-#splash .em svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
-#splash .em svg *{stroke-dasharray:100;stroke-dashoffset:100;animation:spDraw 1.1s ease-out forwards}
-#splash .em svg *:nth-child(2){animation-delay:.15s}#splash .em svg *:nth-child(3){animation-delay:.3s}#splash .em svg *:nth-child(4){animation-delay:.45s}#splash .em svg *:nth-child(5){animation-delay:.6s}#splash .em svg *:nth-child(6){animation-delay:.75s}
+/* 로딩 화면: 금빛 호가 도는 무대 한가운데 문장이 그려지고, 케이크 12종이 둘레를 돈다. 끝나면 상자 뚜껑처럼 위로 열린다 */
+#splash{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(120% 80% at 50% 38%,#16382f 0%,#0c211b 46%,#060f0c 100%);color:#efe9da;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:hidden;border-bottom:1px solid #cfae6a;box-shadow:0 4px 0 -1px rgba(207,174,106,.45);animation:spAuto .6s 10s forwards}
+#splash.out{animation:spLift .7s cubic-bezier(.7,0,.2,1) forwards}
+#splash.out .spin{animation:spFade .3s forwards}
+@keyframes spLift{to{transform:translateY(-102%)}}
+@keyframes spAuto{to{transform:translateY(-102%);visibility:hidden}}
+@keyframes spFade{to{opacity:0;transform:scale(1.06)}}
+.spin{display:flex;flex-direction:column;align-items:center;width:100%}
+.dust{position:absolute;inset:0;pointer-events:none}
+.dust i{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#e9cf94;opacity:0;animation:spRise linear infinite}
+@keyframes spRise{0%{transform:translate3d(0,0,0) scale(.6);opacity:0}12%{opacity:.75}80%{opacity:.35}100%{transform:translate3d(var(--dx,20px),-105vh,0) scale(1.2);opacity:0}}
+.stage{position:relative;width:min(300px,78vw);aspect-ratio:1;margin-bottom:22px;--r:calc(min(300px,78vw)/2 - 26px)}
+.stage .halo{position:absolute;inset:26px;border-radius:50%;border:1px solid rgba(207,174,106,.22);animation:spPop .9s cubic-bezier(.2,.9,.2,1) both}
+.stage .arc{position:absolute;inset:26px;border-radius:50%;background:conic-gradient(from 0deg,rgba(207,174,106,0) 0deg,rgba(207,174,106,0) 200deg,#f4e2b4 352deg,rgba(207,174,106,0) 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));animation:spSpin 1.5s linear infinite}
+.stage .arc.b{inset:58px;animation-duration:2.4s;animation-direction:reverse;opacity:.55}
+.orbit{position:absolute;inset:0;animation:spSpin 26s linear infinite}
+.orbit b{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;transform:rotate(var(--a)) translateY(calc(var(--r)*-1))}
+.orbit img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45));animation:spIn .7s cubic-bezier(.2,1.3,.3,1) both,spBack 26s linear infinite;animation-delay:var(--d),0s;--back:calc(var(--a)*-1)}
+@keyframes spBack{from{rotate:var(--back)}to{rotate:calc(var(--back) - 360deg)}}
+@keyframes spIn{from{opacity:0;scale:.2}to{opacity:1;scale:1}}
+@keyframes spPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+.stage .em{position:absolute;inset:92px;color:#e9cf94;animation:spBeat 2.4s 1.3s ease-in-out infinite}
+.stage .em svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.stage .em svg *{stroke-dasharray:100;stroke-dashoffset:100;animation:spDraw 1s cubic-bezier(.6,0,.2,1) forwards}
+.stage .em svg *:nth-child(2){animation-delay:.12s}.stage .em svg *:nth-child(3){animation-delay:.28s}.stage .em svg *:nth-child(4){animation-delay:.42s}.stage .em svg *:nth-child(5){animation-delay:.56s}.stage .em svg *:nth-child(6){animation-delay:.68s}
 @keyframes spDraw{to{stroke-dashoffset:0}}
-#splash h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.04em}
-#splash p{margin:0 0 18px;font-size:13px;color:#9eb0a5}
-#splash .rule{width:160px;height:5px;border-top:1px solid #cfae6a;border-bottom:1px solid rgba(207,174,106,.45);margin:4px 0 18px}
-#splash ul{list-style:none;margin:0;padding:0;width:min(300px,86vw);border:1px solid rgba(207,174,106,.35);border-radius:10px}
-#splash li{display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:14px;color:#9eb0a5;border-top:1px solid rgba(239,233,218,.1)}
-#splash li:first-child{border-top:0}
-#splash li i{width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(239,233,218,.35);flex:none;display:grid;place-items:center;font-size:11px}
-#splash li.run i{border-color:#cfae6a;border-top-color:transparent;animation:spSpin .8s linear infinite}
+@keyframes spBeat{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(233,207,148,0))}50%{transform:scale(1.05);filter:drop-shadow(0 0 10px rgba(233,207,148,.55))}}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+#splash h1{margin:0;font-size:25px;font-weight:700;background:linear-gradient(100deg,#cfae6a 0%,#cfae6a 38%,#fff6dc 50%,#cfae6a 62%,#cfae6a 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:spTrack .9s cubic-bezier(.2,.8,.2,1) both,spShine 2.2s .9s linear infinite}
+@keyframes spTrack{from{letter-spacing:.5em;opacity:0;transform:translateY(8px)}to{letter-spacing:.08em;opacity:1;transform:none}}
+@keyframes spShine{from{background-position:120% 0}to{background-position:-60% 0}}
+#splash .rule{width:170px;height:5px;border-top:1px solid #cfae6a;border-bottom:1px solid rgba(207,174,106,.45);margin:11px 0 10px;animation:spRule .8s .25s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spRule{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+#splash p{margin:0 0 20px;font-size:13px;color:#9eb0a5;letter-spacing:.12em;animation:spUp .6s .45s both}
+@keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.spbar{width:min(280px,80vw);height:2px;background:rgba(239,233,218,.14);border-radius:2px;overflow:hidden;margin-bottom:12px;animation:spUp .6s .55s both}
+.spbar i{display:block;height:100%;width:8%;background:linear-gradient(90deg,#cfae6a,#fff1c9);border-radius:2px;transition:width .45s cubic-bezier(.3,.8,.3,1);box-shadow:0 0 8px rgba(255,241,201,.7)}
+#splash ul{list-style:none;margin:0;padding:0;width:min(280px,80vw);display:grid;gap:7px}
+#splash li{display:flex;align-items:center;gap:9px;font-size:13px;color:#7f9389;animation:spUp .5s both;transition:color .3s}
+#splash li:nth-child(1){animation-delay:.65s}#splash li:nth-child(2){animation-delay:.78s}#splash li:nth-child(3){animation-delay:.91s}
+#splash li i{width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(239,233,218,.28);flex:none;display:grid;place-items:center;font-size:10px;transition:border-color .3s,background .3s}
+#splash li.run{color:#efe9da}
+#splash li.run i{border-color:#cfae6a;border-top-color:transparent;animation:spSpin .7s linear infinite}
 #splash li.ok{color:#efe9da}
-#splash li.ok i{border-color:#5cc08a;color:#5cc08a}
+#splash li.ok i{border-color:#cfae6a;background:#cfae6a;color:#0c211b}
+#splash li.ok i svg{stroke-width:2.6}
 #splash li.no{color:#ec6a66}
 #splash li.no i{border-color:#ec6a66;color:#ec6a66}
 #splash li span{flex:1}
-#splash li em{font-style:normal;font-size:12px}
-@keyframes spSpin{to{transform:rotate(360deg)}}
+#splash li em{font-style:normal;font-size:11px;color:#cfae6a;letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){.stage .em svg *{stroke-dashoffset:0}#splash h1{color:#cfae6a;background:none}.dust{display:none}}
 
 /* 현황 */
 .prog{padding:14px 16px;margin-bottom:12px}
@@ -287,15 +343,23 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
 </head>
 <body>
 <div id="splash" role="status" aria-label="불러오는 중">
- <div class="em" aria-hidden="true"><svg viewBox="0 0 32 32"><circle pathLength="100" cx="16" cy="16" r="14.6"/><circle pathLength="100" cx="16" cy="16" r="12.4" stroke-width=".5"/><path pathLength="100" d="M9.5 22h13v-5a1.8 1.8 0 0 0-1.8-1.8h-9.4A1.8 1.8 0 0 0 9.5 17z"/><path pathLength="100" d="M9.5 18.6c1.1 1.1 2.1 1.1 3.25 0s2.1-1.1 3.25 0 2.1 1.1 3.25 0 2.1-1.1 3.25 0"/><path pathLength="100" d="M16 15.2v-1.7"/><path pathLength="100" d="M16 7.4l.95 1.95 2.15.3-1.55 1.5.37 2.13L16 12.3l-1.92 1 .37-2.13-1.55-1.5 2.15-.3z"/></svg></div>
- <h1>XM취합봇</h1>
- <div class="rule"></div>
- <p>크리스마스 케이크 일일 취합</p>
- <ul>
-  <li id="sp1" class="run"><i></i><span>보안 연결 확인</span><em></em></li>
-  <li id="sp2"><i></i><span>취합 데이터 연결</span><em></em></li>
-  <li id="sp3"><i></i><span>기기 워터마크 적용</span><em></em></li>
- </ul>
+ <div class="dust" id="spDust" aria-hidden="true"></div>
+ <div class="spin">
+  <div class="stage" aria-hidden="true">
+   <div class="halo"></div><div class="arc"></div><div class="arc b"></div>
+   <div class="orbit" id="spOrbit"></div>
+   <div class="em"><svg viewBox="6 4 20 20"><path pathLength="100" d="M9.5 22h13v-5a1.8 1.8 0 0 0-1.8-1.8h-9.4A1.8 1.8 0 0 0 9.5 17z"/><path pathLength="100" d="M9.5 18.6c1.1 1.1 2.1 1.1 3.25 0s2.1-1.1 3.25 0 2.1 1.1 3.25 0 2.1-1.1 3.25 0"/><path pathLength="100" d="M16 15.2v-1.7"/><path pathLength="100" d="M16 7.4l.95 1.95 2.15.3-1.55 1.5.37 2.13L16 12.3l-1.92 1 .37-2.13-1.55-1.5 2.15-.3z"/></svg></div>
+  </div>
+  <h1>XM취합봇</h1>
+  <div class="rule"></div>
+  <p>크리스마스 케이크 일일 취합</p>
+  <div class="spbar"><i id="spFill"></i></div>
+  <ul>
+   <li id="sp1" class="run"><i></i><span>보안 연결 확인</span><em></em></li>
+   <li id="sp2"><i></i><span>취합 데이터 연결</span><em></em></li>
+   <li id="sp3"><i></i><span>기기 워터마크 적용</span><em></em></li>
+  </ul>
+ </div>
 </div>
 <header>
  <div class="hwrap">
@@ -305,6 +369,20 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
   <button class="hbtn" id="themeBtn" aria-label="밝은 화면/어두운 화면 바꾸기"></button>
  </div>
 </header>
+
+<section class="stx" id="stx" aria-label="사용된 AI와 기술">
+ <button type="button" class="stx-tg" id="stxBtn" aria-expanded="false" aria-controls="stxBody">
+  <span class="stx-av" aria-hidden="true"><i data-ic="spark"></i><i data-ic="db"></i><i data-ic="branch"></i><i data-ic="phone"></i></span>
+  <span class="stx-tx"><b>사용된 AI와 기술</b><em>AI 1, 플랫폼 3, 데이터 2, 웹 기술 3</em></span>
+  <span class="stx-ch" aria-hidden="true" data-ic="chev"></span>
+ </button>
+ <div class="stx-b" id="stxBody"><div class="stx-in">
+  <div class="stx-g"><span class="stx-k">AI</span><div class="stx-r"><span class="stx-i"><i data-ic="spark"></i><span><b>Claude</b><em>개발, 디자인, 자동 테스트</em></span></span></div></div>
+  <div class="stx-g"><span class="stx-k">플랫폼</span><div class="stx-r"><span class="stx-i"><i data-ic="db"></i><span><b>Firebase Firestore<s class="stx-on" id="stxLive" title="연결 상태"></s></b><em>실시간 저장과 매장 간 동기화</em></span></span><span class="stx-i"><i data-ic="branch"></i><span><b>GitHub Pages</b><em>배포, 버전 관리, 자동 새로고침</em></span></span><span class="stx-i"><i data-ic="phone"></i><span><b>PWA</b><em>홈 화면에 앱으로 설치</em></span></span></div></div>
+  <div class="stx-g"><span class="stx-k">데이터</span><div class="stx-r"><span class="stx-i"><i data-ic="grid"></i><span><b>구글 시트 취합 양식</b><em>직영 23개 매장, 케이크 12종 순서</em></span></span><span class="stx-i"><i data-ic="photo"></i><span><b>라벨봇 케이크 사진</b><em>12종 이미지</em></span></span></div></div>
+  <div class="stx-g"><span class="stx-k">웹 기술</span><div class="stx-r"><span class="stx-i"><i data-ic="pen"></i><span><b>SVG</b><em>아이콘, 꺾은선, 원형 그래프를 직접 그림</em></span></span><span class="stx-i"><i data-ic="chart"></i><span><b>Canvas</b><em>취합표와 종합 이미지 만들기</em></span></span><span class="stx-i"><i data-ic="grid"></i><span><b>SheetJS</b><em>엑셀 파일 만들기</em></span></span></div></div>
+ </div></div>
+</section>
 
 <nav class="tabs"><div role="tablist">
  <button class="tab" role="tab" data-v="in" aria-selected="true">입력</button>
@@ -457,7 +535,7 @@ function demoBackend(){
   }
  };
 }
-const backend=DEMO?demoBackend():fireBackend();
+const SAMPLE=qs.get('sample')==='1';const backend=SAMPLE?sampleBackend():DEMO?demoBackend():fireBackend();
 
 /* ───────── 연결 상태 표시 ───────── */
 const SYNC={loading:'연결 중…',ok:'실시간 연결',saving:'저장 중…',saved:'저장됨',offline:'오프라인',denied:'저장 불가',fail:'연결 실패',slow:'연결 지연'};
@@ -466,11 +544,12 @@ function setSync(s){
  if(s==='ok'&&lastWasSaving){s='saved';clearTimeout(savedTimer);savedTimer=setTimeout(()=>{if(syncState==='saved')setSync('ok')},1600)}
  lastWasSaving=(s==='saving');
  if(syncState==='denied'&&s!=='denied')return; // 권한 문제는 계속 보여 준다
- syncState=s;$('sync').dataset.s=s;$('syncT').textContent=DEMO&&s==='ok'?'데모':SYNC[s]||s;
+ syncState=s;$('sync').dataset.s=s;$('syncT').textContent=SAMPLE&&(s==='ok'||s==='saved')?'예시 보기':DEMO&&s==='ok'?'데모':SYNC[s]||s;
  const b=$('banner');
  if(s==='denied'){b.hidden=false;b.className='banner';b.innerHTML='<b>저장이 막혀 있어요.</b> Firebase 콘솔 → Firestore Database → 규칙에 <b>xmcount</b> 허용 규칙을 추가해야 해요. 지금 넣은 숫자는 저장되지 않아요.'}
  else if(s==='fail'){b.hidden=false;b.className='banner';b.innerHTML='<b>서버에 연결하지 못했어요.</b> 인터넷 연결을 확인하고 새로고침해 주세요.'}
  else if(s==='offline'){b.hidden=false;b.className='banner demo';b.innerHTML='<b>오프라인이에요.</b> 넣은 숫자는 이 화면을 열어 둔 채 다시 연결되면 저장돼요.'}
+ else if(SAMPLE){b.hidden=false;b.className='banner demo';b.innerHTML='<b>예시 데이터로 보는 중이에요.</b> 실제 취합 숫자가 아니고, 여기서 고쳐도 저장되지 않아요. <a href="./" style="color:var(--gold);font-weight:600">실제 화면으로 돌아가기</a>'}
  else if(DEMO){b.hidden=false;b.className='banner demo';b.innerHTML='<b>데모 모드</b> — 이 기기에만 저장되는 연습 화면이에요.'}
  else b.hidden=true;
 }
@@ -485,7 +564,7 @@ const timers=new Map(), dirty=new Map(); // key=매장|날짜|구분|케이크
 const keyOf=(sid,d,k,cid)=>[sid,d,k,cid].join('|');
 function send(sid,d,k,vals){
  setSync('saving');
- return backend.write(sid,d,k,vals).then(()=>{if(DEMO)setSync('ok')}).catch(e=>{
+ return backend.write(sid,d,k,vals).then(()=>{if(DEMO||SAMPLE)setSync('ok')}).catch(e=>{
   if(e&&e.code==='permission-denied'){setSync('denied');toast('저장이 막혀 있어요 (권한 없음)')}
   else{toast('저장하지 못했어요. 다시 시도해 주세요')}
  });
@@ -741,6 +820,14 @@ const ICON={
  fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
  alert:'<path d="M12 4.500l8.500 15h-17z"/><path d="M12 10.500v4M12 17.200v.2"/>',
  clock:'<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>',
+ spark:'<path d="M12 3.500l1.900 5.600L19.500 11l-5.600 1.900L12 18.500l-1.900-5.600L4.500 11l5.600-1.900z"/>',
+ db:'<ellipse cx="12" cy="6.500" rx="7" ry="2.800"/><path d="M5 6.500v11c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800v-11M5 12c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800"/>',
+ branch:'<circle cx="7" cy="6" r="2.200"/><circle cx="7" cy="18" r="2.200"/><circle cx="17" cy="8" r="2.200"/><path d="M7 8.200v7.600M17 10.200c0 3.200-3.800 3.900-7.600 4.300"/>',
+ phone:'<rect x="7" y="3" width="10" height="18" rx="2.200"/><path d="M11 17.800h2"/>',
+ grid:'<rect x="4" y="5" width="16" height="14" rx="1.800"/><path d="M4 10h16M4 14.500h16M10 5v14"/>',
+ photo:'<rect x="4" y="5" width="16" height="14" rx="1.800"/><circle cx="9" cy="10" r="1.600"/><path d="M4.500 17l5-4.500 3.500 3 2.500-2 4 3.500"/>',
+ pen:'<path d="M5 19l1-4L16.500 4.500l3 3L9 18z"/><path d="M14.500 6.500l3 3"/>',
+ chart:'<path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/>',
  c01:'<path d="M12 3l3.600 4.800h-2l3.400 4.700h-2.300l3.800 5.300H5.500l3.800-5.300H7l3.400-4.700h-2z"/><path d="M12 17.800V21"/>',
  c02:'<path d="M4 9.500l8-5.500 8 5.500z"/><path d="M6.500 9.500v8.500M17.500 9.500v8.500M12 9.500v8.500M4 18h16v2H4z"/><path d="M8.300 14.500c.4-1.800 2.400-1.900 2.600-.2"/>',
  c03:'<rect x="3.500" y="6" width="17" height="12" rx="1.600"/><path d="M4 7.500l8 6 8-6"/>',
@@ -758,6 +845,10 @@ const ckimg=id=>`<img class="ck" src="${CKSRC[id]}" alt="" loading="lazy">`;
 const CKIMG={};Object.keys(CKSRC).forEach(k=>{const i=new Image();i.src=CKSRC[k];CKIMG[k]=i});
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||''}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>{e.outerHTML=ic(e.dataset.ic)});
+
+$('stxBtn').addEventListener('click',()=>{const o=$('stx').classList.toggle('open');$('stxBtn').setAttribute('aria-expanded',o)});
+/* Firebase 옆 점은 실제 연결 상태를 따른다 */
+{const _s=setSync;setSync=function(s){_s(s);const e=$('stxLive');if(e)e.className='stx-on'+(syncState==='ok'||syncState==='saved'||syncState==='saving'?' ok':syncState==='loading'?'':' bad')}}
 
 /* ───────── 종합: 가용(재고+생산) 대비 예약(온라인+오프라인) ───────── */
 let svSort='base';
@@ -872,7 +963,7 @@ function svSheet(){ // 엑셀 첫 탭
 /* ───────── 꺾은선: 21~25일 가용과 예약 ───────── */
 let lineSel=null;
 function renderLine(){
- const D=DAYS.map(x=>{const t=agg(x.d).T;t.d=x;return t}),W=340,H=178,L=36,R=46,T=14,B=28,pw=W-L-R,ph=H-T-B;
+ const D=DAYS.map(x=>{const t=agg(x.d).T;t.d=x;return t}),W=340,H=178,L=50,R=44,T=14,B=28,pw=W-L-R,ph=H-T-B;
  const raw=Math.max(1,...D.map(o=>Math.max(o.av,o.rs))),step=Math.pow(10,Math.floor(Math.log10(raw))),mx=raw<=4?4:[1,2,2.5,5,10].map(k=>k*step).find(v=>v>=raw);
  const x=i=>L+pw*i/(D.length-1),y=v=>T+ph-ph*v/mx,sel=lineSel||day,si=Math.max(0,D.findIndex(o=>o.d.d===sel));
  let h=`<div class="sech"><h2>날짜별 추이</h2><small>날짜를 누르면 수치가 보여요</small></div><div class="legend"><span><i style="background:var(--ink)"></i>가용</span><span><i style="background:var(--gold)"></i>예약</span></div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="21일부터 25일까지 가용과 예약 추이">`;
@@ -922,10 +1013,12 @@ try{navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues(['mode
 setInterval(drawWM,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawWM()});
 
 /* ───────── 로딩 화면: 실제로 확인한 것만 표시 ───────── */
-const SP={t0:Date.now(),done:false};
-function spSet(id,ok,msg){const li=$(id);if(!li)return;li.className=ok?'ok':'no';li.querySelector('i').innerHTML=ic(ok?'check':'x');li.querySelector('em').textContent=msg||''}
+const SP={t0:Date.now(),done:false,n:0};
+{const o=$('spOrbit');if(o)o.innerHTML=CAKES.map((k,i)=>`<b style="--a:${i*30}deg"><img src="${CKSRC[k.id]}" alt="" style="--d:${(.15+i*.07).toFixed(2)}s"></b>`).join('');
+ const d=$('spDust');if(d){let h='';for(let i=0;i<22;i++){const sz=(1.5+Math.random()*2.5).toFixed(1);h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${sz}px;height:${sz}px;--dx:${Math.round(Math.random()*80-40)}px;animation-duration:${(4+Math.random()*5).toFixed(1)}s;animation-delay:${(-Math.random()*8).toFixed(1)}s"></i>`}d.innerHTML=h}}
+function spSet(id,ok,msg){const li=$(id);if(!li)return;li.className=ok?'ok':'no';li.querySelector('i').innerHTML=ic(ok?'check':'x');li.querySelector('em').textContent=msg||'';SP.n++;const f=$('spFill');if(f)f.style.width=Math.min(100,8+SP.n*31)+'%'}
 function spRun(id){const li=$(id);if(li&&!li.className)li.className='run'}
-function spClose(){if(SP.done)return;SP.done=true;const w=Math.max(0,1500-(Date.now()-SP.t0));setTimeout(()=>{const s=$('splash');if(!s)return;s.classList.add('out');setTimeout(()=>s.remove(),500)},w)}
+function spClose(){if(SP.done)return;SP.done=true;const w=Math.max(450,2300-(Date.now()-SP.t0));setTimeout(()=>{const s=$('splash');if(!s)return;s.classList.add('out');setTimeout(()=>s.remove(),760)},w)}
 function spData(ok,msg){if(SP.data)return;SP.data=true;spSet('sp2',ok,msg);spRun('sp3');try{drawWM();spSet('sp3',true,'#'+DEV.slice(-4))}catch(e){spSet('sp3',false,'실패')}spClose()}
 {const sec=location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);spSet('sp1',sec,sec?(location.protocol==='https:'?'HTTPS':'로컬'):'보안 연결 아님');spRun('sp2')}
 setTimeout(()=>spData(false,'연결 지연'),7000);
@@ -946,15 +1039,43 @@ $('uIn').addEventListener('click',()=>stepUI(.1));
 addEventListener('orientationchange',()=>{if(!UI.phone)return;UI.vp.setAttribute('content','width=device-width,initial-scale=1,viewport-fit=cover');setTimeout(()=>{UI.base=document.documentElement.clientWidth;applyUI(false)},350)});
 applyUI(false);
 
+/* ───────── 예시 보기(?sample=1): 실제 취합 데이터는 건드리지 않고, 이 화면 안에서만 만든 가짜 숫자로 전체 기능을 보여 준다 ───────── */
+function sampleBackend(){
+ let cb,o={};
+ const gen=()=>{let sd=20261221;const rnd=()=>{sd=(sd*1664525+1013904223)%4294967296;return sd/4294967296};
+  const SF=[1.25,1.05,1.15,.85,.95,.8,.9,.75,1.1,.6,.55,1.5,1.2,.7,1,1.1,1.7,.65,1.3,1.35,.6,1.25,1.6]; // 매장 크기
+  const CW=[1.5,1.2,.9,1.1,1,.8,1.25,1.4,1,.7,.85,1.3],DW={21:.45,22:.55,23:.85,24:1.7,25:1.3};
+  const now=Date.now();
+  STORES.forEach((s,si)=>{const v={},t={};
+   DAYS.forEach((x,di)=>{const d=x.d;
+    const skipAll=(d==='24'&&(si===9||si===20))||(d==='25'&&(si===9||si===13||si===20));          // 아직 아무것도 안 넣은 매장
+    const noSupply=d==='25'&&(si===3||si===7||si===17||si===21);                                   // 예약만 넣은 매장
+    if(skipAll)return;const day={stock:{},prod:{},on:{},off:{}};
+    CAKES.forEach((k,ci)=>{const base=9*SF[si]*CW[ci]*DW[d]*(.75+rnd()*.5);
+     const on=Math.round(base*.62),off=Math.round(base*.38*(.7+rnd()*.6));
+     const tight=rnd()<.07;                                                                         // 가끔 예약이 가용을 넘는다
+     const stock=Math.round(rnd()*3*SF[si]),prod=Math.max(0,Math.round((on+off)*(tight?.78:1.12+rnd()*.2))-stock);
+     day.on[k.id]=on;day.off[k.id]=off;if(!noSupply){day.stock[k.id]=stock;day.prod[k.id]=prod}});
+    if(noSupply){delete day.stock;delete day.prod}
+    v[d]=day;t[d]={};Object.keys(day).forEach(c=>{t[d][c]=now-Math.round((5-di)*36e5*rnd()*6)});
+   });o[s.id]={v,t}});
+ };
+ return{
+  start(onData,onState){cb=onData;gen();setTimeout(()=>{onData(o);onState('ok')},80)},
+  write(sid,d,k,vals){const s=o[sid]||(o[sid]={v:{},t:{}});const m=((s.v[d]||(s.v[d]={}))[k])||(s.v[d][k]={});
+   for(const c in vals){if(vals[c]==null)delete m[c];else m[c]=vals[c]}(s.t[d]||(s.t[d]={}))[k]=Date.now();cb(o);return new Promise(r=>setTimeout(r,120))}
+ };
+}
+
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='7';
+const VER='8';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
 /* ───────── 시작 ───────── */
 themeIcon();renderDays();buildGrid();applyZoom(false);
-if(!DEMO&&!self.firebase){setSync('fail');spData(false,'연결 실패')}
-else backend.start(o=>{DATA=o;render(true);LOADED=true;spData(true,DEMO?'데모':'실시간')},s=>{setSync(s);if(s==='denied'||s==='fail')spData(false,s==='denied'?'권한 없음':'연결 실패')});
+if(!DEMO&&!SAMPLE&&!self.firebase){setSync('fail');spData(false,'연결 실패')}
+else backend.start(o=>{DATA=o;render(true);LOADED=true;spData(true,SAMPLE?'예시':DEMO?'데모':'실시간')},s=>{setSync(s);if(s==='denied'||s==='fail')spData(false,s==='denied'?'권한 없음':'연결 실패')});
 
 </script>
 </body>
