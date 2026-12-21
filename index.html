@@ -54,35 +54,6 @@ header{background:var(--head);color:#efe9da;padding:14px 14px 13px;padding-top:m
 .sync[data-s=offline] i,.sync[data-s=denied] i,.sync[data-s=fail] i{background:#ec6a66}
 @keyframes pulse{50%{opacity:.3}}
 
-/* 사용된 AI와 기술: 다른 봇처럼 맨 위에 접어 둔 한 줄 */
-.stx{max-width:1100px;margin:10px auto 0;padding:0 12px}
-.stx-tg{width:100%;display:flex;align-items:center;gap:10px;padding:7px 10px 7px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:left}
-.stx-tg:active{background:var(--panel2)}
-.stx-av{display:flex;flex:none}
-.stx-av svg{width:26px;height:26px;padding:5px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);background:var(--bg);margin-left:-7px}
-.stx-av svg:first-child{margin-left:0}
-.stx-tx{flex:1;line-height:1.25}
-.stx-tx b{display:block;font-size:13px;font-weight:600}
-.stx-tx em{display:block;font-style:normal;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stx-ch{color:var(--mute);font-size:16px;transition:transform .3s cubic-bezier(.3,.7,.2,1)}
-.stx.open .stx-ch{transform:rotate(180deg)}
-.stx-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.3,.7,.2,1)}
-.stx.open .stx-b{grid-template-rows:1fr}
-.stx-in{overflow:hidden;min-height:0;opacity:0;transition:opacity .25s;visibility:hidden}
-.stx.open .stx-in{opacity:1;visibility:visible;padding:4px 2px 0}
-.stx-g{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
-.stx-g:first-child{border-top:0}
-.stx-k{font-size:11px;font-weight:600;color:var(--mute);line-height:34px;white-space:nowrap}
-.stx-r{display:flex;flex-wrap:wrap;gap:6px}
-.stx-i{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);line-height:1.2;max-width:100%}
-.stx-i>svg{width:24px;height:24px;padding:4px;border-radius:50%;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);flex:none}
-.stx-i b{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
-.stx-i em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
-.stx-on{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mute);text-decoration:none}
-.stx-on.ok{background:var(--ok);animation:stxp 2s ease-out infinite}
-.stx-on.bad{background:var(--bad)}
-@keyframes stxp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}100%{box-shadow:0 0 0 7px transparent}}
-
 /* 탭: 밑줄형 */
 .tabs{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:2px}
 .tabs div{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding:0 12px}
@@ -99,6 +70,13 @@ main{max-width:1100px;margin:0 auto;padding:14px 12px}
 /* 화면 크기(전체 확대·축소) */
 .uiz{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:-4px 0 10px}
 .uiz .t{font-size:12px;color:var(--mute);margin-right:2px}
+.snd{display:flex;align-items:center;gap:6px;margin-right:auto}
+.uiz .sb{position:relative;color:var(--mute)}
+.uiz .sb[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:light-dark(#fbf8f0,#0e1f1a)}
+.uiz .sb[aria-pressed=false]::after{content:"";position:absolute;left:11px;right:11px;top:50%;height:1.5px;background:currentColor;transform:rotate(-38deg)}
+.eq{display:flex;align-items:flex-end;gap:2px;width:62px;height:28px;padding:0 2px;border-bottom:1px solid var(--line)}
+.eq i{flex:1;height:2px;border-radius:1.5px 1.5px 0 0;background:var(--mute);opacity:.45;transition:height .09s linear}
+.eq.on i{background:var(--gold);opacity:1}
 .uiz .zb{width:44px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0;display:grid;place-items:center;font-size:15px}
 .uiz .zb:active{background:var(--panel2)}
 .uiz .zb:disabled{opacity:.35}
@@ -256,11 +234,15 @@ button.brow:active{background:var(--panel2)}
 @media (max-width:380px){.donut{grid-template-columns:112px minmax(0,1fr)}.donut svg{width:112px;height:112px}}
 
 /* 로딩 화면: 금빛 호가 도는 무대 한가운데 문장이 그려지고, 케이크 12종이 둘레를 돈다. 끝나면 상자 뚜껑처럼 위로 열린다 */
-#splash{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(120% 80% at 50% 38%,#16382f 0%,#0c211b 46%,#060f0c 100%);color:#efe9da;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:hidden;border-bottom:1px solid #cfae6a;box-shadow:0 4px 0 -1px rgba(207,174,106,.45);animation:spAuto .6s 10s forwards}
-#splash.out{animation:spLift .7s cubic-bezier(.7,0,.2,1) forwards}
-#splash.out .spin{animation:spFade .3s forwards}
-@keyframes spLift{to{transform:translateY(-102%)}}
-@keyframes spAuto{to{transform:translateY(-102%);visibility:hidden}}
+#splash{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(120% 80% at 50% 38%,#16382f 0%,#0c211b 46%,#060f0c 100%);color:#efe9da;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:hidden;border-bottom:1px solid #cfae6a;animation:spAuto .6s 12s forwards}
+@property --hole{syntax:'<length>';inherits:false;initial-value:0px}
+#splash.out{-webkit-mask:radial-gradient(circle at var(--cx,50%) var(--cy,40%),transparent var(--hole),#000 calc(var(--hole) + 1.5px));mask:radial-gradient(circle at var(--cx,50%) var(--cy,40%),transparent var(--hole),#000 calc(var(--hole) + 1.5px));animation:spIris .85s cubic-bezier(.65,0,.25,1) forwards;border-bottom:0;box-shadow:none}
+#splash.out .spin{animation:spZoom .85s cubic-bezier(.65,0,.25,1) forwards}
+#splash.out::after{content:"";position:absolute;left:var(--cx,50%);top:var(--cy,40%);width:2px;height:2px;margin:-1px;border-radius:50%;box-shadow:0 0 0 2px #f4e2b4,0 0 26px 6px rgba(244,226,180,.55);animation:spRing .85s cubic-bezier(.65,0,.25,1) forwards}
+@keyframes spIris{0%{--hole:0px;opacity:1}85%{opacity:1}100%{--hole:150vmax;opacity:0}}
+@keyframes spRing{0%{transform:scale(1);opacity:1}100%{transform:scale(1500);opacity:0}}
+@keyframes spZoom{to{transform:scale(1.25);opacity:.2}}
+@keyframes spAuto{to{opacity:0;visibility:hidden}}
 @keyframes spFade{to{opacity:0;transform:scale(1.06)}}
 .spin{display:flex;flex-direction:column;align-items:center;width:100%}
 .dust{position:absolute;inset:0;pointer-events:none}
@@ -292,20 +274,26 @@ button.brow:active{background:var(--panel2)}
 @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .spbar{width:min(280px,80vw);height:2px;background:rgba(239,233,218,.14);border-radius:2px;overflow:hidden;margin-bottom:12px;animation:spUp .6s .55s both}
 .spbar i{display:block;height:100%;width:8%;background:linear-gradient(90deg,#cfae6a,#fff1c9);border-radius:2px;transition:width .45s cubic-bezier(.3,.8,.3,1);box-shadow:0 0 8px rgba(255,241,201,.7)}
-#splash ul{list-style:none;margin:0;padding:0;width:min(280px,80vw);display:grid;gap:7px}
-#splash li{display:flex;align-items:center;gap:9px;font-size:13px;color:#7f9389;animation:spUp .5s both;transition:color .3s}
-#splash li:nth-child(1){animation-delay:.65s}#splash li:nth-child(2){animation-delay:.78s}#splash li:nth-child(3){animation-delay:.91s}
-#splash li i{width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(239,233,218,.28);flex:none;display:grid;place-items:center;font-size:10px;transition:border-color .3s,background .3s}
-#splash li.run{color:#efe9da}
-#splash li.run i{border-color:#cfae6a;border-top-color:transparent;animation:spSpin .7s linear infinite}
-#splash li.ok{color:#efe9da}
-#splash li.ok i{border-color:#cfae6a;background:#cfae6a;color:#0c211b}
-#splash li.ok i svg{stroke-width:2.6}
-#splash li.no{color:#ec6a66}
-#splash li.no i{border-color:#ec6a66;color:#ec6a66}
-#splash li span{flex:1}
-#splash li em{font-style:normal;font-size:11px;color:#cfae6a;letter-spacing:.06em}
-@media (prefers-reduced-motion:reduce){.stage .em svg *{stroke-dashoffset:0}#splash h1{color:#cfae6a;background:none}.dust{display:none}}
+.spmsg{min-height:22px;font-size:13.5px;color:#cdd6cf;letter-spacing:.02em;animation:spUp .5s .65s both;text-align:center}
+.spmsg .dots i{font-style:normal;color:#cfae6a;opacity:.15;animation:spDot 1.4s infinite}
+.spmsg .dots i:nth-child(2){animation-delay:.12s}.spmsg .dots i:nth-child(3){animation-delay:.24s}.spmsg .dots i:nth-child(4){animation-delay:.36s}.spmsg .dots i:nth-child(5){animation-delay:.48s}.spmsg .dots i:nth-child(6){animation-delay:.6s}.spmsg .dots i:nth-child(7){animation-delay:.72s}
+@keyframes spDot{0%,100%{opacity:.15}35%{opacity:1}}
+.spmsg.fin{color:#f4e2b4;font-weight:600;letter-spacing:.16em}
+.spmsg.fin .dots,.spmsg.bad .dots{display:none}
+.spmsg.bad{color:#ec6a66}
+/* V: 문장이 물러나고 금색 체크가 그려진다 */
+.stage .vok{position:absolute;inset:78px;width:auto;height:auto;fill:none;stroke:#fff1c9;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;filter:drop-shadow(0 0 12px rgba(255,241,201,.75))}
+.stage .vok path{stroke-dasharray:100;stroke-dashoffset:100}
+.stage .burst{position:absolute;inset:26px;border-radius:50%;border:2px solid #fff1c9;opacity:0}
+#splash.spok .em{animation:spFade .25s forwards}
+#splash.spok .vok{opacity:1}
+#splash.spok .vok path{animation:spDraw .45s .12s cubic-bezier(.5,0,.2,1) forwards}
+#splash.spok.bad .vok{stroke:#ec6a66;filter:none}
+#splash.spok .burst{animation:spBurst .7s .1s ease-out forwards}
+#splash.spok .arc{animation-duration:.5s}
+#splash.spok .halo{border-color:rgba(255,241,201,.7);transition:border-color .3s}
+@keyframes spBurst{0%{opacity:.9;transform:scale(.55)}100%{opacity:0;transform:scale(1.55)}}
+@media (prefers-reduced-motion:reduce){.stage .em svg *{stroke-dashoffset:0}#splash.spok .vok path{stroke-dashoffset:0}#splash h1{color:#cfae6a;background:none}.dust{display:none}}
 
 /* 현황 */
 .prog{padding:14px 16px;margin-bottom:12px}
@@ -337,7 +325,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
 
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media (max-width:380px){.grid{gap:0 4px;padding:0 8px;grid-template-columns:minmax(116px,1fr) repeat(4,minmax(40px,84px))}.gr .nm{font-size:13px;gap:5px}.gr img.ck{width:30px;height:30px}.gh span.c{font-size:11px;white-space:nowrap;letter-spacing:-.03em}.sync{padding:6px 9px}.htitle span{display:none}.tab{font-size:14px}}
+@media (max-width:380px){.grid{gap:0 4px;padding:0 8px;grid-template-columns:minmax(116px,1fr) repeat(4,minmax(40px,84px))}.gr .nm{font-size:13px;gap:5px}.gr img.ck{width:30px;height:30px}.gh span.c{font-size:11px;white-space:nowrap;letter-spacing:-.03em}.sync{padding:6px 9px}.htitle span{display:none}.uiz .t{display:none}.tab{font-size:14px}}
 @media (min-width:760px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}}
 </style>
 </head>
@@ -346,19 +334,16 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
  <div class="dust" id="spDust" aria-hidden="true"></div>
  <div class="spin">
   <div class="stage" aria-hidden="true">
-   <div class="halo"></div><div class="arc"></div><div class="arc b"></div>
+   <div class="halo"></div><div class="arc"></div><div class="arc b"></div><div class="burst"></div>
    <div class="orbit" id="spOrbit"></div>
    <div class="em"><svg viewBox="6 4 20 20"><path pathLength="100" d="M9.5 22h13v-5a1.8 1.8 0 0 0-1.8-1.8h-9.4A1.8 1.8 0 0 0 9.5 17z"/><path pathLength="100" d="M9.5 18.6c1.1 1.1 2.1 1.1 3.25 0s2.1-1.1 3.25 0 2.1 1.1 3.25 0 2.1-1.1 3.25 0"/><path pathLength="100" d="M16 15.2v-1.7"/><path pathLength="100" d="M16 7.4l.95 1.95 2.15.3-1.55 1.5.37 2.13L16 12.3l-1.92 1 .37-2.13-1.55-1.5 2.15-.3z"/></svg></div>
+   <svg class="vok" viewBox="0 0 48 48"><path id="spV" pathLength="100" d="M11 25.500l9.500 9.500L38 15.500"/></svg>
   </div>
   <h1>XM취합봇</h1>
   <div class="rule"></div>
   <p>크리스마스 케이크 일일 취합</p>
   <div class="spbar"><i id="spFill"></i></div>
-  <ul>
-   <li id="sp1" class="run"><i></i><span>보안 연결 확인</span><em></em></li>
-   <li id="sp2"><i></i><span>취합 데이터 연결</span><em></em></li>
-   <li id="sp3"><i></i><span>기기 워터마크 적용</span><em></em></li>
-  </ul>
+  <div class="spmsg" id="spMsg"><span id="spTxt">보안 연결 확인 중입니다</span><span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i></span></div>
  </div>
 </div>
 <header>
@@ -370,20 +355,6 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
  </div>
 </header>
 
-<section class="stx" id="stx" aria-label="사용된 AI와 기술">
- <button type="button" class="stx-tg" id="stxBtn" aria-expanded="false" aria-controls="stxBody">
-  <span class="stx-av" aria-hidden="true"><i data-ic="spark"></i><i data-ic="db"></i><i data-ic="branch"></i><i data-ic="phone"></i></span>
-  <span class="stx-tx"><b>사용된 AI와 기술</b><em>AI 1, 플랫폼 3, 데이터 2, 웹 기술 3</em></span>
-  <span class="stx-ch" aria-hidden="true" data-ic="chev"></span>
- </button>
- <div class="stx-b" id="stxBody"><div class="stx-in">
-  <div class="stx-g"><span class="stx-k">AI</span><div class="stx-r"><span class="stx-i"><i data-ic="spark"></i><span><b>Claude</b><em>개발, 디자인, 자동 테스트</em></span></span></div></div>
-  <div class="stx-g"><span class="stx-k">플랫폼</span><div class="stx-r"><span class="stx-i"><i data-ic="db"></i><span><b>Firebase Firestore<s class="stx-on" id="stxLive" title="연결 상태"></s></b><em>실시간 저장과 매장 간 동기화</em></span></span><span class="stx-i"><i data-ic="branch"></i><span><b>GitHub Pages</b><em>배포, 버전 관리, 자동 새로고침</em></span></span><span class="stx-i"><i data-ic="phone"></i><span><b>PWA</b><em>홈 화면에 앱으로 설치</em></span></span></div></div>
-  <div class="stx-g"><span class="stx-k">데이터</span><div class="stx-r"><span class="stx-i"><i data-ic="grid"></i><span><b>구글 시트 취합 양식</b><em>직영 23개 매장, 케이크 12종 순서</em></span></span><span class="stx-i"><i data-ic="photo"></i><span><b>라벨봇 케이크 사진</b><em>12종 이미지</em></span></span></div></div>
-  <div class="stx-g"><span class="stx-k">웹 기술</span><div class="stx-r"><span class="stx-i"><i data-ic="pen"></i><span><b>SVG</b><em>아이콘, 꺾은선, 원형 그래프를 직접 그림</em></span></span><span class="stx-i"><i data-ic="chart"></i><span><b>Canvas</b><em>취합표와 종합 이미지 만들기</em></span></span><span class="stx-i"><i data-ic="grid"></i><span><b>SheetJS</b><em>엑셀 파일 만들기</em></span></span></div></div>
- </div></div>
-</section>
-
 <nav class="tabs"><div role="tablist">
  <button class="tab" role="tab" data-v="in" aria-selected="true">입력</button>
  <button class="tab" role="tab" data-v="sum" aria-selected="false">취합표</button>
@@ -393,7 +364,12 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
 
 <main>
  <div class="banner" id="banner" hidden></div>
- <div class="uiz" role="group" aria-label="화면 크기">
+ <div class="uiz">
+  <div class="snd" role="group" aria-label="소리">
+   <button class="zb sb" id="bgmBtn" aria-pressed="false" aria-label="배경음악 켜기/끄기"><i data-ic="note"></i></button>
+   <div class="eq" id="eq" aria-hidden="true"></div>
+   <button class="zb sb" id="sfxBtn" aria-pressed="false" aria-label="효과음 켜기/끄기"><i data-ic="bell"></i></button>
+  </div>
   <span class="t">화면 크기</span>
   <button class="zb" id="uOut" aria-label="화면 축소"><i data-ic="minus"></i></button>
   <span class="zp num" id="uPct">100%</span>
@@ -509,7 +485,7 @@ function fireBackend(){
    try{firebase.initializeApp(FIREBASE_CONFIG);col=firebase.firestore().collection(COLLECTION)}catch(e){onState('fail');return}
    const slow=setTimeout(()=>{if(!LOADED)onState('slow')},10000);
    col.onSnapshot({includeMetadataChanges:true},sn=>{
-    clearTimeout(slow);const o={};sn.forEach(d=>{o[d.id]=d.data()||{}});onData(o);
+    clearTimeout(slow);const o={};sn.forEach(d=>{if(/^s\d\d$/.test(d.id))o[d.id]=d.data()||{}});onData(o);
     onState(sn.metadata.hasPendingWrites?(navigator.onLine?'saving':'offline'):(sn.metadata.fromCache&&!navigator.onLine?'offline':'ok'));
    },e=>{clearTimeout(slow);onState(e&&e.code==='permission-denied'?'denied':'fail')});
   },
@@ -820,6 +796,8 @@ const ICON={
  fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
  alert:'<path d="M12 4.500l8.500 15h-17z"/><path d="M12 10.500v4M12 17.200v.2"/>',
  clock:'<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>',
+ note:'<path d="M9 17.500V6l10-2v11.500"/><circle cx="6.800" cy="17.500" r="2.300"/><circle cx="16.800" cy="15.500" r="2.300"/>',
+ bell:'<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 20.500a2 2 0 0 0 4 0"/>',
  spark:'<path d="M12 3.500l1.900 5.600L19.500 11l-5.600 1.900L12 18.500l-1.900-5.600L4.500 11l5.600-1.900z"/>',
  db:'<ellipse cx="12" cy="6.500" rx="7" ry="2.800"/><path d="M5 6.500v11c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800v-11M5 12c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800"/>',
  branch:'<circle cx="7" cy="6" r="2.200"/><circle cx="7" cy="18" r="2.200"/><circle cx="17" cy="8" r="2.200"/><path d="M7 8.200v7.600M17 10.200c0 3.200-3.800 3.900-7.600 4.300"/>',
@@ -845,10 +823,6 @@ const ckimg=id=>`<img class="ck" src="${CKSRC[id]}" alt="" loading="lazy">`;
 const CKIMG={};Object.keys(CKSRC).forEach(k=>{const i=new Image();i.src=CKSRC[k];CKIMG[k]=i});
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||''}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>{e.outerHTML=ic(e.dataset.ic)});
-
-$('stxBtn').addEventListener('click',()=>{const o=$('stx').classList.toggle('open');$('stxBtn').setAttribute('aria-expanded',o)});
-/* Firebase 옆 점은 실제 연결 상태를 따른다 */
-{const _s=setSync;setSync=function(s){_s(s);const e=$('stxLive');if(e)e.className='stx-on'+(syncState==='ok'||syncState==='saved'||syncState==='saving'?' ok':syncState==='loading'?'':' bad')}}
 
 /* ───────── 종합: 가용(재고+생산) 대비 예약(온라인+오프라인) ───────── */
 let svSort='base';
@@ -1016,12 +990,31 @@ setInterval(drawWM,60000);document.addEventListener('visibilitychange',()=>{if(!
 const SP={t0:Date.now(),done:false,n:0};
 {const o=$('spOrbit');if(o)o.innerHTML=CAKES.map((k,i)=>`<b style="--a:${i*30}deg"><img src="${CKSRC[k.id]}" alt="" style="--d:${(.15+i*.07).toFixed(2)}s"></b>`).join('');
  const d=$('spDust');if(d){let h='';for(let i=0;i<22;i++){const sz=(1.5+Math.random()*2.5).toFixed(1);h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${sz}px;height:${sz}px;--dx:${Math.round(Math.random()*80-40)}px;animation-duration:${(4+Math.random()*5).toFixed(1)}s;animation-delay:${(-Math.random()*8).toFixed(1)}s"></i>`}d.innerHTML=h}}
-function spSet(id,ok,msg){const li=$(id);if(!li)return;li.className=ok?'ok':'no';li.querySelector('i').innerHTML=ic(ok?'check':'x');li.querySelector('em').textContent=msg||'';SP.n++;const f=$('spFill');if(f)f.style.width=Math.min(100,8+SP.n*31)+'%'}
-function spRun(id){const li=$(id);if(li&&!li.className)li.className='run'}
-function spClose(){if(SP.done)return;SP.done=true;const w=Math.max(450,2300-(Date.now()-SP.t0));setTimeout(()=>{const s=$('splash');if(!s)return;s.classList.add('out');setTimeout(()=>s.remove(),760)},w)}
-function spData(ok,msg){if(SP.data)return;SP.data=true;spSet('sp2',ok,msg);spRun('sp3');try{drawWM();spSet('sp3',true,'#'+DEV.slice(-4))}catch(e){spSet('sp3',false,'실패')}spClose()}
-{const sec=location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);spSet('sp1',sec,sec?(location.protocol==='https:'?'HTTPS':'로컬'):'보안 연결 아님');spRun('sp2')}
-setTimeout(()=>spData(false,'연결 지연'),7000);
+/* 접속 로그: 기기번호·기종·마지막 접속 시각·횟수를 남긴다 (실제 접속일 때만, 예시·데모는 남기지 않음) */
+function writeLog(){
+ if(DEMO||SAMPLE||!self.firebase)return Promise.resolve(null);
+ try{const F=firebase.firestore.FieldValue;
+  return Promise.race([firebase.firestore().collection(COLLECTION).doc('log-'+DEV).set({dev:DEV,model:wmModel,store,last:F.serverTimestamp(),n:F.increment(1),app:matchMedia('(display-mode: standalone)').matches,ua:navigator.userAgent.slice(0,180)},{merge:true}).then(()=>true),new Promise(r=>setTimeout(()=>r(false),2500))]).catch(()=>false)}
+ catch(e){return Promise.resolve(false)}
+}
+function spMsg(txt,cls){const m=$('spMsg');if(!m)return;$('spTxt').textContent=txt;m.className='spmsg'+(cls?' '+cls:'')}
+function spStep(n){const f=$('spFill');if(f)f.style.width=[8,36,68,100][n]+'%'}
+function spClose(ok){if(SP.done)return;SP.done=true;
+ const w=Math.max(300,1900-(Date.now()-SP.t0));
+ setTimeout(()=>{const s=$('splash');if(!s)return;
+  spStep(3);s.classList.add('spok');if(!ok)s.classList.add('bad');
+  setTimeout(()=>{const st=s.querySelector('.stage');if(st){const r=st.getBoundingClientRect();s.style.setProperty('--cx',(r.left+r.width/2)+'px');s.style.setProperty('--cy',(r.top+r.height/2)+'px')}
+   s.classList.add('out');setTimeout(()=>s.remove(),900)},820)},w)}
+async function spData(ok,msg){if(SP.data)return;SP.data=true;
+ if(!ok){spMsg(msg||'데이터에 연결하지 못했어요','bad');try{drawWM()}catch(e){}spClose(false);return}
+ spStep(2);spMsg(DEMO||SAMPLE?'워터마크 생성 중입니다':'로그 기록 및 워터마크 생성 중입니다');
+ let wm=true;try{drawWM()}catch(e){wm=false}
+ const tm=Date.now(),lg=await writeLog();SP.log=lg;
+ const hold=Math.max(1000-(Date.now()-tm),1500-(Date.now()-SP.t0),0);await new Promise(r=>setTimeout(r,hold));
+ spMsg(lg===false?'접속 완료 (로그 기록은 실패)':'접속 완료','fin');spClose(wm);setTimeout(()=>sfx('enter'),Math.max(300,1900-(Date.now()-SP.t0))+120);
+}
+{const sec=location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);setTimeout(()=>{if(!SP.data){spStep(1);spMsg(sec?'취합 데이터 연결 중입니다':'보안 연결이 아니에요. 데이터 연결 중입니다')}},500)}
+setTimeout(()=>spData(false,'연결이 늦어지고 있어요'),7000);
 
 /* ───────── 화면 크기: 전체를 50~150%로. 폰은 화면 폭 기준을 바꿔서(축소하면 더 넓게 보임), PC는 zoom으로 ───────── */
 const UI={min:.5,max:1.5,z:Math.min(1.5,Math.max(.5,Number(ls.get('xmcount_ui'))||1)),vp:document.querySelector('meta[name=viewport]'),
@@ -1067,15 +1060,76 @@ function sampleBackend(){
  };
 }
 
+/* ───────── 소리: 배경음악과 효과음을 브라우저에서 직접 합성 (음원 파일 없음). 막대 그래프는 실제로 나가는 소리의 주파수를 읽어 움직인다 ───────── */
+const AU={ctx:null,out:null,an:null,bg:null,fx:null,bgm:ls.get('xmcount_bgm')==='1',sfxOn:ls.get('xmcount_sfx')==='1',timer:null,next:0,bar:0,raf:0,last:0};
+function auInit(){
+ if(AU.ctx)return true;const C=self.AudioContext||self.webkitAudioContext;if(!C)return false;
+ try{const c=AU.ctx=new C();AU.out=c.createGain();AU.out.gain.value=.9;AU.an=c.createAnalyser();AU.an.fftSize=256;AU.an.smoothingTimeConstant=.72;
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;
+  AU.bg=c.createGain();AU.bg.gain.value=0;AU.fx=c.createGain();AU.fx.gain.value=.9;
+  AU.bg.connect(lp);lp.connect(AU.out);AU.fx.connect(AU.out);AU.out.connect(AU.an);AU.an.connect(c.destination);return true}catch(e){AU.ctx=null;return false}
+}
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function tone(dest,type,f,t0,dur,g,atk){const c=AU.ctx,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);
+ v.gain.setValueAtTime(.0001,t0);v.gain.exponentialRampToValueAtTime(g,t0+(atk||.01));v.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(v);v.connect(dest);o.start(t0);o.stop(t0+dur+.05);return o}
+function shake(t0,g){const c=AU.ctx,n=Math.floor(c.sampleRate*.06),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+ const s=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=7000;f.Q.value=2.5;v.gain.value=g;s.connect(f);f.connect(v);v.connect(AU.bg);s.start(t0)}
+/* 직접 지은 8마디 반복: C Am F G / C Em F G, 느린 오르골 풍 */
+const PROG=[[48,60,64,67],[45,57,60,64],[41,57,60,65],[43,59,62,67],[48,60,64,67],[40,59,64,67],[41,57,60,65],[43,59,62,67]],ARP=[0,2,1,2,3,2,1,2],BEAT=.72;
+function schedBar(t0,ch){
+ const c=PROG[ch%PROG.length];
+ c.slice(1).forEach((m,i)=>{[0,.07].forEach(dt=>{const o=tone(AU.bg,'triangle',hz(m)*(1+dt*.01),t0,BEAT*4.1,.028,.5);o.detune&&o.detune.setValueAtTime(dt?7:-5,t0)})});        // 깔리는 화음
+ tone(AU.bg,'sine',hz(c[0]),t0,BEAT*1.8,.11,.02);tone(AU.bg,'sine',hz(c[0]),t0+BEAT*2,BEAT*1.6,.08,.02);                                                             // 베이스
+ const up=[c[1]+12,c[2]+12,c[3]+12,c[1]+24];
+ ARP.forEach((k,i)=>{const tt=t0+i*BEAT/2,f=hz(up[k]);tone(AU.bg,'sine',f,tt,1.25,.075,.004);tone(AU.bg,'sine',f*3.01,tt,.4,.012,.003)});                              // 오르골
+ for(let b=0;b<4;b++)shake(t0+b*BEAT,b%2?.02:.011);                                                                                                               // 방울
+}
+function bgmTick(){if(!AU.bgm||!AU.ctx)return;while(AU.next<AU.ctx.currentTime+.9){schedBar(AU.next,AU.bar++);AU.next+=BEAT*4}}
+function bgmStart(){if(!auInit())return false;AU.ctx.resume&&AU.ctx.resume();const n=AU.ctx.currentTime;AU.bg.gain.cancelScheduledValues(n);AU.bg.gain.setValueAtTime(Math.max(.0001,AU.bg.gain.value),n);AU.bg.gain.linearRampToValueAtTime(.8,n+.6);
+ AU.next=Math.max(AU.next,n+.08);clearInterval(AU.timer);AU.timer=setInterval(bgmTick,220);bgmTick();eqRun();return true}
+function bgmStop(){if(!AU.ctx)return;const n=AU.ctx.currentTime;AU.bg.gain.cancelScheduledValues(n);AU.bg.gain.setValueAtTime(AU.bg.gain.value,n);AU.bg.gain.linearRampToValueAtTime(0,n+.35);clearInterval(AU.timer);AU.timer=null;AU.next=0}
+function sfx(k){
+ if(!AU.sfxOn||!auInit())return;if(AU.ctx.state!=='running'){AU.ctx.resume&&AU.ctx.resume();if(AU.ctx.state!=='running')return}
+ const n=AU.ctx.currentTime+.005,F=AU.fx;AU.last=Date.now();
+ if(k==='tap'){tone(F,'sine',1250,n,.07,.07,.003)}
+ else if(k==='type'){tone(F,'triangle',1650,n,.045,.035,.002)}
+ else if(k==='saved'){tone(F,'sine',hz(88),n,.5,.09,.004);tone(F,'sine',hz(93),n+.09,.7,.08,.004)}
+ else if(k==='fill'){tone(F,'triangle',520,n,.12,.08,.004).frequency.exponentialRampToValueAtTime(900,n+.1)}
+ else if(k==='down'){[84,88,91,96].forEach((m,i)=>tone(F,'sine',hz(m),n+i*.06,.45,.07,.004))}
+ else if(k==='enter'){[72,76,79,84,88].forEach((m,i)=>tone(F,'sine',hz(m),n+i*.075,.9,.075,.004))}
+ else if(k==='err'){tone(F,'sawtooth',196,n,.22,.05,.005);tone(F,'sawtooth',155,n+.12,.3,.05,.005)}
+ eqRun();
+}
+/* 막대 그래프 */
+{const e=$('eq');let h='';for(let i=0;i<14;i++)h+='<i></i>';e.innerHTML=h}
+const EQB=[...$('eq').children];
+const EQE=[1,2,3,4,5,6,8,10,12,15,18,22,27,33,40];
+function eqRun(){if(AU.raf)return;const buf=new Uint8Array(128);
+ const step=()=>{const live=AU.ctx&&AU.ctx.state==='running'&&(AU.bgm||Date.now()-AU.last<1600);
+  if(!live||document.hidden){EQB.forEach(b=>b.style.height='2px');$('eq').classList.remove('on');AU.raf=0;return}
+  AU.an.getByteFrequencyData(buf);$('eq').classList.add('on');EQB.forEach((b,i)=>{let m=0;for(let k=EQE[i];k<EQE[i+1];k++)m=Math.max(m,buf[k]);const v=Math.min(1,m/255*(1+i*.09));b.style.height=Math.max(2,Math.round(Math.pow(v,.85)*26))+'px'});AU.raf=requestAnimationFrame(step)};
+ AU.raf=requestAnimationFrame(step)}
+function sndUI(){$('bgmBtn').setAttribute('aria-pressed',AU.bgm);$('sfxBtn').setAttribute('aria-pressed',AU.sfxOn)}
+$('bgmBtn').addEventListener('click',()=>{AU.bgm=!AU.bgm;if(AU.bgm&&!bgmStart()){AU.bgm=false;toast('이 브라우저에서는 소리를 낼 수 없어요')}else if(!AU.bgm)bgmStop();ls.set('xmcount_bgm',AU.bgm?'1':'0');sndUI();if(AU.ctx)toast(AU.bgm?'배경음악을 켰어요':'배경음악을 껐어요')});
+$('sfxBtn').addEventListener('click',()=>{AU.sfxOn=!AU.sfxOn;ls.set('xmcount_sfx',AU.sfxOn?'1':'0');sndUI();if(AU.sfxOn){auInit()&&AU.ctx.resume&&AU.ctx.resume();setTimeout(()=>sfx('saved'),60)}toast(AU.sfxOn?'효과음을 켰어요':'효과음을 껐어요')});
+/* 켜 둔 채로 다시 열면: 브라우저 규칙상 첫 터치 뒤에 재생 시작 */
+if(AU.bgm||AU.sfxOn){const kick=()=>{removeEventListener('pointerdown',kick,true);if(AU.bgm)bgmStart();else auInit()&&AU.ctx.resume&&AU.ctx.resume()};addEventListener('pointerdown',kick,true)}
+document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.hidden){AU.ctx.suspend&&AU.ctx.suspend()}else if(AU.bgm||AU.sfxOn){AU.ctx.resume&&AU.ctx.resume().then(()=>{if(AU.bgm){AU.next=Math.max(AU.next,AU.ctx.currentTime+.08);bgmTick()}eqRun()})}});
+/* 효과음이 나는 곳 */
+document.addEventListener('click',e=>{const b=e.target.closest('.tab,.day,.tile,.sopt,.seg button,#storeBtn,.srow,tr.row,button.brow,.zb:not(.sb),.zf');if(b)sfx('tap');else if(e.target.closest('.zbtn'))sfx('fill');else if(e.target.closest('#xlsxBtn,#imgBtn,#svImgBtn,#svXlsxBtn,#copyNum,#copyAll,#copyMiss'))sfx('down')},true);
+$('gridCard').addEventListener('input',e=>{if(e.target.classList.contains('cell'))sfx('type')});
+{const _s=setSync;let lastSaved=0;setSync=function(s){const prev=syncState;_s(s);if(syncState==='saved'&&prev!=='saved'&&Date.now()-lastSaved>1200){lastSaved=Date.now();sfx('saved')}if(syncState==='denied'&&prev!=='denied')sfx('err')}}
+sndUI();
+
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='8';
+const VER='10';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
 /* ───────── 시작 ───────── */
 themeIcon();renderDays();buildGrid();applyZoom(false);
 if(!DEMO&&!SAMPLE&&!self.firebase){setSync('fail');spData(false,'연결 실패')}
-else backend.start(o=>{DATA=o;render(true);LOADED=true;spData(true,SAMPLE?'예시':DEMO?'데모':'실시간')},s=>{setSync(s);if(s==='denied'||s==='fail')spData(false,s==='denied'?'권한 없음':'연결 실패')});
+else backend.start(o=>{DATA=o;render(true);LOADED=true;spData(true)},s=>{setSync(s);if(s==='denied'||s==='fail')spData(false,s==='denied'?'권한 없음':'연결 실패')});
 
 </script>
 </body>
