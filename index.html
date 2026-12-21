@@ -434,7 +434,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
  <button class="tab" role="tab" data-v="in" aria-selected="true">입력</button>
  <button class="tab" role="tab" data-v="sum" aria-selected="false">취합표</button>
  <button class="tab" role="tab" data-v="sv" aria-selected="false">종합</button>
- <button class="tab" role="tab" data-v="st" aria-selected="false">현황</button>
+ <button class="tab" role="tab" data-v="st" aria-selected="false">입력현황</button>
 </div></nav>
 
 <main>
@@ -496,7 +496,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
    <div class="card sec" id="svCake"></div>
    <div class="card sec" id="svStore"></div>
   </div>
-  <p class="hint"><b>가용</b>은 재고(쇼케이스 포함) + 생산, <b>예약</b>은 온라인 + 오프라인, <b>여유</b>는 가용에서 예약을 뺀 수량이에요. 입력하지 않은 점포은 0으로 계산되니 현황 탭의 입력 완료 수와 함께 보세요.</p>
+  <p class="hint"><b>가용</b>은 재고(쇼케이스 포함) + 생산, <b>예약</b>은 온라인 + 오프라인, <b>여유</b>는 가용에서 예약을 뺀 수량이에요. 입력하지 않은 점포은 0으로 계산되니 입력현황 탭의 입력 완료 수와 함께 보세요.</p>
  </section>
 
  <section id="v-st" hidden>
@@ -1274,7 +1274,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='17';
+const VER='18';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
