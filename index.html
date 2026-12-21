@@ -1266,7 +1266,7 @@ function extSheet(mode,imgUrl,fname){
  if(!d.open)d.showModal();
 }
 if(IA.any){ // 안내 띠
- const n=document.createElement('div');n.className='banner demo';n.id='iaNote';n.innerHTML=`<b>${IA.name} 안에서 열렸어요.</b> 파일 저장과 소리가 막힐 수 있어요. <a href="#" id="iaGo" style="color:var(--gold);font-weight:600">브라우저로 열기</a>`;
+ const n=document.createElement('div');n.className='banner demo';n.id='iaNote';n.innerHTML=`<b>${IA.name} 안에서 열렸어요.</b> 파일 저장이 막혀 있어요. <a href="#" id="iaGo" style="color:var(--gold);font-weight:600">브라우저로 열기</a>`;
  $('banner').after(n);n.querySelector('#iaGo').addEventListener('click',e=>{e.preventDefault();openOutside(IA.kakao||!IA.android?'sys':'chrome')});
  // 다운로드 가로채기
  const _save=saveBlob;saveBlob=function(blob,name){if(/^image\//.test(blob.type)){const r=new FileReader();r.onload=()=>extSheet('img',r.result,name);r.readAsDataURL(blob)}else _save(blob,name)};
@@ -1274,7 +1274,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='18';
+const VER='19';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
