@@ -1062,11 +1062,11 @@ $('svDonut').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');
 {const _r=renderSV;renderSV=function(){_r();renderDonut()}}
 
 /* ───────── 날짜별 한눈에 보기: 21~25일을 한 화면에 (요약표, 꺾은선, 케이크×날짜, 점포×날짜) ───────── */
-let allMetric='rs';const AM={rs:'예약',av:'가용',left:'여유'};
+let allMetric='rs';const AM={rs:'예약',av:'가용',left:'여유/부족'};
 function renderAll(){
  const D=DAYS.map(x=>({x,a:agg(x.d)})),f=n=>n.toLocaleString(),lf=v=>`<td class="num k${v<0?' neg':''}">${sgn(v)}</td>`;
  const sum=k=>D.reduce((s,{a})=>s+a.T[k],0);
- let h=`<div class="card sec"><div class="sech"><h2>날짜별 요약</h2><small>날짜를 누르면 그날로 이동해요</small></div><div class="tw2"><table class="at"><thead><tr><th>날짜</th><th>가용</th><th>예약</th><th>여유</th><th>재고</th><th>생산</th><th>온라인</th><th>오프라인</th><th>입력 완료</th><th>부족</th></tr></thead><tbody>`+
+ let h=`<div class="card sec"><div class="sech"><h2>날짜별 요약</h2><small>날짜를 누르면 그날로 이동해요</small></div><div class="tw2"><table class="at"><thead><tr><th>날짜</th><th>가용</th><th>예약</th><th>여유/부족</th><th>재고</th><th>생산</th><th>온라인</th><th>오프라인</th><th>입력 완료</th><th>부족</th></tr></thead><tbody>`+
   D.map(({x,a})=>{const T=a.T;return `<tr class="dr${x.d===day?' cur':''}" data-ad="${x.d}"><th>${x.d}일 ${x.w}</th><td class="num k">${f(T.av)}</td><td class="num k">${f(T.rs)}</td>${lf(T.left)}<td class="num">${f(T.stock)}</td><td class="num">${f(T.prod)}</td><td class="num">${f(T.on)}</td><td class="num">${f(T.off)}</td><td class="num">${a.done}/${STORES.length}</td><td class="num${a.short.length?' neg':''}">${a.short.length?new Set(a.short.map(q=>q.s.id)).size+'개 점포 '+a.short.length+'건':'없음'}</td></tr>`}).join('')+
   `<tr class="sumr"><th>5일 합계</th><td></td><td class="num">${f(sum('rs'))}</td><td></td><td></td><td class="num">${f(sum('prod'))}</td><td class="num">${f(sum('on'))}</td><td class="num">${f(sum('off'))}</td><td></td><td class="num">${D.reduce((s,{a})=>s+a.short.length,0)}건</td></tr></tbody></table></div></div>
   <div class="card sec" id="svLine"></div>
@@ -1077,7 +1077,7 @@ function renderAll(){
    `<tr class="sumr"><th>전체</th>${D.map(({a})=>allMetric==='left'?lf(a.T.left):`<td class="num">${f(a.T[allMetric])}</td>`).join('')}${tot?`<td class="num">${f(sum(allMetric))}</td>`:''}</tr></tbody></table></div></div>`};
  h+=mat('케이크별 '+AM[allMetric],'전 점포 합계',CAKES.map(()=>(a,i)=>a.C[i]),i=>`<span class="nmw">${ckimg(CAKES[i].id)}${CAKES[i].n}</span>`);
  h+=mat('점포별 '+AM[allMetric],'케이크 12종 합계',STORES.map(()=>(a,i)=>a.S[i]),i=>STORES[i].n);
- h+=`<p class="hint">가용은 재고(쇼케이스 포함) + 생산, 예약은 온라인 + 오프라인, 여유는 가용에서 예약을 뺀 수량이에요. 여유가 빨간 날은 예약이 더 많은 날이에요.</p>`;
+ h+=`<p class="hint">가용은 재고(쇼케이스 포함) + 생산, 예약은 온라인 + 오프라인, 여유는 가용에서 예약을 뺀 수량이에요. 여유/부족에서 +는 남는 수량(여유), 빨간 −는 모자란 수량(부족)이에요.</p>`;
  const b=$('allBody'),st=$('allDlg').scrollTop;b.innerHTML=h;lineSel=lineSel||day;renderLine();$('allDlg').scrollTop=st;
 }
 $('days').addEventListener('click',e=>{if(e.target.closest('#allBtn')){sfx('tap');lineSel=day;renderAll();$('allDlg').showModal();$('allDlg').scrollTop=0}});
@@ -1274,7 +1274,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='16';
+const VER='17';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
