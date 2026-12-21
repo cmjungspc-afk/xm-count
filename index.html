@@ -200,7 +200,7 @@ button.brow:active{background:var(--panel2)}
 
 /* 그래프 */
 .chart{padding:0 10px 4px}
-.chart svg{display:block;width:100%;height:auto;font:inherit}
+.chart svg{display:block;width:100%;max-width:480px;margin:0 auto;height:auto;font:inherit}
 .chart text{fill:var(--mute);font-size:11px;font-variant-numeric:tabular-nums}
 .chart .lab{fill:var(--ink);font-weight:600;font-size:12px}
 .chart .grid{stroke:var(--line);stroke-width:1}
@@ -947,7 +947,7 @@ addEventListener('orientationchange',()=>{if(!UI.phone)return;UI.vp.setAttribute
 applyUI(false);
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='6';
+const VER='7';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
