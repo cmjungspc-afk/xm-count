@@ -516,8 +516,6 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
   <div class="acts two">
    <button class="btn pri" id="xlsxBtn"><i data-ic="down"></i><span class="lb">엑셀 다운</span></button>
    <button class="btn pri alt" id="imgBtn"><i data-ic="down"></i><span class="lb">이미지 다운</span></button>
-   <button class="btn" id="copyNum"><i data-ic="copy"></i>숫자만 복사</button>
-   <button class="btn" id="copyAll"><i data-ic="copy"></i>표 전체 복사</button>
   </div>
   <div class="zoom" role="group" aria-label="표 크기">
    <span class="t">표 크기</span>
@@ -527,7 +525,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
    <button class="zf" id="zFit"><i data-ic="fit"></i>한눈에 보기</button>
   </div>
   <div class="card"><div class="twrap" id="twrap"></div></div>
-  <p class="hint"><b>엑셀 다운</b>은 21~25일 전체, <b>이미지 다운</b>은 지금 보고 있는 날짜와 구분의 표 한 장이에요. <b>숫자만 복사</b>는 구글 시트 취합표의 첫 점포, 첫 케이크 칸(B3)에 그대로 붙여넣을 수 있어요. 표 머리글의 케이크 이름이나 합계를 누르면 큰 순, 작은 순, 원래 순서로 바뀌어요. 복사와 다운로드는 정렬과 상관없이 항상 시트 순서예요.</p>
+  <p class="hint"><b>엑셀 다운</b>은 21~25일 전체, <b>이미지 다운</b>은 지금 보고 있는 날짜와 구분의 표 한 장이에요. 표 머리글의 케이크 이름이나 합계를 누르면 큰 순, 작은 순, 원래 순서로 바뀌어요. 다운로드는 정렬과 상관없이 항상 시트 순서예요.</p>
  </section>
 
  <section id="v-sv" hidden>
@@ -803,8 +801,6 @@ async function copy(text,msg){
  toast(msg);
 }
 const catName=()=>CATS.find(x=>x.k===cat).n;
-$('copyNum').addEventListener('click',()=>copy(tsv(false),`${day}일 ${catName()} 숫자를 복사했어요. 시트 B3에 붙여넣으세요`));
-$('copyAll').addEventListener('click',()=>copy(tsv(true),`${day}일 ${catName()} 표를 복사했어요`));
 
 /* 엑셀: 구글 시트처럼 '21일 재고' 식의 탭 20개 */
 function sheetRows(d,k){
@@ -1152,7 +1148,7 @@ function drawWM(){ /* 대화창 위에도 같은 무늬가 깔리도록 --wm 에
  const d=new Date(),p=n=>String(n).padStart(2,'0'),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
  const t=esc(`${wmModel} · #${DEV.slice(-4)} · ${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`);
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="340" height="200"><g transform="rotate(-22 170 100)" font-family="sans-serif" font-size="13" font-weight="700" fill="rgb(128,128,128)" fill-opacity="0.16" text-anchor="middle"><text x="170" y="92">${t}</text><text x="170" y="112" font-size="11" font-weight="400">PC직영팀 내부용 · 외부 공유 금지</text></g></svg>`;
- const bgi='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")';el.style.backgroundImage=bgi;document.documentElement.style.setProperty('--wm',bgi);
+ const bgi='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")';el.style.backgroundImage=bgi;el.style.display=$('splash')?'none':''; /* 로딩 화면 위에는 깔지 않는다 */document.documentElement.style.setProperty('--wm',bgi);
 }
 try{navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues(['model']).then(v=>{if(v&&v.model){wmModel=String(v.model).slice(0,20);drawWM()}}).catch(()=>{})}catch(e){}
 setInterval(drawWM,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawWM()});
@@ -1176,7 +1172,7 @@ function scRes(id,ok,txt){const li=$('sc-'+id);if(!li)return;li.className=ok?'ok
 function spClose(ok){if(SP.done)return;SP.done=true;const s=$('splash');if(!s)return;
   s.classList.add('spok');if(!ok)s.classList.add('bad');
   const open=()=>{const st=s.querySelector('.stage');if(st){const r=st.getBoundingClientRect();s.style.setProperty('--cx',(r.left+r.width/2)+'px');s.style.setProperty('--cy',(r.top+r.height/2)+'px')}
-   s.classList.add('out');setTimeout(()=>s.remove(),900)};
+   s.classList.add('out');const w=$('pwm');if(w)w.style.display='';setTimeout(()=>s.remove(),900)};
   const wantSnd=AU.bgm||AU.sfxOn,live=()=>AU.ctx&&AU.ctx.state==='running';
   if(wantSnd&&!live()){ // 브라우저는 화면을 한 번 누르기 전에는 소리를 못 내게 막는다 → 눌러서 입장
    setTimeout(()=>{if(live()){sfx('enter');setTimeout(open,650);return}
@@ -1340,7 +1336,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='22';
+const VER='23';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
