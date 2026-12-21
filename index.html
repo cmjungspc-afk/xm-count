@@ -311,17 +311,17 @@ thead th[data-col] svg.ic{display:block;margin:2px auto 0;font-size:calc(12px*va
 .dust{position:absolute;inset:0;pointer-events:none}
 .dust i{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#e9cf94;opacity:0;animation:spRise linear infinite}
 @keyframes spRise{0%{transform:translate3d(0,0,0) scale(.6);opacity:0}12%{opacity:.75}80%{opacity:.35}100%{transform:translate3d(var(--dx,20px),-105vh,0) scale(1.2);opacity:0}}
-.stage{position:relative;width:min(300px,78vw);aspect-ratio:1;margin-bottom:22px;--r:calc(min(300px,78vw)/2 - 26px)}
-.stage .halo{position:absolute;inset:26px;border-radius:50%;border:1px solid rgba(207,174,106,.22);animation:spPop .9s cubic-bezier(.2,.9,.2,1) both}
-.stage .arc{position:absolute;inset:26px;border-radius:50%;background:conic-gradient(from 0deg,rgba(207,174,106,0) 0deg,rgba(207,174,106,0) 200deg,#f4e2b4 352deg,rgba(207,174,106,0) 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));animation:spSpin 1.5s linear infinite}
-.stage .arc.b{inset:58px;animation-duration:2.4s;animation-direction:reverse;opacity:.55}
+.stage{position:relative;width:min(350px,92vw);aspect-ratio:1;margin-bottom:16px;--r:calc(min(350px,92vw)/2 - 20px)}
+.stage .halo{position:absolute;inset:20px;border-radius:50%;border:1px solid rgba(207,174,106,.22);animation:spPop .9s cubic-bezier(.2,.9,.2,1) both}
+.stage .arc{position:absolute;inset:20px;border-radius:50%;background:conic-gradient(from 0deg,rgba(207,174,106,0) 0deg,rgba(207,174,106,0) 200deg,#f4e2b4 352deg,rgba(207,174,106,0) 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));animation:spSpin 1.5s linear infinite}
+.stage .arc.b{inset:54px;animation-duration:2.4s;animation-direction:reverse;opacity:.55}
 .orbit{position:absolute;inset:0;animation:spSpin 26s linear infinite}
-.orbit b{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;transform:rotate(var(--a)) translateY(calc(var(--r)*-1))}
+.orbit b{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;transform:rotate(var(--a)) translateY(calc(var(--r)*-1))}
 .orbit img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45));animation:spIn .7s cubic-bezier(.2,1.3,.3,1) both,spBack 26s linear infinite;animation-delay:var(--d),0s;--back:calc(var(--a)*-1)}
 @keyframes spBack{from{rotate:var(--back)}to{rotate:calc(var(--back) - 360deg)}}
 @keyframes spIn{from{opacity:0;scale:.2}to{opacity:1;scale:1}}
 @keyframes spPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
-.stage .em{position:absolute;inset:92px;color:#e9cf94;animation:spBeat 2.4s 1.3s ease-in-out infinite}
+.stage .em{position:absolute;inset:118px;color:#e9cf94;animation:spBeat 2.4s 1.3s ease-in-out infinite}
 .stage .em svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .stage .em svg *{stroke-dasharray:100;stroke-dashoffset:100;animation:spDraw 1s cubic-bezier(.6,0,.2,1) forwards}
 .stage .em svg *:nth-child(2){animation-delay:.12s}.stage .em svg *:nth-child(3){animation-delay:.28s}.stage .em svg *:nth-child(4){animation-delay:.42s}.stage .em svg *:nth-child(5){animation-delay:.56s}.stage .em svg *:nth-child(6){animation-delay:.68s}
@@ -345,27 +345,29 @@ thead th[data-col] svg.ic{display:block;margin:2px auto 0;font-size:calc(12px*va
 .spmsg.fin{color:#f4e2b4;font-weight:600;letter-spacing:.16em}
 .spmsg.fin .dots,.spmsg.bad .dots{display:none}
 .spmsg.bad{color:#ec6a66}
-/* 보안 점검: 케이크가 도는 원 한가운데에서 한 항목씩 확인된다 */
-.scc{position:absolute;inset:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;opacity:0;transition:opacity .35s;border-radius:50%;background:radial-gradient(closest-side,rgba(6,15,12,.82) 62%,rgba(6,15,12,0))}
+/* 보안 점검: 케이크가 도는 큰 원 한가운데에 5항목이 한 번에 보이고, 차례로 체크된다 */
+.scc{position:absolute;inset:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;opacity:0;transition:opacity .35s;border-radius:50%;background:radial-gradient(closest-side,rgba(6,15,12,.86) 70%,rgba(6,15,12,0))}
 #splash.chk .scc{opacity:1}
 #splash.chk .em{animation:spFade .3s forwards}
 #splash.spok .scc{opacity:0;transition-duration:.2s}
-.scc svg{width:26px;height:26px;fill:none;stroke:#f4e2b4;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(244,226,180,.5))}
-.scc small{font-size:11px;font-weight:700;color:#cfae6a;letter-spacing:.12em;font-variant-numeric:tabular-nums}
-.scc b{font-size:16px;font-weight:800;color:#fff6dc;line-height:1.25;word-break:keep-all;max-width:150px;min-height:40px;display:grid;place-items:center}
-.scc b.sw{animation:scSwap .28s cubic-bezier(.2,.9,.3,1)}
-.scc em{font-style:normal;font-size:12px;font-weight:700;color:#5cc08a;min-height:17px;letter-spacing:.04em}
-.scc em.no{color:#ec6a66}
-.scc em.run{color:#cfae6a}
-.scd{display:flex;gap:5px;margin-top:5px}
-.scd i{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(239,233,218,.3);transition:background .25s,border-color .25s,transform .25s}
-.scd i.run{border-color:#f4e2b4;animation:hwPulse 1s ease-out infinite}
-.scd i.ok{background:#cfae6a;border-color:#cfae6a;transform:scale(1.15)}
-.scd i.no{background:#ec6a66;border-color:#ec6a66}
-@keyframes scSwap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (max-height:720px){.stage{width:min(240px,64vw);--r:calc(min(240px,64vw)/2 - 22px);margin-bottom:12px}.stage .em{inset:74px}.stage .vok{inset:60px}.scc{inset:46px}.scc b{font-size:14px;min-height:34px;max-width:124px}.orbit b{width:38px;height:38px;margin:-19px 0 0 -19px}#splash p{margin-bottom:12px}}
+.sch{display:flex;align-items:center;gap:5px;color:#f4e2b4;margin-bottom:1px}
+.sch svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sch b{font-size:14px;font-weight:800;letter-spacing:.12em}
+.sch span{font-size:11.5px;font-weight:700;color:#cfae6a;font-variant-numeric:tabular-nums;margin-left:2px}
+.scc ul{list-style:none;margin:0;padding:0;display:grid;gap:1px;width:164px}
+.scc li{display:flex;align-items:center;gap:8px;padding:3px 8px;border-radius:7px;font-size:13.5px;font-weight:600;color:#6f8379;white-space:nowrap;transition:color .25s,background .25s}
+.scc li i{width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(239,233,218,.28);flex:none;display:grid;place-items:center;font-size:10px;transition:border-color .25s,background .25s}
+.scc li.run{color:#fff6dc;background:rgba(207,174,106,.18)}
+.scc li.run i{border-color:#f4e2b4;border-top-color:transparent;animation:spSpin .7s linear infinite}
+.scc li.ok{color:#efe9da}
+.scc li.ok i{border-color:#cfae6a;background:#cfae6a;color:#0c211b;animation:spTick .35s cubic-bezier(.2,1.6,.4,1)}
+.scc li.ok i svg{stroke-width:2.8;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.scc li.no{color:#ec6a66}
+.scc li.no i{border-color:#ec6a66;color:#ec6a66}
+@keyframes spTick{from{transform:scale(.4)}to{transform:scale(1)}}
+@media (max-height:720px){.stage{width:min(290px,78vw);--r:calc(min(290px,78vw)/2 - 22px);margin-bottom:12px}.stage .em{inset:96px}.stage .vok{inset:82px}.scc{inset:48px}.scc ul{width:156px}.scc li{font-size:12px;padding:2px 7px}.orbit b{width:38px;height:38px;margin:-19px 0 0 -19px}#splash p{margin-bottom:12px}}
 /* V: 문장이 물러나고 금색 체크가 그려진다 */
-.stage .vok{position:absolute;inset:78px;width:auto;height:auto;fill:none;stroke:#fff1c9;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;filter:drop-shadow(0 0 12px rgba(255,241,201,.75))}
+.stage .vok{position:absolute;inset:100px;width:auto;height:auto;fill:none;stroke:#fff1c9;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;filter:drop-shadow(0 0 12px rgba(255,241,201,.75))}
 .stage .vok path{stroke-dasharray:100;stroke-dashoffset:100}
 .stage .burst{position:absolute;inset:26px;border-radius:50%;border:2px solid #fff1c9;opacity:0}
 #splash.spok .em{animation:spFade .25s forwards}
@@ -531,11 +533,14 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
    <div class="orbit" id="spOrbit"></div>
    <div class="em"><svg viewBox="6 4 20 20"><path pathLength="100" d="M9.5 22h13v-5a1.8 1.8 0 0 0-1.8-1.8h-9.4A1.8 1.8 0 0 0 9.5 17z"/><path pathLength="100" d="M9.5 18.6c1.1 1.1 2.1 1.1 3.25 0s2.1-1.1 3.25 0 2.1 1.1 3.25 0 2.1-1.1 3.25 0"/><path pathLength="100" d="M16 15.2v-1.7"/><path pathLength="100" d="M16 7.4l.95 1.95 2.15.3-1.55 1.5.37 2.13L16 12.3l-1.92 1 .37-2.13-1.55-1.5 2.15-.3z"/></svg></div>
    <div class="scc" id="scC">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.600V11c0 4.600-3 8.300-7 10-4-1.700-7-5.400-7-10V5.600z"/><path d="M8.800 12.200l2.300 2.300 4.200-4.600"/></svg>
-    <small>보안 점검 <span id="spCnt">0 / 5</span></small>
-    <b id="scT">준비 중</b>
-    <em id="scR"></em>
-    <div class="scd" id="scDots"><i id="sc-https"></i><i id="sc-frame"></i><i id="sc-data"></i><i id="sc-log"></i><i id="sc-wm"></i></div>
+    <div class="sch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.600V11c0 4.600-3 8.300-7 10-4-1.700-7-5.400-7-10V5.600z"/><path d="M8.800 12.200l2.300 2.300 4.200-4.600"/></svg><b>보안 점검</b><span id="spCnt">0 / 5</span></div>
+    <ul id="scList">
+     <li id="sc-https"><i></i><span>보안 연결 (HTTPS)</span></li>
+     <li id="sc-frame"><i></i><span>끼워넣기 차단</span></li>
+     <li id="sc-data"><i></i><span>취합 데이터 연결</span></li>
+     <li id="sc-log"><i></i><span>접속 로그 기록</span></li>
+     <li id="sc-wm"><i></i><span>기기 워터마크 생성</span></li>
+    </ul>
    </div>
    <svg class="vok" viewBox="0 0 48 48"><path id="spV" pathLength="100" d="M11 25.500l9.500 9.500L38 15.500"/></svg>
   </div>
@@ -1295,10 +1300,8 @@ function writeLog(){
 }
 function spMsg(txt,cls){const m=$('spMsg');if(!m)return;$('spTxt').textContent=txt;m.className='spmsg'+(cls?' '+cls:'')}
 const spWait=ms=>new Promise(r=>setTimeout(r,ms));
-const SCN={https:'보안 연결 (HTTPS)',frame:'끼워넣기 차단',data:'취합 데이터 연결',log:'접속 로그 기록',wm:'기기 워터마크 생성'};
-function scRun(id){const s=$('splash');if(!s)return;s.classList.add('chk');const d=$('sc-'+id);if(d)d.className='run';
- const b=$('scT');b.textContent=SCN[id];b.classList.remove('sw');void b.offsetWidth;b.classList.add('sw');const e=$('scR');e.className='run';e.textContent='확인 중'}
-function scRes(id,ok,txt){const d=$('sc-'+id);if(!d)return;d.className=ok?'ok':'no';d.dataset.r=txt||'';const e=$('scR');e.className=ok?'':'no';e.textContent=txt||'';
+function scRun(id){const s=$('splash');if(!s)return;s.classList.add('chk');const li=$('sc-'+id);if(li)li.className='run'}
+function scRes(id,ok,txt){const li=$('sc-'+id);if(!li)return;li.className=ok?'ok':'no';li.dataset.r=txt||'';li.querySelector('i').innerHTML=ic(ok?'check':'x');
  SP.n++;const f=$('spFill');if(f)f.style.width=Math.round(8+SP.n/5*92)+'%';const c=$('spCnt');if(c)c.textContent=SP.n+' / 5';if(!ok)SP.bad=true}
 function spClose(ok){if(SP.done)return;SP.done=true;const s=$('splash');if(!s)return;
   s.classList.add('spok');if(!ok)s.classList.add('bad');
@@ -1467,7 +1470,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='27';
+const VER='28';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
