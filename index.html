@@ -83,7 +83,7 @@ main{max-width:1100px;margin:0 auto;padding:14px 12px}
 .uiz .zp{min-width:48px;text-align:center;font-weight:700;font-size:13px}
 
 /* 날짜 */
-.days{display:grid;grid-template-columns:repeat(5,1fr) 1.2fr;gap:0;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
 .day{height:56px;border:0;border-right:1px solid var(--line);background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;position:relative}
 .day:nth-child(5){border-right:0}
 .day b{font-size:18px;font-weight:700}
@@ -91,6 +91,9 @@ main{max-width:1100px;margin:0 auto;padding:14px 12px}
 .day[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .day[aria-pressed=true] span{color:inherit;opacity:.7}
 .day.all{border-right:0;border-left:1px solid var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent)}
+.day.all{display:none}
+body[data-view=sv] .days{grid-template-columns:repeat(5,1fr) 1.2fr}
+body[data-view=sv] .day.all{display:flex}
 .day.all b{font-size:14px}
 .day.all span{color:var(--gold);opacity:.85;font-size:10.5px}
 .day.all:active{background:color-mix(in srgb,var(--gold) 20%,transparent)}
@@ -1138,6 +1141,8 @@ $('allDlg').addEventListener('click',e=>{
  const m=e.target.closest('[data-am]');if(m){allMetric=m.dataset.am;sfx('tap');renderAll();return}
  const d=e.target.closest('[data-ad]');if(d){sfx('tap');if(d.dataset.ad!==day){flushAll();day=d.dataset.ad;renderDays();buildGrid();render()}$('allDlg').close()}});
 {const _r=render;render=function(f){_r(f);if($('allDlg').open)renderAll()}}
+/* 한눈에 보기 버튼은 종합 탭에서만 보인다 */
+{const _g=go;go=function(v){_g(v);document.body.dataset.view=v};document.body.dataset.view=view}
 
 /* ───────── 워터마크: 다른 봇과 같은 방식(기기 · 기기번호 · 날짜 시각을 옅게 깔기) ───────── */
 const DEV=(()=>{let d=ls.get('xmcount_dev');if(!/^[A-Z0-9]{4,8}$/.test(d||'')){d=Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'0');ls.set('xmcount_dev',d)}return d})();
@@ -1336,7 +1341,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='23';
+const VER='24';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
