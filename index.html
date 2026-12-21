@@ -220,7 +220,7 @@ button.brow:active{background:var(--panel2)}
 .readout{margin:2px 14px 12px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--mute)}
 .readout b{color:var(--ink);font-weight:600}
 .donut{display:grid;grid-template-columns:132px minmax(0,1fr);gap:6px 14px;align-items:center;padding:4px 14px 14px}
-.donut svg{width:132px;height:132px;display:block}
+.donut>svg{width:132px;height:132px;display:block}
 .donut .ct{fill:var(--ink);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .donut .cl{fill:var(--mute);font-size:11px}
 .dleg{list-style:none;margin:0;padding:0;font-size:13px}
@@ -229,9 +229,16 @@ button.brow:active{background:var(--panel2)}
 .dleg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dleg b{font-weight:600;font-variant-numeric:tabular-nums}
 .dleg em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+.dleg li.mb{display:block;padding:4px 0 2px}
+.dleg li.mb button{width:100%;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-size:12px;font-weight:600;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:4px}
+.dleg li.mb button[aria-expanded=true] svg{transform:rotate(180deg)}
+.dleg li.sub i{background:color-mix(in srgb,var(--mute) 45%,transparent);width:8px;height:8px;margin-left:2px;border-radius:50%}
+.dleg li.sub span,.dleg li.sub b{font-weight:400;color:var(--mute)}
+.legend.lg2 b{color:var(--ink);font-weight:600;margin-left:2px}
+.donut{align-items:start}
 .sech .seg{margin:0}
 .sech .seg button{height:32px;padding:0 9px;font-size:12px}
-@media (max-width:380px){.donut{grid-template-columns:112px minmax(0,1fr)}.donut svg{width:112px;height:112px}}
+@media (max-width:380px){.donut{grid-template-columns:112px minmax(0,1fr)}.donut>svg{width:112px;height:112px}}
 
 /* 로딩 화면: 금빛 호가 도는 무대 한가운데 문장이 그려지고, 케이크 12종이 둘레를 돈다. 끝나면 상자 뚜껑처럼 위로 열린다 */
 #splash{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(120% 80% at 50% 38%,#16382f 0%,#0c211b 46%,#060f0c 100%);color:#efe9da;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:hidden;border-bottom:1px solid #cfae6a;animation:spAuto .6s 12s forwards}
@@ -322,6 +329,12 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
 .slist{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px calc(16px + env(safe-area-inset-bottom))}
 .sopt{min-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;padding:6px 10px;word-break:keep-all;line-height:1.25}
 .sopt[aria-current=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.extb{padding:14px;display:grid;gap:10px}
+.extb p{margin:0;font-size:14px;color:var(--mute)}
+.extb p b{color:var(--ink);font-weight:600}
+.extimg{display:block;width:100%;height:auto;max-height:52dvh;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fbf8f0;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+.spmsg.tap{animation:spBlink 1.2s ease-in-out infinite}
+@keyframes spBlink{50%{opacity:.45}}
 
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -937,15 +950,13 @@ function svSheet(){ // 엑셀 첫 탭
 /* ───────── 꺾은선: 21~25일 가용과 예약 ───────── */
 let lineSel=null;
 function renderLine(){
- const D=DAYS.map(x=>{const t=agg(x.d).T;t.d=x;return t}),W=340,H=178,L=50,R=44,T=14,B=28,pw=W-L-R,ph=H-T-B;
+ const D=DAYS.map(x=>{const t=agg(x.d).T;t.d=x;return t}),W=340,H=178,L=50,R=16,T=14,B=28,pw=W-L-R,ph=H-T-B;
  const raw=Math.max(1,...D.map(o=>Math.max(o.av,o.rs))),step=Math.pow(10,Math.floor(Math.log10(raw))),mx=raw<=4?4:[1,2,2.5,5,10].map(k=>k*step).find(v=>v>=raw);
  const x=i=>L+pw*i/(D.length-1),y=v=>T+ph-ph*v/mx,sel=lineSel||day,si=Math.max(0,D.findIndex(o=>o.d.d===sel));
- let h=`<div class="sech"><h2>날짜별 추이</h2><small>날짜를 누르면 수치가 보여요</small></div><div class="legend"><span><i style="background:var(--ink)"></i>가용</span><span><i style="background:var(--gold)"></i>예약</span></div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="21일부터 25일까지 가용과 예약 추이">`;
+ let h=`<div class="sech"><h2>날짜별 추이</h2><small>날짜를 누르면 수치가 보여요</small></div><div class="legend lg2"><span><i style="background:var(--ink)"></i>가용 <b class="num">${D[si].av.toLocaleString()}</b></span><span><i style="background:var(--gold)"></i>예약 <b class="num">${D[si].rs.toLocaleString()}</b></span></div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="21일부터 25일까지 가용과 예약 추이">`;
  [0,.5,1].forEach(f=>{const yy=y(mx*f);h+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${Math.round(mx*f).toLocaleString()}</text>`});
  h+=`<line class="cross" x1="${x(si)}" x2="${x(si)}" y1="${T}" y2="${T+ph}"/>`;
  [['av','가용'],['rs','예약']].forEach(([k])=>{h+=`<polyline class="ln ser-${k}" points="${D.map((o,i)=>x(i)+','+y(o[k])).join(' ')}"/>`+D.map((o,i)=>`<circle class="pt ser-${k}" cx="${x(i)}" cy="${y(o[k])}" r="${i===si?5:4}"/>`).join('')});
- let ya=y(D[4].av)+4,yr=y(D[4].rs)+4;{const lo=T+ph-3;if(Math.abs(ya-yr)<14){if(ya<=yr){yr=Math.min(yr+7,lo);ya=yr-14}else{ya=Math.min(ya+7,lo);yr=ya-14}}ya=Math.min(ya,lo);yr=Math.min(yr,lo)}
- h+=`<text class="lab" x="${W-R+9}" y="${ya}">가용</text><text class="lab" x="${W-R+9}" y="${yr}">예약</text>`;
  D.forEach((o,i)=>{h+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle"${i===si?' class="lab"':''}>${o.d.d}일</text><rect class="hit" data-ld="${o.d.d}" x="${x(i)-pw/8}" y="0" width="${pw/4}" height="${H}"><title>${o.d.d}일 가용 ${o.av}, 예약 ${o.rs}</title></rect>`});
  const o=D[si];
  h+=`</svg></div><div class="readout num"><b>${o.d.d}일 ${o.d.w}요일</b> 가용 <b>${o.av.toLocaleString()}</b>, 예약 <b>${o.rs.toLocaleString()}</b>, 여유 <b${o.left<0?' style="color:var(--bad)"':''}>${sgn(o.left)}</b></div>`;
@@ -954,22 +965,22 @@ function renderLine(){
 $('svLine').addEventListener('click',e=>{const r=e.target.closest('[data-ld]');if(r){lineSel=r.dataset.ld;renderLine()}});
 
 /* ───────── 원형 점유비: 예약이 어디에 몰렸는지 ───────── */
-let donutMode='cake';
+let donutMode='cake',donutOpen=false;
 const RAMP=['light-dark(#5c4410,#f2ddaa)','light-dark(#7f6220,#dcbd78)','light-dark(#a38235,#c19c4f)','light-dark(#c2a356,#9c7a34)','light-dark(#d9c184,#75592a)'],OTHER='color-mix(in srgb,var(--mute) 45%,transparent)';
 function renderDonut(){
  const A=agg(day);let parts,cap;
  if(donutMode==='ch'){parts=[{n:'온라인',v:A.T.on,c:'var(--on)'},{n:'오프라인',v:A.T.off,c:'var(--off)'}];cap='온라인과 오프라인'}
  else{const src=(donutMode==='cake'?A.C.map(o=>({n:o.ck.n,v:o.rs})):A.S.map(o=>({n:o.s.n,v:o.rs}))).filter(o=>o.v>0).sort((a,b)=>b.v-a.v);
-  parts=src.slice(0,5).map((o,i)=>({n:o.n,v:o.v,c:RAMP[i]}));const rest=src.slice(5).reduce((a,o)=>a+o.v,0);if(rest)parts.push({n:`그 외 ${src.length-5}${donutMode==='cake'?'종':'곳'}`,v:rest,c:OTHER});cap=donutMode==='cake'?'예약 많은 케이크 5종':'예약 많은 매장 5곳'}
+  parts=src.slice(0,5).map((o,i)=>({n:o.n,v:o.v,c:RAMP[i]}));const more=src.slice(5),rest=more.reduce((a,o)=>a+o.v,0);if(rest)parts.push({n:`그 외 ${more.length}${donutMode==='cake'?'종':'곳'}`,v:rest,c:OTHER,more});cap=donutMode==='cake'?'예약 많은 케이크 5종':'예약 많은 매장 5곳'}
  const tot=parts.reduce((a,o)=>a+o.v,0),Rr=50,C=2*Math.PI*Rr,GAP=tot&&parts.filter(o=>o.v).length>1?2.5:0;
  let h=`<div class="sech"><h2>예약 점유비</h2><div class="seg" role="group" aria-label="점유비 기준">${[['cake','케이크'],['store','매장'],['ch','온·오프']].map(([k,n])=>`<button data-dm="${k}" aria-pressed="${k===donutMode}">${n}</button>`).join('')}</div></div>`;
  if(!tot){$('svDonut').innerHTML=h+`<div class="empty"><span>12월 ${day}일 예약 수량이 아직 없어요.</span></div>`;return}
  let acc=0,arcs='';
  parts.forEach(o=>{if(!o.v)return;const len=o.v/tot*C,d=Math.max(.5,len-GAP);arcs+=`<circle cx="66" cy="66" r="${Rr}" fill="none" stroke="${o.c}" stroke-width="18" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-acc}" transform="rotate(-90 66 66)"><title>${o.n} ${o.v}</title></circle>`;acc+=len});
- h+=`<div class="donut"><svg viewBox="0 0 132 132" role="img" aria-label="${cap} 점유비">${arcs}<text class="ct" x="66" y="68" text-anchor="middle">${tot.toLocaleString()}</text><text class="cl" x="66" y="84" text-anchor="middle">예약 합계</text></svg><ul class="dleg">${parts.map(o=>`<li><i style="background:${o.c}"></i><span>${o.n}</span><b>${o.v.toLocaleString()}</b><em>${(o.v/tot*100).toFixed(o.v/tot<.1?1:0)}%</em></li>`).join('')}</ul></div>`;
+ h+=`<div class="donut"><svg viewBox="0 0 132 132" role="img" aria-label="${cap} 점유비">${arcs}<text class="ct" x="66" y="68" text-anchor="middle">${tot.toLocaleString()}</text><text class="cl" x="66" y="84" text-anchor="middle">예약 합계</text></svg><ul class="dleg">${parts.map(o=>{const pc=v=>(v/tot*100).toFixed(v/tot<.1?1:0)+'%';if(!o.more)return `<li><i style="background:${o.c}"></i><span>${o.n}</span><b>${o.v.toLocaleString()}</b><em>${pc(o.v)}</em></li>`;return `<li class="mo"><i style="background:${o.c}"></i><span>${o.n}</span><b>${o.v.toLocaleString()}</b><em>${pc(o.v)}</em></li><li class="mb"><button id="donutMore" aria-expanded="${donutOpen}">${donutOpen?'접기':o.n.replace('그 외 ','나머지 ')+' 펼쳐 보기'}${ic('chev')}</button></li>`+(donutOpen?o.more.map(m=>`<li class="sub"><i></i><span>${m.n}</span><b>${m.v.toLocaleString()}</b><em>${pc(m.v)}</em></li>`).join(''):'')}).join('')}</ul></div>`;
  $('svDonut').innerHTML=h;
 }
-$('svDonut').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(b){donutMode=b.dataset.dm;renderDonut()}});
+$('svDonut').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(b){donutMode=b.dataset.dm;renderDonut();return}if(e.target.closest('#donutMore')){donutOpen=!donutOpen;renderDonut()}});
 {const _r=renderSV;let last=day;renderSV=function(){if(day!==last){last=day;lineSel=null}_r();renderLine();renderDonut()}}
 
 /* ───────── 워터마크: 다른 봇과 같은 방식(기기 · 기기번호 · 날짜 시각을 옅게 깔기) ───────── */
@@ -1003,15 +1014,22 @@ function spClose(ok){if(SP.done)return;SP.done=true;
  const w=Math.max(300,1900-(Date.now()-SP.t0));
  setTimeout(()=>{const s=$('splash');if(!s)return;
   spStep(3);s.classList.add('spok');if(!ok)s.classList.add('bad');
-  setTimeout(()=>{const st=s.querySelector('.stage');if(st){const r=st.getBoundingClientRect();s.style.setProperty('--cx',(r.left+r.width/2)+'px');s.style.setProperty('--cy',(r.top+r.height/2)+'px')}
-   s.classList.add('out');setTimeout(()=>s.remove(),900)},820)},w)}
+  const open=()=>{const st=s.querySelector('.stage');if(st){const r=st.getBoundingClientRect();s.style.setProperty('--cx',(r.left+r.width/2)+'px');s.style.setProperty('--cy',(r.top+r.height/2)+'px')}
+   s.classList.add('out');setTimeout(()=>s.remove(),900)};
+  const wantSnd=AU.bgm||AU.sfxOn,live=()=>AU.ctx&&AU.ctx.state==='running';
+  if(wantSnd&&!live()){ // 브라우저는 화면을 한 번 누르기 전에는 소리를 못 내게 막는다 → 눌러서 입장
+   setTimeout(()=>{if(live()){sfx('enter');setTimeout(open,650);return}
+    spMsg('화면을 터치하면 소리와 함께 시작해요','fin tap');let went=false;
+    const goIn=()=>{if(went)return;went=true;s.removeEventListener('pointerdown',goIn);setTimeout(()=>{sfx('enter');spMsg('접속 완료','fin')},90);setTimeout(open,520)};
+    s.addEventListener('pointerdown',goIn);setTimeout(()=>{if(!went){went=true;s.removeEventListener('pointerdown',goIn);open()}},7000)},560)}
+  else{if(wantSnd)setTimeout(()=>sfx('enter'),150);setTimeout(open,820)}},w)}
 async function spData(ok,msg){if(SP.data)return;SP.data=true;
  if(!ok){spMsg(msg||'데이터에 연결하지 못했어요','bad');try{drawWM()}catch(e){}spClose(false);return}
  spStep(2);spMsg(DEMO||SAMPLE?'워터마크 생성 중입니다':'로그 기록 및 워터마크 생성 중입니다');
  let wm=true;try{drawWM()}catch(e){wm=false}
  const tm=Date.now(),lg=await writeLog();SP.log=lg;
  const hold=Math.max(1000-(Date.now()-tm),1500-(Date.now()-SP.t0),0);await new Promise(r=>setTimeout(r,hold));
- spMsg(lg===false?'접속 완료 (로그 기록은 실패)':'접속 완료','fin');spClose(wm);setTimeout(()=>sfx('enter'),Math.max(300,1900-(Date.now()-SP.t0))+120);
+ spMsg(lg===false?'접속 완료 (로그 기록은 실패)':'접속 완료','fin');spClose(wm);
 }
 {const sec=location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);setTimeout(()=>{if(!SP.data){spStep(1);spMsg(sec?'취합 데이터 연결 중입니다':'보안 연결이 아니에요. 데이터 연결 중입니다')}},500)}
 setTimeout(()=>spData(false,'연결이 늦어지고 있어요'),7000);
@@ -1113,7 +1131,8 @@ function sndUI(){$('bgmBtn').setAttribute('aria-pressed',AU.bgm);$('sfxBtn').set
 $('bgmBtn').addEventListener('click',()=>{AU.bgm=!AU.bgm;if(AU.bgm&&!bgmStart()){AU.bgm=false;toast('이 브라우저에서는 소리를 낼 수 없어요')}else if(!AU.bgm)bgmStop();ls.set('xmcount_bgm',AU.bgm?'1':'0');sndUI();if(AU.ctx)toast(AU.bgm?'배경음악을 켰어요':'배경음악을 껐어요')});
 $('sfxBtn').addEventListener('click',()=>{AU.sfxOn=!AU.sfxOn;ls.set('xmcount_sfx',AU.sfxOn?'1':'0');sndUI();if(AU.sfxOn){auInit()&&AU.ctx.resume&&AU.ctx.resume();setTimeout(()=>sfx('saved'),60)}toast(AU.sfxOn?'효과음을 켰어요':'효과음을 껐어요')});
 /* 켜 둔 채로 다시 열면: 브라우저 규칙상 첫 터치 뒤에 재생 시작 */
-if(AU.bgm||AU.sfxOn){const kick=()=>{removeEventListener('pointerdown',kick,true);if(AU.bgm)bgmStart();else auInit()&&AU.ctx.resume&&AU.ctx.resume()};addEventListener('pointerdown',kick,true)}
+if(AU.bgm||AU.sfxOn){try{auInit()&&AU.ctx.resume&&AU.ctx.resume().then(()=>{if(AU.ctx.state==='running'&&AU.bgm)bgmStart()}).catch(()=>{})}catch(e){}
+ const kick=()=>{removeEventListener('pointerdown',kick,true);if(AU.bgm)bgmStart();else auInit()&&AU.ctx.resume&&AU.ctx.resume()};addEventListener('pointerdown',kick,true)}
 document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.hidden){AU.ctx.suspend&&AU.ctx.suspend()}else if(AU.bgm||AU.sfxOn){AU.ctx.resume&&AU.ctx.resume().then(()=>{if(AU.bgm){AU.next=Math.max(AU.next,AU.ctx.currentTime+.08);bgmTick()}eqRun()})}});
 /* 효과음이 나는 곳 */
 document.addEventListener('click',e=>{const b=e.target.closest('.tab,.day,.tile,.sopt,.seg button,#storeBtn,.srow,tr.row,button.brow,.zb:not(.sb),.zf');if(b)sfx('tap');else if(e.target.closest('.zbtn'))sfx('fill');else if(e.target.closest('#xlsxBtn,#imgBtn,#svImgBtn,#svXlsxBtn,#copyNum,#copyAll,#copyMiss'))sfx('down')},true);
@@ -1121,8 +1140,35 @@ $('gridCard').addEventListener('input',e=>{if(e.target.classList.contains('cell'
 {const _s=setSync;let lastSaved=0;setSync=function(s){const prev=syncState;_s(s);if(syncState==='saved'&&prev!=='saved'&&Date.now()-lastSaved>1200){lastSaved=Date.now();sfx('saved')}if(syncState==='denied'&&prev!=='denied')sfx('err')}}
 sndUI();
 
+/* ───────── 카카오톡 같은 앱 안 브라우저: 파일 저장이 막혀 있어서, 이미지는 길게 눌러 저장하게 띄우고 엑셀은 바깥 브라우저로 넘긴다 ───────── */
+const IA=(()=>{const u=navigator.userAgent||'',kakao=/KAKAOTALK/i.test(u),naver=/NAVER\(inapp|NAVER\//i.test(u),line=/ Line\//i.test(u);
+ return{kakao,naver,line,any:kakao||naver||line||/Instagram|FBAN|FBAV|DaumApps|BAND\/|; wv\)/i.test(u),ios:/iPhone|iPad|iPod/i.test(u),android:/Android/i.test(u),name:kakao?'카카오톡':naver?'네이버 앱':line?'라인':'이 앱'}})();
+function extUrl(kind){const u=location.href.split('#')[0],np=u.replace(/^https?:\/\//,''),enc=encodeURIComponent(u);
+ if(kind==='chrome')return IA.android?'intent://'+np+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+enc+';end':IA.ios?u.replace(/^https:\/\//,'googlechromes://'):u;
+ if(IA.kakao)return 'kakaotalk://web/openExternal?url='+enc;
+ if(IA.line)return u+(u.indexOf('?')<0?'?':'&')+'openExternalBrowser=1';
+ if(IA.android)return 'intent://'+np+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url='+enc+';end';
+ return ''}
+function openOutside(kind){const u=extUrl(kind);if(u)location.href=u;else toast('오른쪽 아래 메뉴에서 Safari로 열기를 눌러 주세요')}
+function extSheet(mode,imgUrl,fname){
+ let d=$('extDlg');if(!d){d=document.createElement('dialog');d.id='extDlg';d.setAttribute('aria-label','바깥 브라우저로 열기');document.body.appendChild(d);
+  d.addEventListener('click',e=>{if(e.target===d){d.close();return}const b=e.target.closest('[data-x]');if(!b)return;const k=b.dataset.x;if(k==='close')d.close();else openOutside(k)})}
+ const img=mode==='img';
+ d.innerHTML=`<div class="dh"><b>${img?'이미지를 길게 눌러 저장하세요':IA.name+' 안에서는 파일을 받을 수 없어요'}</b><button class="x" data-x="close" aria-label="닫기">${ic('x')}</button></div>
+  <div class="extb">${img?`<img class="extimg" src="${imgUrl}" alt="${fname||'취합 이미지'}"><p>${IA.name} 안에서는 바로 저장이 막혀 있어요. 위 이미지를 <b>길게 누른 뒤 저장</b>을 고르면 돼요.</p>`:`<p>엑셀 파일은 크롬이나 기본 브라우저에서만 받을 수 있어요. 아래 버튼을 누르면 같은 화면이 브라우저로 열려요. 거기서 <b>엑셀 다운</b>을 다시 눌러 주세요.</p>`}
+  <button class="btn pri" data-x="chrome">${ic('down')}크롬으로 열기</button><button class="btn" data-x="sys">기본 브라우저로 열기</button></div>`;
+ if(!d.open)d.showModal();
+}
+if(IA.any){ // 안내 띠
+ const n=document.createElement('div');n.className='banner demo';n.id='iaNote';n.innerHTML=`<b>${IA.name} 안에서 열렸어요.</b> 파일 저장과 소리가 막힐 수 있어요. <a href="#" id="iaGo" style="color:var(--gold);font-weight:600">브라우저로 열기</a>`;
+ $('banner').after(n);n.querySelector('#iaGo').addEventListener('click',e=>{e.preventDefault();openOutside(IA.kakao||!IA.android?'sys':'chrome')});
+ // 다운로드 가로채기
+ const _save=saveBlob;saveBlob=function(blob,name){if(/^image\//.test(blob.type)){const r=new FileReader();r.onload=()=>extSheet('img',r.result,name);r.readAsDataURL(blob)}else _save(blob,name)};
+ addEventListener('click',e=>{if(e.target.closest('#xlsxBtn')){e.stopImmediatePropagation();e.preventDefault();extSheet('xlsx')}else if(e.target.closest('#svXlsxBtn')){e.stopImmediatePropagation();e.preventDefault();extSheet('xlsx')}},true);
+}
+
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='10';
+const VER='11';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
