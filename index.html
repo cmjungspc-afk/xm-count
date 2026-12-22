@@ -133,6 +133,17 @@ thead img.ck{width:calc(30px*var(--tz,1));height:calc(30px*var(--tz,1));margin:0
 .cell.has{border-color:color-mix(in srgb,var(--c) 60%,var(--line));background:color-mix(in srgb,var(--c) 8%,var(--bg))}
 .cell.flash{animation:flash 1.2s}
 @keyframes flash{0%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 3px transparent}}
+.gr:has(+.gv){border-bottom:0;min-height:50px}
+.gv{border-bottom:1px solid var(--line);padding-bottom:9px;font-size:12.5px;color:var(--mute);align-items:stretch}
+.gv>span{display:flex;align-items:center;justify-content:center;gap:5px;height:27px;border-radius:8px;white-space:nowrap}
+.gv b{font-size:14px;color:var(--ink);font-weight:800}
+.gv .av,.gv .rs{grid-column:span 2;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.gv .lv{justify-content:flex-start;padding-left:9px;font-weight:800;font-size:13.5px;color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent);border-left:3px solid var(--ok)}
+.gv .lv.neg{color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,transparent);border-left-color:var(--bad)}
+.gv .lv.zero{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent);border-left-color:var(--mute)}
+.gv.empty>span{visibility:hidden}
+.gv.gvt{background:var(--panel2);border-bottom:0;padding-bottom:11px}
+.gv.gvt>span{height:32px}.gv.gvt b{font-size:16px}
 .gf{background:var(--panel2);padding-top:11px;padding-bottom:11px;font-weight:700}
 .gf .s{text-align:center;font-size:17px}
 .gz{padding-top:8px;padding-bottom:10px;background:var(--panel2);border-top:1px dashed var(--line);font-size:12px;color:var(--mute)}
@@ -157,6 +168,11 @@ thead img.ck{width:calc(30px*var(--tz,1));height:calc(30px*var(--tz,1));margin:0
 .tile.t2::before{content:"";position:absolute;left:18%;right:18%;top:-1px;height:7px;border:1px solid var(--c);border-top:0;border-radius:0 0 6px 6px;opacity:.7}
 .c-av{--c:var(--ink)}.c-rs{--c:var(--gold)}.c-left{--c:var(--ok)}
 td.neg{color:var(--bad);font-weight:700}
+td.lf{font-weight:800;font-size:1.12em;color:var(--ok);background:color-mix(in srgb,var(--ok) 17%,transparent);border-left:2px solid var(--gold)}
+td.lf.neg{color:var(--bad);background:color-mix(in srgb,var(--bad) 22%,transparent)}
+td.lf.z{color:var(--ink)}
+thead th.lfh{color:var(--gold);border-left:2px solid var(--gold)}
+th.rn{text-align:left;min-width:6.4em;max-width:8.8em;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;border-left:1px solid var(--line);padding-left:calc(10px*var(--tz,1));font-weight:600}
 td.kk{font-weight:700;background:color-mix(in srgb,var(--gold) 9%,transparent)}
 #sumModeSeg{margin-bottom:12px}
 .tile small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
@@ -625,6 +641,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
    <button class="zb" id="zIn" aria-label="표 확대"><i data-ic="plus"></i></button>
    <button class="zf" id="zFit"><i data-ic="fit"></i>한눈에 보기</button>
   </div>
+  <div class="sortbar solo" id="sumSort"></div>
   <div class="card"><div class="twrap" id="twrap"></div></div>
   <p class="hint">위 숫자 칸(재고, 생산, 온라인, 오프라인, 가용 합계, 예약 합계, 여유/부족)을 누르면 그 값의 표로 바뀌어요. <b>점포별 합계</b>를 누르면 점포마다 일곱 값을 한 줄로 볼 수 있어요. 표 머리글을 누르면 큰 순, 작은 순, 원래 순서로 바뀌어요. <b>엑셀 다운</b>은 21~25일 전체, <b>이미지 다운</b>은 지금 보고 있는 표 한 장이에요.</p>
  </section>
@@ -713,7 +730,7 @@ function fireBackend(){
   start(onData,onState){
    try{firebase.initializeApp(FIREBASE_CONFIG);col=firebase.firestore().collection(COLLECTION)}catch(e){onState('fail');return}
    const slow=setTimeout(()=>{if(!LOADED)onState('slow')},10000);
-   col.onSnapshot({includeMetadataChanges:true},sn=>{
+   ((firebase.firestore.FieldPath&&col.where)?col.where(firebase.firestore.FieldPath.documentId(),'>=','s'):col).onSnapshot({includeMetadataChanges:true},sn=>{
     clearTimeout(slow);const o={};sn.forEach(d=>{if(/^s\d\d$/.test(d.id))o[d.id]=d.data()||{}});onData(o);
     onState(sn.metadata.hasPendingWrites?(navigator.onLine?'saving':'offline'):(sn.metadata.fromCache&&!navigator.onLine?'offline':'ok'));
    },e=>{clearTimeout(slow);onState(e&&e.code==='permission-denied'?'denied':'fail')});
@@ -1059,7 +1076,7 @@ let svMissOpen=false;
 const SORT={cake:{k:'base',d:1},store:{k:'base',d:1},short:{k:'n',d:-1},st:{k:'base',d:1}},DEFD={left:1,rs:-1,av:-1,n:-1,cnt:-1,miss:1,ts:-1};
 function sortBar(id,keys,solo){const st=SORT[id];return `<div class="sortbar${solo?' solo':''}" data-sb="${id}" role="group" aria-label="정렬"><span class="t">정렬</span>${keys.map(([k,n])=>{const on=st.k===k,dir=on&&k!=='base'?(st.d>0?'오름차순':'내림차순'):'';return `<button data-sk="${k}" aria-pressed="${on}"${dir?` aria-label="${n} ${dir}"`:''}>${n}${dir?ic(st.d>0?'sortu':'sortd'):''}</button>`}).join('')}</div>`}
 function sorted(id,arr,get){const st=SORT[id];if(st.k==='base')return arr;const g=get[st.k];return [...arr].sort((a,b)=>(g(a)-g(b))*st.d)}
-document.addEventListener('click',e=>{const b=e.target.closest('.sortbar button');if(!b)return;const id=b.closest('.sortbar').dataset.sb,st=SORT[id],k=b.dataset.sk;
+document.addEventListener('click',e=>{const b=e.target.closest('.sortbar button');if(!b)return;if(b.dataset.sc!==undefined){const c=b.dataset.sc==='base'?null:b.dataset.sc==='sum'?'sum':Number(b.dataset.sc);if(c===null)SUMS.col=null;else if(SUMS.col===c)SUMS.d=-SUMS.d;else{SUMS.col=c;SUMS.d=-1}sfx('tap');renderSum();return}const id=b.closest('.sortbar').dataset.sb,st=SORT[id],k=b.dataset.sk;
  if(k==='base')st.k='base';else if(st.k===k)st.d=-st.d;else{st.k=k;st.d=DEFD[k]||-1}
  sfx('tap');if(id==='st')renderStatus();else renderSV()});
 /* 취합표: 머리글을 누르면 그 열로 정렬 (큰 순 → 작은 순 → 원래 순서). 입력 안 한 점포는 늘 아래로 */
@@ -1218,6 +1235,16 @@ function renderDonut(){
 $('svDonut').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(b){donutMode=b.dataset.dm;renderDonut();return}if(e.target.closest('#donutMore')){donutOpen=!donutOpen;renderDonut()}});
 {const _r=renderSV;renderSV=function(){_r();renderDonut()}}
 
+/* ───────── 입력 화면: 케이크마다 가용(재고+생산)·예약(온라인+오프라인)·여유/부족 ───────── */
+function gvHtml(av,rs,tot){const l=av-rs;return `<span class="lv${l<0?' neg':l===0?' zero':''}">${l<0?'부족':'여유'} ${l<0?'−'+Math.abs(l).toLocaleString():l===0?'0':'+'+l.toLocaleString()}</span><span class="av">${tot?'가용 합계':'가용'} <b class="num">${av.toLocaleString()}</b></span><span class="rs">${tot?'예약 합계':'예약'} <b class="num">${rs.toLocaleString()}</b></span>`}
+function gridAvail(){const g=$('gridCard');let TA=0,TR=0,any=false;
+ g.querySelectorAll('.grid.gr').forEach(r=>{let v=r.nextElementSibling;if(!v||!v.classList.contains('gv')){v=document.createElement('div');v.className='grid gv';r.after(v)}
+  const n={};let has=false;r.querySelectorAll('.cell').forEach(i=>{n[i.dataset.k]=Number(i.value)||0;if(i.value!=='')has=true});
+  const av=n.stock+n.prod,rs=n.on+n.off;TA+=av;TR+=rs;any=any||has;v.classList.toggle('empty',!has);const h=gvHtml(av,rs);if(v.dataset.h!==h){v.dataset.h=h;v.innerHTML=h}});
+ const f=g.querySelector('.grid.gf');if(!f)return;let v=f.nextElementSibling;if(!v||!v.classList.contains('gv')){v=document.createElement('div');v.className='grid gv gvt';f.after(v)}
+ v.classList.toggle('empty',!any);v.innerHTML=gvHtml(TA,TR,true)}
+{const _g=gridSums;gridSums=function(){_g();gridAvail()}}
+
 /* ───────── 취합표 확장: 가용·예약·여유/부족 표, 합계 칸, 점포별 합계 ───────── */
 const ALLC=CATS.concat([{k:'av',n:'가용',s:'가용'},{k:'rs',n:'예약',s:'예약'},{k:'left',n:'여유/부족',s:'여유'}]);
 Object.assign(IMG_COL,{av:'#17302a',rs:'#8f6f24',left:'#1f7a4d'});
@@ -1225,6 +1252,13 @@ function cellv(sid,d,k,cid){const g=x=>val(sid,d,x,cid),two=(a,b,m)=>a===undefin
  if(k==='av')return two(g('stock'),g('prod'),1);if(k==='rs')return two(g('on'),g('off'),1);
  if(k==='left')return two(cellv(sid,d,'av',cid),cellv(sid,d,'rs',cid),-1);return g(k)}
 let sumMode='cake';
+/* 표 오른쪽 끝에도 점포 이름 + 표 위 정렬 버튼 */
+function sumExtra(){const w=$('twrap');w.querySelectorAll('tr').forEach(tr=>{if(tr.querySelector('th.rn'))return;const th=document.createElement('th');th.className='rn';const f=tr.querySelector('th');
+  th.textContent=tr.parentNode.tagName==='THEAD'?'점포':f?f.textContent:'';tr.appendChild(th)});
+ const keys=sumMode==='store'?[['base','기본']].concat(STCOL.map((c,i)=>[String(i),c[0]])):[['base','기본'],['sum',(ALLC.find(x=>x.k===cat)||{}).n+' 합계']];
+ const cur=SUMS.col===null?'base':String(SUMS.col);
+ $('sumSort').innerHTML='<span class="t">정렬</span>'+keys.map(([k,n])=>{const on=cur===k,dir=on&&k!=='base'?(SUMS.d>0?'오름차순':'내림차순'):'';return `<button data-sc="${k}" aria-pressed="${on}"${dir?` aria-label="${n} ${dir}"`:''}>${n}${dir?ic(SUMS.d>0?'sortu':'sortd'):''}</button>`}).join('');
+ applyZoom(false)}
 renderTiles=function(){const T=agg(day).T,f=n=>n.toLocaleString();
  const tile=(k,n,v,cls,sub)=>`<button class="tile c-${k}${cls||''}" data-k="${k}" aria-pressed="${sumMode==='cake'&&k===cat}"><small>${n}</small><b class="num">${v}</b>${sub?`<em>${sub}</em>`:''}</button>`;
  $('tiles').innerHTML=CATS.map(c=>tile(c.k,c.n,f(T[c.k]))).join('')+tile('av','가용 합계',f(T.av),' t2','재고 + 생산')+tile('rs','예약 합계',f(T.rs),' t2','온라인 + 오프라인')+tile('left','여유/부족',sgn(T.left),' t4'+(T.left<0?' neg':''),'가용 − 예약')};
@@ -1232,13 +1266,13 @@ $('tiles').addEventListener('click',e=>{if(e.target.closest('.tile')&&sumMode!==
 const STCOL=[['재고','stock'],['생산','prod'],['가용','av'],['온라인','on'],['오프라인','off'],['예약','rs'],['여유/부족','left']];
 {const _rs=renderSum;renderSum=function(){
  $('smCake').setAttribute('aria-pressed',sumMode==='cake');$('smStore').setAttribute('aria-pressed',sumMode==='store');
- if(sumMode!=='store'){_rs();return}
+ if(sumMode!=='store'){_rs();sumExtra();return}
  renderTiles();const A=agg(day),T=A.T,f=n=>n.toLocaleString();
  const rows=A.S.map(o=>({s:o.s,has:o.n>0,r:STCOL.map(c=>o.n>0?o[c[1]]:undefined)}));
- const cell=(v,i)=>v===undefined?'<td class="e"></td>':`<td class="${i===2||i===5||i===6?'kk ':''}${v<0?'neg':v===0?'z':''}">${i===6?sgn(v):f(v)}</td>`;
- let h=`<table class="c-av"><thead><tr><th>${day}일 점포별</th>${STCOL.map((c,i)=>`<th data-col="${i}"${sumTh(i)}>${c[0]}${sumArrow(i)}</th>`).join('')}</tr></thead><tbody><tr class="tot"><th>전체 합계</th>${STCOL.map((c,i)=>cell(T[c[1]],i).replace('kk ','')).join('')}</tr>`;
+ const cell=(v,i)=>v===undefined?'<td class="e"></td>':`<td class="${i===6?'lf ':i===2||i===5?'kk ':''}${v<0?'neg':v===0?'z':''}">${i===6?sgn(v):f(v)}</td>`;
+ let h=`<table class="c-av"><thead><tr><th>${day}일 점포별</th>${STCOL.map((c,i)=>`<th data-col="${i}"${sumTh(i)}>${c[0]}${sumArrow(i)}</th>`.replace('<th ',i===6?'<th data-lf="1" ':'<th ')).join('')}</tr></thead><tbody><tr class="tot"><th>전체 합계</th>${STCOL.map((c,i)=>cell(T[c[1]],i).replace('kk ','')).join('')}</tr>`;
  sumOrder(rows).forEach(r=>{h+=`<tr class="row${r.has?'':' none'}" data-s="${r.s.id}"><th>${r.s.n}</th>${r.r.map(cell).join('')}</tr>`});
- const w=$('twrap'),sl=w.scrollLeft,st=w.scrollTop;w.innerHTML=h+'</tbody></table>';w.scrollLeft=sl;w.scrollTop=st;applyZoom(false)}}
+ const w=$('twrap'),sl=w.scrollLeft,st=w.scrollTop;w.innerHTML=h+'</tbody></table>';w.querySelectorAll('th[data-lf]').forEach(x=>x.classList.add('lfh'));w.scrollLeft=sl;w.scrollTop=st;sumExtra()}}
 $('sumModeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.id==='smStore'?'store':'cake';if(m===sumMode)return;sumMode=m;SUMS.col=null;sfx('tap');renderSum()});
 
 /* ───────── 날짜별 한눈에 보기: 21~25일을 한 화면에 (요약표, 꺾은선, 케이크×날짜, 점포×날짜) ───────── */
@@ -1509,7 +1543,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='29';
+const VER='30';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
