@@ -61,7 +61,7 @@ header{background:var(--head);color:#efe9da;padding:14px 14px 13px;padding-top:m
 
 /* 탭: 밑줄형 */
 .tabs{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:2px}
-.tabs div{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding:0 12px}
+.tabs div{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);padding:0 12px}
 .tab{height:50px;border:0;background:none;font-weight:600;font-size:15px;color:var(--mute);position:relative}
 .tab[aria-selected=true]{color:var(--ink)}
 .tab[aria-selected=true]::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:2px;background:var(--gold)}
@@ -97,8 +97,8 @@ main{max-width:1100px;margin:0 auto;padding:14px 12px}
 .day[aria-pressed=true] span{color:inherit;opacity:.7}
 .day.all{border-right:0;border-left:1px solid var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent)}
 .day.all{display:none}
-body[data-view=sv] .days{grid-template-columns:repeat(5,1fr) 1.2fr}
-body[data-view=sv] .day.all{display:flex}
+body:is([data-view=sum],[data-view=sv]) .days{grid-template-columns:repeat(5,1fr) 1.2fr}
+body:is([data-view=sum],[data-view=sv]) .day.all{display:flex}
 .day.all b{font-size:14px}
 .day.all span{color:var(--gold);opacity:.85;font-size:10.5px}
 .day.all:active{background:color-mix(in srgb,var(--gold) 20%,transparent)}
@@ -599,7 +599,6 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
 <nav class="tabs"><div role="tablist">
  <button class="tab" role="tab" data-v="in" aria-selected="true">입력</button>
  <button class="tab" role="tab" data-v="sum" aria-selected="false">취합표</button>
- <button class="tab" role="tab" data-v="sv" aria-selected="false">종합</button>
  <button class="tab" role="tab" data-v="st" aria-selected="false">입력현황</button>
 </div></nav>
 
@@ -644,7 +643,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
    <button class="zb" id="zOut" aria-label="표 축소"><i data-ic="minus"></i></button>
    <span class="zp num" id="zPct">100%</span>
    <button class="zb" id="zIn" aria-label="표 확대"><i data-ic="plus"></i></button>
-   <button class="zf" id="zFit"><i data-ic="fit"></i>한눈에 보기</button>
+   <button class="zf" id="zFit"><i data-ic="fit"></i>화면에 맞추기</button>
   </div>
   <div class="sortbar solo" id="sumSort"></div>
   <div class="card"><div class="twrap" id="twrap"></div></div>
@@ -1319,7 +1318,7 @@ $('allDlg').addEventListener('click',e=>{
  const m=e.target.closest('[data-am]');if(m){allMetric=m.dataset.am;sfx('tap');renderAll();return}
  const d=e.target.closest('[data-ad]');if(d){sfx('tap');if(d.dataset.ad!==day){flushAll();day=d.dataset.ad;renderDays();buildGrid();render()}$('allDlg').close()}});
 {const _r=render;render=function(f){_r(f);if($('allDlg').open)renderAll()}}
-/* 한눈에 보기 버튼은 종합 탭에서만 보인다 */
+/* 날짜별 한눈에 보기 버튼은 취합표에서 보인다 (종합 탭은 뺐고 화면 코드만 남김) */
 {const _g=go;go=function(v){_g(v);document.body.dataset.view=v};document.body.dataset.view=view}
 
 /* ───────── 작동기재: 5장면 움직이는 설명 (입력 → 실시간 공유 → 취합 → 종합 → 보고) ───────── */
@@ -1554,7 +1553,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='36';
+const VER='37';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
