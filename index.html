@@ -171,7 +171,8 @@ td.lf{font-weight:800;font-size:1.12em;color:var(--ok);background:color-mix(in s
 td.lf.neg{color:var(--bad);background:color-mix(in srgb,var(--bad) 22%,transparent)}
 td.lf.z{color:var(--ink)}
 thead th.lfh{color:var(--gold);border-left:2px solid var(--gold)}
-th.rn{text-align:left;min-width:6.4em;max-width:8.8em;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;border-left:1px solid var(--line);padding-left:calc(10px*var(--tz,1));font-weight:600}
+th.rn{text-align:left;white-space:nowrap;border-left:1px solid var(--line);padding-left:calc(10px*var(--tz,1));font-weight:800;color:var(--ink)}
+.twrap tr.row th{font-size:1.1em;letter-spacing:-.02em}
 td.kk{font-weight:700;background:color-mix(in srgb,var(--gold) 9%,transparent)}
 #sumModeSeg{margin-bottom:12px}
 .tile small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
@@ -192,7 +193,7 @@ td.kk{font-weight:700;background:color-mix(in srgb,var(--gold) 9%,transparent)}
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:calc(14px*var(--tz,1))}
 th,td{padding:calc(10px*var(--tz,1)) calc(4px*var(--tz,1));text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 thead th{position:sticky;top:0;z-index:3;background:var(--panel2);font-size:calc(11.5px*var(--tz,1));font-weight:600;color:var(--mute);white-space:normal;word-break:keep-all;min-width:4.1em;line-height:1.2;vertical-align:bottom}
-tbody th,thead th:first-child{position:sticky;left:0;z-index:2;background:var(--panel);text-align:left;font-weight:600;min-width:6.4em;max-width:8.8em;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden;border-right:1px solid var(--line);padding-left:calc(12px*var(--tz,1))}
+tbody th,thead th:first-child{position:sticky;left:0;z-index:2;background:var(--panel);text-align:left;font-weight:800;color:var(--ink);white-space:nowrap;border-right:1px solid var(--line);padding-left:calc(12px*var(--tz,1))}
 thead th:first-child{z-index:4;background:var(--panel2)}
 tr.tot th,tr.tot td{position:sticky;top:var(--hh,40px);z-index:3;background:var(--panel2);font-weight:700;border-bottom:2px solid var(--c)}
 tr.tot th{z-index:5}
@@ -702,7 +703,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
 /* ───────── 기준 데이터 (구글 시트 순서 그대로) ───────── */
 const FIREBASE_CONFIG={apiKey:"AIzaSyDQc581uTIftCreCMgXrG46-7CX1_kGFKs",authDomain:"ichon-schedule.firebaseapp.com",projectId:"ichon-schedule",storageBucket:"ichon-schedule.firebasestorage.app",messagingSenderId:"156976976207",appId:"1:156976976207:web:ea6c92532387681f5b353a"};
 const COLLECTION='xmcount';
-const STORE_NAMES=['반포서래','서울역','도곡','교대역','분당정자','여의도2호','광화문','올림픽공원','삼성역','서울대병원','이대서울병원','여의도 현대백화점','동탄 롯데백화점','예술의전당','이촌','인천롯데백화점','신세계백화점본점','T2 랜드사이드','한남점','강남역','원그로브','목동현대백화점','판교현대백화점'];
+const STORE_NAMES=['반포서래','서울역','도곡','교대역','분당정자','여의도2호','광화문','올림픽공원','삼성역','서울대병원','이대서울','여의도현대','동탄롯데','예술의전당','이촌','인천롯데','신세계본점','T2랜드','한남','강남역','원그로브','목동현대','판교현대'];
 const CAKE_NAMES=['트리','회전목마','초대장','폴라베어','꼬마눈사람','초코나무숲','초코생크림','화이트생크림','딸기리스','그린리스','보석상자','타르트'];
 const pad=n=>String(n).padStart(2,'0');
 const STORES=STORE_NAMES.map((n,i)=>({id:'s'+pad(i+1),n}));
@@ -1553,7 +1554,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='35';
+const VER='36';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
