@@ -1223,20 +1223,20 @@ function renderLine(){
 /* ───────── 원형 점유비: 예약이 어디에 몰렸는지 ───────── */
 let donutMode='cake',donutOpen=false;
 const RAMP=['light-dark(#5c4410,#f2ddaa)','light-dark(#7f6220,#dcbd78)','light-dark(#a38235,#c19c4f)','light-dark(#c2a356,#9c7a34)','light-dark(#d9c184,#75592a)'],OTHER='color-mix(in srgb,var(--mute) 45%,transparent)';
-function renderDonut(){
- const A=agg(day);let parts,cap;
+function renderDonut(host,dd){
+ host=host||$('svDonut');dd=dd||day;const A=agg(dd);let parts,cap;
  if(donutMode==='ch'){parts=[{n:'온라인',v:A.T.on,c:'var(--on)'},{n:'오프라인',v:A.T.off,c:'var(--off)'}];cap='온라인과 오프라인'}
  else{const src=(donutMode==='cake'?A.C.map(o=>({n:o.ck.n,v:o.rs})):A.S.map(o=>({n:o.s.n,v:o.rs}))).filter(o=>o.v>0).sort((a,b)=>b.v-a.v);
   parts=src.slice(0,5).map((o,i)=>({n:o.n,v:o.v,c:RAMP[i]}));const more=src.slice(5),rest=more.reduce((a,o)=>a+o.v,0);if(rest)parts.push({n:`그 외 ${more.length}${donutMode==='cake'?'종':'곳'}`,v:rest,c:OTHER,more});cap=donutMode==='cake'?'예약 많은 케이크 5종':'예약 많은 점포 5곳'}
  const tot=parts.reduce((a,o)=>a+o.v,0),Rr=50,C=2*Math.PI*Rr,GAP=tot&&parts.filter(o=>o.v).length>1?2.5:0;
- let h=`<div class="sech"><h2>예약 점유비</h2><div class="seg" role="group" aria-label="점유비 기준">${[['cake','케이크'],['store','점포'],['ch','온·오프']].map(([k,n])=>`<button data-dm="${k}" aria-pressed="${k===donutMode}">${n}</button>`).join('')}</div></div>`;
- if(!tot){$('svDonut').innerHTML=h+`<div class="empty"><span>12월 ${day}일 예약 수량이 아직 없어요.</span></div>`;return}
+ let h=`<div class="sech"><h2>${host.id==='allDonut'?dd+'일 ':''}예약 점유비</h2><div class="seg" role="group" aria-label="점유비 기준">${[['cake','케이크'],['store','점포'],['ch','온·오프']].map(([k,n])=>`<button data-dm="${k}" aria-pressed="${k===donutMode}">${n}</button>`).join('')}</div></div>`;
+ if(!tot){host.innerHTML=h+`<div class="empty"><span>12월 ${dd}일 예약 수량이 아직 없어요.</span></div>`;return}
  let acc=0,arcs='';
  parts.forEach(o=>{if(!o.v)return;const len=o.v/tot*C,d=Math.max(.5,len-GAP);arcs+=`<circle cx="66" cy="66" r="${Rr}" fill="none" stroke="${o.c}" stroke-width="18" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-acc}" transform="rotate(-90 66 66)"><title>${o.n} ${o.v}</title></circle>`;acc+=len});
- h+=`<div class="donut"><svg viewBox="0 0 132 132" role="img" aria-label="${cap} 점유비">${arcs}<text class="ct" x="66" y="68" text-anchor="middle">${tot.toLocaleString()}</text><text class="cl" x="66" y="84" text-anchor="middle">예약 합계</text></svg><ul class="dleg">${parts.map(o=>{const pc=v=>(v/tot*100).toFixed(1)+'%';if(!o.more)return `<li><i style="background:${o.c}"></i><span>${o.n}</span><b>${o.v.toLocaleString()}</b><em>${pc(o.v)}</em></li>`;return `<li class="mo"><i style="background:${o.c}"></i><span>${o.n}</span><b>${o.v.toLocaleString()}</b><em>${pc(o.v)}</em></li><li class="mb"><button id="donutMore" aria-expanded="${donutOpen}">${donutOpen?'접기':o.n.replace('그 외 ','나머지 ')+' 펼쳐 보기'}${ic('chev')}</button></li>`+(donutOpen?o.more.map(m=>`<li class="sub"><i></i><span>${m.n}</span><b>${m.v.toLocaleString()}</b><em>${pc(m.v)}</em></li>`).join(''):'')}).join('')}</ul></div>`;
- $('svDonut').innerHTML=h;
+ h+=`<div class="donut"><svg viewBox="0 0 132 132" role="img" aria-label="${cap} 점유비">${arcs}<text class="ct" x="66" y="68" text-anchor="middle">${tot.toLocaleString()}</text><text class="cl" x="66" y="84" text-anchor="middle">예약 합계</text></svg><ul class="dleg">${parts.map(o=>{const pc=v=>(v/tot*100).toFixed(1)+'%';if(!o.more)return `<li><i style="background:${o.c}"></i><span>${o.n}</span><b>${o.v.toLocaleString()}</b><em>${pc(o.v)}</em></li>`;return `<li class="mo"><i style="background:${o.c}"></i><span>${o.n}</span><b>${o.v.toLocaleString()}</b><em>${pc(o.v)}</em></li><li class="mb"><button ${host.id==='svDonut'?'id="donutMore" ':''}data-more="1" aria-expanded="${donutOpen}">${donutOpen?'접기':o.n.replace('그 외 ','나머지 ')+' 펼쳐 보기'}${ic('chev')}</button></li>`+(donutOpen?o.more.map(m=>`<li class="sub"><i></i><span>${m.n}</span><b>${m.v.toLocaleString()}</b><em>${pc(m.v)}</em></li>`).join(''):'')}).join('')}</ul></div>`;
+ host.innerHTML=h;
 }
-$('svDonut').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(b){donutMode=b.dataset.dm;renderDonut();return}if(e.target.closest('#donutMore')){donutOpen=!donutOpen;renderDonut()}});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-dm],[data-more]');if(!x)return;const h=x.closest('#svDonut,#allDonut');if(!h)return;if(x.dataset.dm)donutMode=x.dataset.dm;else donutOpen=!donutOpen;sfx('tap');renderDonut(h,h.id==='allDonut'?lineSel:day)});
 {const _r=renderSV;renderSV=function(){_r();renderDonut()}}
 
 /* ───────── 입력 화면: 케이크마다 가용(재고+생산)·예약(온라인+오프라인)·여유/부족 ───────── */
@@ -1290,10 +1290,11 @@ let allMetric='rs';const AM={rs:'예약',av:'가용',left:'여유/부족'};
 function renderAll(){
  const D=DAYS.map(x=>({x,a:agg(x.d)})),f=n=>n.toLocaleString(),lf=v=>`<td class="num k${v<0?' neg':''}">${sgn(v)}</td>`;
  const sum=k=>D.reduce((s,{a})=>s+a.T[k],0);
- let h=`<div class="card sec"><div class="sech"><h2>날짜별 요약</h2><small>날짜를 누르면 그날로 이동해요</small></div><div class="tw2"><table class="at"><thead><tr><th>날짜</th><th class="key">가용</th><th class="key">예약</th><th class="key ke">여유/부족</th><th>재고</th><th>생산</th><th>온라인</th><th>오프라인</th><th>입력 완료</th><th>부족</th></tr></thead><tbody>`+
-  D.map(({x,a})=>{const T=a.T;return `<tr class="dr" data-ad="${x.d}"><th>${x.d}일 ${x.w}</th><td class="num k key">${f(T.av)}</td><td class="num k key">${f(T.rs)}</td>${lf(T.left).replace('class="num k','class="num k key ke')}<td class="num">${f(T.stock)}</td><td class="num">${f(T.prod)}</td><td class="num">${f(T.on)}</td><td class="num">${f(T.off)}</td><td class="num">${a.done}/${STORES.length}</td><td class="num${a.short.length?' neg':''}">${a.short.length?new Set(a.short.map(q=>q.s.id)).size+'개 점포 '+a.short.length+'건':'없음'}</td></tr>`}).join('')+
-  `<tr class="sumr"><th>5일 합계</th><td class="key"></td><td class="num key">${f(sum('rs'))}</td><td class="key ke"></td><td></td><td class="num">${f(sum('prod'))}</td><td class="num">${f(sum('on'))}</td><td class="num">${f(sum('off'))}</td><td></td><td class="num">${D.reduce((s,{a})=>s+a.short.length,0)}건</td></tr></tbody></table></div></div>
+ let h=`<div class="card sec"><div class="sech"><h2>날짜별 요약</h2><small>날짜를 누르면 그날로 이동해요</small></div><div class="tw2"><table class="at"><thead><tr><th>날짜</th><th class="key">가용</th><th class="key">예약</th><th class="key ke">여유/부족</th><th>재고</th><th>생산</th><th>온라인</th><th>오프라인</th><th>부족</th></tr></thead><tbody>`+
+  D.map(({x,a})=>{const T=a.T;return `<tr class="dr" data-ad="${x.d}"><th>${x.d}일 ${x.w}</th><td class="num k key">${f(T.av)}</td><td class="num k key">${f(T.rs)}</td>${lf(T.left).replace('class="num k','class="num k key ke')}<td class="num">${f(T.stock)}</td><td class="num">${f(T.prod)}</td><td class="num">${f(T.on)}</td><td class="num">${f(T.off)}</td><td class="num${a.short.length?' neg':''}">${a.short.length?new Set(a.short.map(q=>q.s.id)).size+'개 점포 '+a.short.length+'건':'없음'}</td></tr>`}).join('')+
+  `<tr class="sumr"><th>5일 합계</th><td class="key"></td><td class="num key">${f(sum('rs'))}</td><td class="key ke"></td><td></td><td class="num">${f(sum('prod'))}</td><td class="num">${f(sum('on'))}</td><td class="num">${f(sum('off'))}</td><td class="num">${D.reduce((s,{a})=>s+a.short.length,0)}건</td></tr></tbody></table></div></div>
   <div class="card sec" id="svLine"></div>
+  <div class="card sec" id="allDonut"></div>
   <div class="seg" role="group" aria-label="아래 표에 보일 값">${Object.keys(AM).map(k=>`<button data-am="${k}" aria-pressed="${k===allMetric}">${AM[k]}</button>`).join('')}</div>`;
  const mat=(title,sub,rows,name)=>{const tot=allMetric!=='left';
   return `<div class="card sec"><div class="sech"><h2>${title}</h2><small>${sub}</small></div><div class="tw2"><table class="at"><thead><tr><th>${AM[allMetric]}</th>${DAYS.map(x=>`<th>${x.d}일</th>`).join('')}${tot?'<th>합계</th>':''}</tr></thead><tbody>`+
@@ -1304,6 +1305,7 @@ function renderAll(){
  h+=`<p class="hint">가용은 재고(쇼케이스 포함) + 생산, 예약은 온라인 + 오프라인, 여유는 가용에서 예약을 뺀 수량이에요. 여유/부족에서 +는 남는 수량(여유), 빨간 −는 모자란 수량(부족)이에요.</p>`;
  const b=$('allBody'),st=$('allDlg').scrollTop;b.innerHTML=h;lineSel=lineSel||day;renderLine();$('allDlg').scrollTop=st;
 }
+{const _l=renderLine;renderLine=function(){_l();if($('allDonut'))renderDonut($('allDonut'),lineSel||day)}}
 /* 한눈에 보기 안의 표 크기: 50~140%, 처음 열 때는 화면 폭에 맞춘다 */
 const AZ={min:.5,max:1.4,z:Number(ls.get('xmcount_az'))||0};
 function azApply(save){const z=AZ.z||1;$('allBody').style.setProperty('--az',z);$('azPct').textContent=Math.round(z*100)+'%';$('azOut').disabled=z<=AZ.min+.001;$('azIn').disabled=z>=AZ.max-.001;if(save)ls.set('xmcount_az',String(z))}
@@ -1553,7 +1555,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='37';
+const VER='38';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
