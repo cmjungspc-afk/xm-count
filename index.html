@@ -74,7 +74,7 @@ main{max-width:1100px;margin:0 auto;padding:14px 12px}
 
 /* 화면 크기(전체 확대·축소) */
 .uiz{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:-4px 0 10px}
-.uiz .t{font-size:12px;color:var(--mute);margin-right:2px}
+.uiz .t{font-size:12px;color:var(--mute);margin-right:2px;white-space:nowrap}
 .snd{display:flex;align-items:center;gap:6px;margin-right:auto}
 .uiz .sb{position:relative;color:var(--mute)}
 .uiz .sb[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:light-dark(#fbf8f0,#0e1f1a)}
@@ -147,7 +147,18 @@ thead img.ck{width:calc(30px*var(--tz,1));height:calc(30px*var(--tz,1));margin:0
 /* 취합표 */
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
 .tile{border:0;border-right:1px solid var(--line);background:none;padding:10px 4px 9px;text-align:center;line-height:1.2;position:relative}
-.tile:last-child{border-right:0}
+.tile:nth-child(4),.tile:nth-child(6),.tile:nth-child(7){border-right:0}
+.tile.t2{grid-column:span 2;border-top:1px solid var(--line);padding-top:9px}
+.tile.t4{grid-column:span 4;border-top:1px solid var(--line);display:flex;align-items:baseline;justify-content:center;gap:10px;padding:10px 8px 11px}
+.tile.t4 b{margin:0;font-size:24px}
+.tile.t4.neg b{color:var(--bad)}
+.tile em{display:block;font-style:normal;font-size:11px;color:var(--mute);margin-top:1px}
+.tile.t2 small,.tile.t4 small{color:var(--ink);font-weight:700}
+.tile.t2::before{content:"";position:absolute;left:18%;right:18%;top:-1px;height:7px;border:1px solid var(--c);border-top:0;border-radius:0 0 6px 6px;opacity:.7}
+.c-av{--c:var(--ink)}.c-rs{--c:var(--gold)}.c-left{--c:var(--ok)}
+td.neg{color:var(--bad);font-weight:700}
+td.kk{font-weight:700;background:color-mix(in srgb,var(--gold) 9%,transparent)}
+#sumModeSeg{margin-bottom:12px}
 .tile small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
 .tile b{display:block;font-size:21px;font-weight:700;margin-top:2px}
 .tile::after{content:"";position:absolute;left:22%;right:22%;bottom:0;height:3px;border-radius:2px 2px 0 0;background:var(--c);opacity:.35}
@@ -165,8 +176,8 @@ thead img.ck{width:calc(30px*var(--tz,1));height:calc(30px*var(--tz,1));margin:0
 .twrap{overflow:auto;max-height:calc(100dvh - 64px);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:calc(14px*var(--tz,1))}
 th,td{padding:calc(10px*var(--tz,1)) calc(4px*var(--tz,1));text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
-thead th{position:sticky;top:0;z-index:3;background:var(--panel2);font-size:calc(11.5px*var(--tz,1));font-weight:600;color:var(--mute);white-space:normal;word-break:keep-all;min-width:calc(48px*var(--tz,1));line-height:1.2;vertical-align:bottom}
-tbody th,thead th:first-child{position:sticky;left:0;z-index:2;background:var(--panel);text-align:left;font-weight:600;min-width:calc(100px*var(--tz,1));max-width:calc(124px*var(--tz,1));white-space:normal;word-break:keep-all;border-right:1px solid var(--line);padding-left:calc(12px*var(--tz,1))}
+thead th{position:sticky;top:0;z-index:3;background:var(--panel2);font-size:calc(11.5px*var(--tz,1));font-weight:600;color:var(--mute);white-space:normal;word-break:keep-all;min-width:4.1em;line-height:1.2;vertical-align:bottom}
+tbody th,thead th:first-child{position:sticky;left:0;z-index:2;background:var(--panel);text-align:left;font-weight:600;min-width:6.4em;max-width:8.8em;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden;border-right:1px solid var(--line);padding-left:calc(12px*var(--tz,1))}
 thead th:first-child{z-index:4;background:var(--panel2)}
 tr.tot th,tr.tot td{position:sticky;top:var(--hh,40px);z-index:3;background:var(--panel2);font-weight:700;border-bottom:2px solid var(--c)}
 tr.tot th{z-index:5}
@@ -520,7 +531,8 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
 
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media (max-width:380px){.grid{gap:0 4px;padding:0 8px;grid-template-columns:minmax(116px,1fr) repeat(4,minmax(40px,84px))}.gr .nm{font-size:13px;gap:5px}.gr img.ck{width:30px;height:30px}.gh span.c{font-size:11px;white-space:nowrap;letter-spacing:-.03em}.sync{padding:6px 9px}.htitle span{display:none}.uiz .t{display:none}.tab{font-size:14px}}
+@media (max-width:380px){.grid{gap:0 4px;padding:0 8px;grid-template-columns:minmax(116px,1fr) repeat(4,minmax(40px,84px))}.gr .nm{font-size:13px;gap:5px}.gr img.ck{width:30px;height:30px}.gh span.c{font-size:11px;white-space:nowrap;letter-spacing:-.03em}.sync{padding:6px 9px}.htitle span{display:none}.tab{font-size:14px}}
+@media (max-width:440px){.uiz .t{display:none}}
 @media (min-width:760px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}}
 </style>
 </head>
@@ -602,6 +614,10 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
    <button class="btn pri" id="xlsxBtn"><i data-ic="down"></i><span class="lb">엑셀 다운</span></button>
    <button class="btn pri alt" id="imgBtn"><i data-ic="down"></i><span class="lb">이미지 다운</span></button>
   </div>
+  <div class="seg" role="group" aria-label="표 보는 방식" id="sumModeSeg">
+   <button id="smCake" aria-pressed="true">케이크별 표</button>
+   <button id="smStore" aria-pressed="false">점포별 합계</button>
+  </div>
   <div class="zoom" role="group" aria-label="표 크기">
    <span class="t">표 크기</span>
    <button class="zb" id="zOut" aria-label="표 축소"><i data-ic="minus"></i></button>
@@ -610,7 +626,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
    <button class="zf" id="zFit"><i data-ic="fit"></i>한눈에 보기</button>
   </div>
   <div class="card"><div class="twrap" id="twrap"></div></div>
-  <p class="hint"><b>엑셀 다운</b>은 21~25일 전체, <b>이미지 다운</b>은 지금 보고 있는 날짜와 구분의 표 한 장이에요. 표 머리글의 케이크 이름이나 합계를 누르면 큰 순, 작은 순, 원래 순서로 바뀌어요. 다운로드는 정렬과 상관없이 항상 시트 순서예요.</p>
+  <p class="hint">위 숫자 칸(재고, 생산, 온라인, 오프라인, 가용 합계, 예약 합계, 여유/부족)을 누르면 그 값의 표로 바뀌어요. <b>점포별 합계</b>를 누르면 점포마다 일곱 값을 한 줄로 볼 수 있어요. 표 머리글을 누르면 큰 순, 작은 순, 원래 순서로 바뀌어요. <b>엑셀 다운</b>은 21~25일 전체, <b>이미지 다운</b>은 지금 보고 있는 표 한 장이에요.</p>
  </section>
 
  <section id="v-sv" hidden>
@@ -850,13 +866,13 @@ function renderTiles(){
 }
 $('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;cat=b.dataset.k;renderSum()});
 function matrix(d,k){ // 구글 시트와 같은 모양: 점포 줄 × 케이크 칸 (+합계)
- return STORES.map(s=>{const r=CAKES.map(c=>val(s.id,d,k,c.id));const has=r.some(v=>v!==undefined);return{s,r,has,sum:r.reduce((a,v)=>a+(v||0),0)}});
+ return STORES.map(s=>{const r=CAKES.map(c=>cellv(s.id,d,k,c.id));const has=r.some(v=>v!==undefined);return{s,r,has,sum:r.reduce((a,v)=>a+(v||0),0)}});
 }
 function renderSum(){
  renderTiles();
- const c=CATS.find(x=>x.k===cat),rows=matrix(day,cat);
+ const c=ALLC.find(x=>x.k===cat),rows=matrix(day,cat);
  const colT=CAKES.map((_,i)=>rows.reduce((a,r)=>a+(r.r[i]||0),0)),grand=colT.reduce((a,b)=>a+b,0);
- const td=v=>v===undefined?'<td class="e"></td>':`<td${v===0?' class="z"':''}>${v.toLocaleString()}</td>`;
+ const td=v=>v===undefined?'<td class="e"></td>':`<td${v===0?' class="z"':v<0?' class="neg"':''}>${cat==='left'?sgn(v):v.toLocaleString()}</td>`;
  let h=`<table class="c-${cat}"><thead><tr><th>${day}일 ${c.n}</th>${CAKES.map((x,i)=>`<th data-col="${i}"${sumTh(i)}>${ckimg(x.id)}${x.n.replace(/(꼬마|초코|화이트)(?=.{3})/,'$1<wbr>')}${sumArrow(i)}</th>`).join('')}<th data-col="sum"${sumTh('sum')}>합계${sumArrow('sum')}</th></tr></thead><tbody>`;
  h+=`<tr class="tot"><th>전체 합계</th>${colT.map(v=>`<td>${v.toLocaleString()}</td>`).join('')}<td class="sum">${grand.toLocaleString()}</td></tr>`;
  sumOrder(rows).forEach(r=>{h+=`<tr class="row${r.has?'':' none'}" data-s="${r.s.id}"><th>${r.s.n}</th>${r.r.map(td).join('')}<td class="sum">${r.has?r.sum.toLocaleString():''}</td></tr>`});
@@ -883,7 +899,7 @@ $('zFit').addEventListener('click',()=>{
 $('twrap').addEventListener('click',e=>{const tr=e.target.closest('tr.row');if(!tr)return;setStore(tr.dataset.s);go('in');scrollTo({top:0})});
 
 function tsv(withHead){
- const c=CATS.find(x=>x.k===cat),rows=matrix(day,cat);
+ const c=ALLC.find(x=>x.k===cat),rows=matrix(day,cat);
  const body=rows.map(r=>(withHead?[r.s.n]:[]).concat(r.r.map(v=>v===undefined?'':v)).concat(withHead?[r.sum]:[]).join('\t'));
  if(!withHead)return body.join('\n');
  const colT=CAKES.map((_,i)=>rows.reduce((a,r)=>a+(r.r[i]||0),0));
@@ -894,11 +910,11 @@ async function copy(text,msg){
  catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();if(!ok){toast('복사하지 못했어요');return}}
  toast(msg);
 }
-const catName=()=>CATS.find(x=>x.k===cat).n;
+const catName=()=>ALLC.find(x=>x.k===cat).n;
 
 /* 엑셀: 구글 시트처럼 '21일 재고' 식의 탭 20개 */
 function sheetRows(d,k){
- const c=CATS.find(x=>x.k===k),rows=matrix(d,k);
+ const c=ALLC.find(x=>x.k===k),rows=matrix(d,k);
  const colT=CAKES.map((_,i)=>rows.reduce((a,r)=>a+(r.r[i]||0),0));
  return [[`${d}일 ${c.n}`,...CAKE_NAMES,'합계'],...rows.map(r=>[r.s.n,...r.r.map(v=>v===undefined?null:v),r.sum]),['합계',...colT,colT.reduce((a,b)=>a+b,0)]];
 }
@@ -918,7 +934,7 @@ $('xlsxBtn').addEventListener('click',async()=>{
 /* 이미지: 지금 보고 있는 날짜·구분의 취합표 전체를 PNG 한 장으로 (카톡 공유용, 항상 밝은 바탕) */
 const IMG_COL={stock:'#1f8a5f',prod:'#a8761a',on:'#c24f7c',off:'#2f73c9'};
 function drawTable(){
- const c=CATS.find(x=>x.k===cat),rows=matrix(day,cat),acc=IMG_COL[cat];
+ const c=ALLC.find(x=>x.k===cat),rows=matrix(day,cat),acc=IMG_COL[cat];
  const colT=CAKES.map((_,i)=>rows.reduce((a,r)=>a+(r.r[i]||0),0)),grand=colT.reduce((a,b)=>a+b,0);
  const P=28,W0=200,WC=84,WS=88,HT=86,HH=50,HR=40,S=2;
  const W=P*2+W0+WC*CAKES.length+WS,H=P+HT+HH+HR*(rows.length+1)+P+26;
@@ -955,9 +971,9 @@ function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.crea
 $('imgBtn').addEventListener('click',async()=>{
  const b=$('imgBtn'),lb=b.querySelector('.lb');b.disabled=true;lb.textContent='만드는 중…';
  try{
-  const cv=drawTable(),blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  const stm=sumMode==='store',cv=stm?drawSV():drawTable(),blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   if(!blob)throw 0;
-  saveBlob(blob,`케익취합_${day}일_${catName()}.png`);toast(`${day}일 ${catName()} 취합표 이미지를 받았어요`);
+  saveBlob(blob,stm?`케익종합_${day}일.png`:`케익취합_${day}일_${catName().replace('/','·')}.png`);toast(stm?`${day}일 점포별 합계 이미지를 받았어요`:`${day}일 ${catName()} 취합표 이미지를 받았어요`);
  }catch(e){toast('이미지를 만들지 못했어요')}
  b.disabled=false;lb.textContent='이미지 다운';
 });
@@ -1201,6 +1217,29 @@ function renderDonut(){
 }
 $('svDonut').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(b){donutMode=b.dataset.dm;renderDonut();return}if(e.target.closest('#donutMore')){donutOpen=!donutOpen;renderDonut()}});
 {const _r=renderSV;renderSV=function(){_r();renderDonut()}}
+
+/* ───────── 취합표 확장: 가용·예약·여유/부족 표, 합계 칸, 점포별 합계 ───────── */
+const ALLC=CATS.concat([{k:'av',n:'가용',s:'가용'},{k:'rs',n:'예약',s:'예약'},{k:'left',n:'여유/부족',s:'여유'}]);
+Object.assign(IMG_COL,{av:'#17302a',rs:'#8f6f24',left:'#1f7a4d'});
+function cellv(sid,d,k,cid){const g=x=>val(sid,d,x,cid),two=(a,b,m)=>a===undefined&&b===undefined?undefined:(a||0)+m*(b||0);
+ if(k==='av')return two(g('stock'),g('prod'),1);if(k==='rs')return two(g('on'),g('off'),1);
+ if(k==='left')return two(cellv(sid,d,'av',cid),cellv(sid,d,'rs',cid),-1);return g(k)}
+let sumMode='cake';
+renderTiles=function(){const T=agg(day).T,f=n=>n.toLocaleString();
+ const tile=(k,n,v,cls,sub)=>`<button class="tile c-${k}${cls||''}" data-k="${k}" aria-pressed="${sumMode==='cake'&&k===cat}"><small>${n}</small><b class="num">${v}</b>${sub?`<em>${sub}</em>`:''}</button>`;
+ $('tiles').innerHTML=CATS.map(c=>tile(c.k,c.n,f(T[c.k]))).join('')+tile('av','가용 합계',f(T.av),' t2','재고 + 생산')+tile('rs','예약 합계',f(T.rs),' t2','온라인 + 오프라인')+tile('left','여유/부족',sgn(T.left),' t4'+(T.left<0?' neg':''),'가용 − 예약')};
+$('tiles').addEventListener('click',e=>{if(e.target.closest('.tile')&&sumMode!=='cake'){sumMode='cake';SUMS.col=null}},true);
+const STCOL=[['재고','stock'],['생산','prod'],['가용','av'],['온라인','on'],['오프라인','off'],['예약','rs'],['여유/부족','left']];
+{const _rs=renderSum;renderSum=function(){
+ $('smCake').setAttribute('aria-pressed',sumMode==='cake');$('smStore').setAttribute('aria-pressed',sumMode==='store');
+ if(sumMode!=='store'){_rs();return}
+ renderTiles();const A=agg(day),T=A.T,f=n=>n.toLocaleString();
+ const rows=A.S.map(o=>({s:o.s,has:o.n>0,r:STCOL.map(c=>o.n>0?o[c[1]]:undefined)}));
+ const cell=(v,i)=>v===undefined?'<td class="e"></td>':`<td class="${i===2||i===5||i===6?'kk ':''}${v<0?'neg':v===0?'z':''}">${i===6?sgn(v):f(v)}</td>`;
+ let h=`<table class="c-av"><thead><tr><th>${day}일 점포별</th>${STCOL.map((c,i)=>`<th data-col="${i}"${sumTh(i)}>${c[0]}${sumArrow(i)}</th>`).join('')}</tr></thead><tbody><tr class="tot"><th>전체 합계</th>${STCOL.map((c,i)=>cell(T[c[1]],i).replace('kk ','')).join('')}</tr>`;
+ sumOrder(rows).forEach(r=>{h+=`<tr class="row${r.has?'':' none'}" data-s="${r.s.id}"><th>${r.s.n}</th>${r.r.map(cell).join('')}</tr>`});
+ const w=$('twrap'),sl=w.scrollLeft,st=w.scrollTop;w.innerHTML=h+'</tbody></table>';w.scrollLeft=sl;w.scrollTop=st;applyZoom(false)}}
+$('sumModeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.id==='smStore'?'store':'cake';if(m===sumMode)return;sumMode=m;SUMS.col=null;sfx('tap');renderSum()});
 
 /* ───────── 날짜별 한눈에 보기: 21~25일을 한 화면에 (요약표, 꺾은선, 케이크×날짜, 점포×날짜) ───────── */
 let allMetric='rs';const AM={rs:'예약',av:'가용',left:'여유/부족'};
@@ -1470,7 +1509,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='28';
+const VER='29';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
