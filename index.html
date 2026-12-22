@@ -118,7 +118,7 @@ body[data-view=sv] .day.all{display:flex}
 
 /* 입력 표 */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:clip}
-.grid{display:grid;grid-template-columns:minmax(124px,1fr) repeat(4,minmax(42px,84px));gap:0 5px;padding:0 10px;align-items:center}
+.grid{display:grid;grid-template-columns:minmax(124px,1fr) repeat(5,minmax(42px,84px));gap:0 5px;padding:0 10px;align-items:center}
 .gh{position:sticky;top:51px;z-index:20;background:var(--panel2);border-bottom:1px solid var(--line);padding-top:9px;padding-bottom:9px;font-size:12px;font-weight:600;color:var(--mute)}
 .gh span.c{text-align:center;white-space:nowrap;font-size:13px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:5px}
 .gh span.c::after{content:"";width:22px;height:3px;border-radius:2px;background:var(--c)}
@@ -133,18 +133,16 @@ thead img.ck{width:calc(30px*var(--tz,1));height:calc(30px*var(--tz,1));margin:0
 .cell.has{border-color:color-mix(in srgb,var(--c) 60%,var(--line));background:color-mix(in srgb,var(--c) 8%,var(--bg))}
 .cell.flash{animation:flash 1.2s}
 @keyframes flash{0%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 3px transparent}}
-.gr:has(+.gv){border-bottom:0;min-height:50px}
-.gv{border-bottom:1px solid var(--line);padding-bottom:9px;font-size:12.5px;color:var(--mute);align-items:stretch}
-.gv>span{display:flex;align-items:center;justify-content:center;gap:5px;height:27px;border-radius:8px;white-space:nowrap}
-.gv b{font-size:14px;color:var(--ink);font-weight:800}
-.gv .av,.gv .rs{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.gv .rs,.gv .lv{grid-column:span 2}
-.gv .lv{font-weight:800;font-size:13.5px;color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent);border-right:3px solid var(--ok)}
-.gv .lv.neg{color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,transparent);border-right-color:var(--bad)}
-.gv .lv.zero{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent);border-right-color:var(--mute)}
-.gv.empty>span{visibility:hidden}
-.gv.gvt{background:var(--panel2);border-bottom:0;padding-bottom:11px}
-.gv.gvt>span{height:32px}.gv.gvt b{font-size:16px}
+.lvc{display:flex;align-items:center;justify-content:center;height:42px;border-radius:8px;font-weight:800;font-size:16px;color:var(--ok);background:color-mix(in srgb,var(--ok) 17%,transparent)}
+.lvc.neg{color:var(--bad);background:color-mix(in srgb,var(--bad) 22%,transparent)}
+.lvc.zero{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.lvc.none{background:none;border:1px dashed var(--line)}
+.gf .lvc{height:34px}
+.gh span.lvh{--c:var(--ok);color:var(--ok);font-weight:800}
+.gvt{background:var(--panel2);padding-bottom:11px;font-size:12.5px;color:var(--mute)}
+.gvt>span{display:flex;align-items:center;justify-content:center;gap:5px;height:30px;border-radius:8px;white-space:nowrap;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.gvt .av{grid-column:2/4}.gvt .rs{grid-column:4/6}
+.gvt b{font-size:15px;color:var(--ink);font-weight:800}
 .gf{background:var(--panel2);padding-top:11px;padding-bottom:11px;font-weight:700}
 .gf .s{text-align:center;font-size:17px}
 .gz{padding-top:8px;padding-bottom:10px;background:var(--panel2);border-top:1px dashed var(--line);font-size:12px;color:var(--mute)}
@@ -548,7 +546,8 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
 
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media (max-width:380px){.grid{gap:0 4px;padding:0 8px;grid-template-columns:minmax(116px,1fr) repeat(4,minmax(40px,84px))}.gr .nm{font-size:13px;gap:5px}.gr img.ck{width:30px;height:30px}.gh span.c{font-size:11px;white-space:nowrap;letter-spacing:-.03em}.sync{padding:6px 9px}.htitle span{display:none}.tab{font-size:14px}}
+@media (max-width:460px){.grid{gap:0 4px;padding-left:8px;padding-right:8px;grid-template-columns:minmax(94px,1fr) repeat(5,minmax(38px,43px))}.gr .nm{font-size:13px;gap:4px;letter-spacing:-.04em}.gr img.ck{width:28px;height:28px}.gh span.c{font-size:11.5px;letter-spacing:-.04em}.lvc{font-size:15px}}
+@media (max-width:380px){.gr .nm{font-size:12.5px;gap:4px}.gr img.ck{width:26px;height:26px}.gh span.c{font-size:11px;white-space:nowrap;letter-spacing:-.03em}.sync{padding:6px 9px}.htitle span{display:none}.tab{font-size:14px}}
 @media (max-width:440px){.uiz .t{display:none}}
 @media (min-width:760px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}}
 </style>
@@ -1237,13 +1236,15 @@ $('svDonut').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');
 {const _r=renderSV;renderSV=function(){_r();renderDonut()}}
 
 /* ───────── 입력 화면: 케이크마다 가용(재고+생산)·예약(온라인+오프라인)·여유/부족 ───────── */
-function gvHtml(av,rs,tot){const l=av-rs;return `<span class="av">${tot?'가용 합계':'가용'} <b class="num">${av.toLocaleString()}</b></span><span class="rs">${tot?'예약 합계':'예약'} <b class="num">${rs.toLocaleString()}</b></span><span class="lv${l<0?' neg':l===0?' zero':''}">${l<0?'부족':'여유'} ${l<0?'−'+Math.abs(l).toLocaleString():l===0?'0':'+'+l.toLocaleString()}</span>`}
 function gridAvail(){const g=$('gridCard');let TA=0,TR=0,any=false;
- g.querySelectorAll('.grid.gr').forEach(r=>{let v=r.nextElementSibling;if(!v||!v.classList.contains('gv')){v=document.createElement('div');v.className='grid gv';r.after(v)}
-  const n={};let has=false;r.querySelectorAll('.cell').forEach(i=>{n[i.dataset.k]=Number(i.value)||0;if(i.value!=='')has=true});
-  const av=n.stock+n.prod,rs=n.on+n.off;TA+=av;TR+=rs;any=any||has;v.classList.toggle('empty',!has);const h=gvHtml(av,rs);if(v.dataset.h!==h){v.dataset.h=h;v.innerHTML=h}});
- const f=g.querySelector('.grid.gf');if(!f)return;let v=f.nextElementSibling;if(!v||!v.classList.contains('gv')){v=document.createElement('div');v.className='grid gv gvt';f.after(v)}
- v.classList.toggle('empty',!any);v.innerHTML=gvHtml(TA,TR,true)}
+ const cell=(row,cls)=>{let c=row.querySelector('.lvc');if(!c){c=document.createElement('span');c.className='lvc '+(cls||'');row.appendChild(c)}return c};
+ const put=(c,l,has)=>{c.className='lvc num'+(!has?' none':l<0?' neg':l===0?' zero':'');c.textContent=!has?'':l<0?'−'+Math.abs(l).toLocaleString():l===0?'0':'+'+l.toLocaleString()};
+ const gh=g.querySelector('.gh');if(!gh)return;if(!gh.querySelector('.lvh')){const h=document.createElement('span');h.className='c lvh';h.textContent='여유';gh.appendChild(h)}
+ g.querySelectorAll('.grid.gr').forEach(r=>{const n={};let has=false;r.querySelectorAll('.cell').forEach(i=>{n[i.dataset.k]=Number(i.value)||0;if(i.value!=='')has=true});
+  const av=n.stock+n.prod,rs=n.on+n.off;TA+=av;TR+=rs;any=any||has;put(cell(r),av-rs,has)});
+ const f=g.querySelector('.grid.gf');if(!f)return;put(cell(f),TA-TR,any);
+ let v=f.nextElementSibling;if(!v||!v.classList.contains('gvt')){v=document.createElement('div');v.className='grid gvt';f.after(v)}
+ v.innerHTML=`<span class="av">가용 <b class="num">${TA.toLocaleString()}</b></span><span class="rs">예약 <b class="num">${TR.toLocaleString()}</b></span>`}
 {const _g=gridSums;gridSums=function(){_g();gridAvail()}}
 
 /* ───────── 취합표 확장: 가용·예약·여유/부족 표, 합계 칸, 점포별 합계 ───────── */
@@ -1544,7 +1545,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='32';
+const VER='33';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
