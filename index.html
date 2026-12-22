@@ -1077,7 +1077,7 @@ document.querySelectorAll('[data-ic]').forEach(e=>{e.outerHTML=ic(e.dataset.ic)}
 /* ───────── 종합: 가용(재고+생산) 대비 예약(온라인+오프라인) ───────── */
 let svMissOpen=false;
 /* 정렬: 같은 칩을 다시 누르면 오름차순↔내림차순, '기본'은 시트 순서 */
-const SORT={cake:{k:'base',d:1},store:{k:'base',d:1},short:{k:'n',d:-1},st:{k:'base',d:1}},DEFD={left:1,rs:-1,av:-1,n:-1,cnt:-1,miss:1,ts:-1};
+const SORT={cake:{k:'left',d:1},store:{k:'left',d:1},short:{k:'n',d:-1},st:{k:'base',d:1}},DEFD={left:1,rs:-1,av:-1,n:-1,cnt:-1,miss:1,ts:-1};
 function sortBar(id,keys,solo){const st=SORT[id];return `<div class="sortbar${solo?' solo':''}" data-sb="${id}" role="group" aria-label="정렬"><span class="t">정렬</span>${keys.map(([k,n])=>{const on=st.k===k,dir=on&&k!=='base'?(st.d>0?'오름차순':'내림차순'):'';return `<button data-sk="${k}" aria-pressed="${on}"${dir?` aria-label="${n} ${dir}"`:''}>${n}${dir?ic(st.d>0?'sortu':'sortd'):''}</button>`}).join('')}</div>`}
 function sorted(id,arr,get){const st=SORT[id];if(st.k==='base')return arr;const g=get[st.k];return [...arr].sort((a,b)=>(g(a)-g(b))*st.d)}
 document.addEventListener('click',e=>{const b=e.target.closest('.sortbar button');if(!b)return;if(b.dataset.sc!==undefined){const c=b.dataset.sc==='base'?null:b.dataset.sc==='sum'?'sum':Number(b.dataset.sc);if(c===null)SUMS.col=null;else if(SUMS.col===c)SUMS.d=-SUMS.d;else{SUMS.col=c;SUMS.d=-1}sfx('tap');renderSum();return}const id=b.closest('.sortbar').dataset.sb,st=SORT[id],k=b.dataset.sk;
@@ -1143,10 +1143,10 @@ function renderSV(){
  $('svShort').innerHTML=h;
  // 케이크별
  const mc=Math.max(1,...A.C.map(o=>Math.max(o.av,o.rs)));
- $('svCake').innerHTML=`<div class="sech"><h2>케이크별</h2><small>전 점포 합계</small></div>${LEG}`+sortBar('cake',[['base','기본'],['left','여유'],['rs','예약'],['av','가용']])+sorted('cake',A.C,{left:o=>o.left,rs:o=>o.rs,av:o=>o.av}).map(o=>brow(o,mc,o.ck.n,ckimg(o.ck.id),{},'div')).join('');
+ $('svCake').innerHTML=`<div class="sech"><h2>케이크별</h2><small>전 점포 합계</small></div>${LEG}`+sortBar('cake',[['left','여유'],['rs','예약'],['av','가용']])+sorted('cake',A.C,{left:o=>o.left,rs:o=>o.rs,av:o=>o.av}).map(o=>brow(o,mc,o.ck.n,ckimg(o.ck.id),{},'div')).join('');
  // 점포별
  const ms=Math.max(1,...A.S.map(o=>Math.max(o.av,o.rs)));
- $('svStore').innerHTML=`<div class="sech"><h2>점포별</h2><small>눌러서 입력 화면 열기</small></div>`+sortBar('store',[['base','기본'],['left','여유'],['rs','예약'],['av','가용']])+sorted('store',A.S,{left:o=>o.left,rs:o=>o.rs,av:o=>o.av}).map(o=>brow(o,ms,o.s.n,'',{data:` data-s="${o.s.id}"`,note:o.n===CATS.length?'':o.n?'일부만 입력':'미입력'},'button')).join('');
+ $('svStore').innerHTML=`<div class="sech"><h2>점포별</h2><small>눌러서 입력 화면 열기</small></div>`+sortBar('store',[['left','여유'],['rs','예약'],['av','가용']])+sorted('store',A.S,{left:o=>o.left,rs:o=>o.rs,av:o=>o.av}).map(o=>brow(o,ms,o.s.n,'',{data:` data-s="${o.s.id}"`,note:o.n===CATS.length?'':o.n?'일부만 입력':'미입력'},'button')).join('');
 }
 $('v-sv').addEventListener('click',e=>{
  if(e.target.closest('#svMissBtn')){svMissOpen=!svMissOpen;renderSV();return}
@@ -1553,7 +1553,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='34';
+const VER='35';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
