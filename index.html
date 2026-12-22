@@ -137,10 +137,11 @@ thead img.ck{width:calc(30px*var(--tz,1));height:calc(30px*var(--tz,1));margin:0
 .gv{border-bottom:1px solid var(--line);padding-bottom:9px;font-size:12.5px;color:var(--mute);align-items:stretch}
 .gv>span{display:flex;align-items:center;justify-content:center;gap:5px;height:27px;border-radius:8px;white-space:nowrap}
 .gv b{font-size:14px;color:var(--ink);font-weight:800}
-.gv .av,.gv .rs{grid-column:span 2;background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.gv .lv{justify-content:flex-start;padding-left:9px;font-weight:800;font-size:13.5px;color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent);border-left:3px solid var(--ok)}
-.gv .lv.neg{color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,transparent);border-left-color:var(--bad)}
-.gv .lv.zero{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent);border-left-color:var(--mute)}
+.gv .av,.gv .rs{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.gv .rs,.gv .lv{grid-column:span 2}
+.gv .lv{font-weight:800;font-size:13.5px;color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent);border-right:3px solid var(--ok)}
+.gv .lv.neg{color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,transparent);border-right-color:var(--bad)}
+.gv .lv.zero{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent);border-right-color:var(--mute)}
 .gv.empty>span{visibility:hidden}
 .gv.gvt{background:var(--panel2);border-bottom:0;padding-bottom:11px}
 .gv.gvt>span{height:32px}.gv.gvt b{font-size:16px}
@@ -1236,7 +1237,7 @@ $('svDonut').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');
 {const _r=renderSV;renderSV=function(){_r();renderDonut()}}
 
 /* ───────── 입력 화면: 케이크마다 가용(재고+생산)·예약(온라인+오프라인)·여유/부족 ───────── */
-function gvHtml(av,rs,tot){const l=av-rs;return `<span class="lv${l<0?' neg':l===0?' zero':''}">${l<0?'부족':'여유'} ${l<0?'−'+Math.abs(l).toLocaleString():l===0?'0':'+'+l.toLocaleString()}</span><span class="av">${tot?'가용 합계':'가용'} <b class="num">${av.toLocaleString()}</b></span><span class="rs">${tot?'예약 합계':'예약'} <b class="num">${rs.toLocaleString()}</b></span>`}
+function gvHtml(av,rs,tot){const l=av-rs;return `<span class="av">${tot?'가용 합계':'가용'} <b class="num">${av.toLocaleString()}</b></span><span class="rs">${tot?'예약 합계':'예약'} <b class="num">${rs.toLocaleString()}</b></span><span class="lv${l<0?' neg':l===0?' zero':''}">${l<0?'부족':'여유'} ${l<0?'−'+Math.abs(l).toLocaleString():l===0?'0':'+'+l.toLocaleString()}</span>`}
 function gridAvail(){const g=$('gridCard');let TA=0,TR=0,any=false;
  g.querySelectorAll('.grid.gr').forEach(r=>{let v=r.nextElementSibling;if(!v||!v.classList.contains('gv')){v=document.createElement('div');v.className='grid gv';r.after(v)}
   const n={};let has=false;r.querySelectorAll('.cell').forEach(i=>{n[i.dataset.k]=Number(i.value)||0;if(i.value!=='')has=true});
@@ -1392,19 +1393,19 @@ function spData(ok,msg){if(SP.data)return;SP.data=true;spDataRes({ok,msg})}
 /* 보안 점검: 실제로 확인한 결과만 한 줄씩 표시 */
 (async function spRunAll(){
  const host=location.hostname,local=/^(localhost|127\.0\.0\.1)$/.test(host);
- await spWait(750);
- scRun('https');await spWait(200);
+ await spWait(350);
+ scRun('https');await spWait(120);
  const sec=location.protocol==='https:';scRes('https',sec||local,sec?'암호화됨':local?'로컬 테스트':'암호화 안 됨');
- scRun('frame');await spWait(200);
+ scRun('frame');await spWait(120);
  let top=false;try{top=self===self.top}catch(e){}scRes('frame',top,top?'정상':'다른 사이트 안');
  scRun('data');
  const d=await spDataP;await spWait(150);scRes('data',d.ok,d.ok?(SAMPLE?'예시 데이터':DEMO?'데모':'실시간 연결'):(d.msg||'실패'));
  if(!d.ok){spMsg(d.msg||'데이터에 연결하지 못했어요','bad');try{drawWM()}catch(e){}await spWait(1300);spClose(false);return}
  scRun('log');
- const lg=await writeLog();SP.log=lg;await spWait(200);scRes('log',lg!==false,lg===null?'예시는 기록 안 함':lg?'기기 #'+DEV.slice(-4):'기록 실패');
+ const lg=await writeLog();SP.log=lg;await spWait(120);scRes('log',lg!==false,lg===null?'예시는 기록 안 함':lg?'기기 #'+DEV.slice(-4):'기록 실패');
  /* 마지막 워터마크만 천천히 */
- scRun('wm');await spWait(1500);let wm=true;try{drawWM()}catch(e){wm=false}scRes('wm',wm,wm?'화면 전체 적용':'실패');
- await spWait(500);spMsg(SP.bad?'접속 완료 (점검 항목 확인 필요)':'접속 완료','fin');await spWait(350);spClose(wm);
+ scRun('wm');await spWait(700);let wm=true;try{drawWM()}catch(e){wm=false}scRes('wm',wm,wm?'화면 전체 적용':'실패');
+ await spWait(280);spMsg(SP.bad?'접속 완료 (점검 항목 확인 필요)':'접속 완료','fin');await spWait(240);spClose(wm);
 })();
 setTimeout(()=>spData(false,'연결이 늦어지고 있어요'),9000);
 
@@ -1543,7 +1544,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='31';
+const VER='32';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
