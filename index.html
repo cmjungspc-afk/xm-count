@@ -156,7 +156,9 @@ thead img.ck{width:calc(30px*var(--tz,1));height:calc(30px*var(--tz,1));margin:0
 .pvi i{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--mute);display:grid;place-items:center;color:transparent}
 .pvi[aria-checked=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}.pvi[aria-checked=true] i{background:var(--c);border-color:var(--c);color:#10201b}
 .pvi b{font-size:16px;flex:none}.pvi span{margin-left:auto;font-size:13px;color:var(--mute);text-align:right}.pvi:disabled{opacity:.5}
+#imList{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#imList .pvi{margin:0;min-height:50px;padding:8px 12px;gap:9px}#imList .pvi b{flex:1;font-size:14.5px;letter-spacing:-.03em}#imList .pvi:last-child{grid-column:1/-1}.imall{height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:700;width:auto;padding:0 14px;font-size:14px;margin-right:8px;white-space:nowrap}
 .pvb .pvw{color:var(--gold);min-height:21px}.pvb .btn{width:100%}
+.twrap td.neg{color:var(--bad)!important;font-weight:700}
 .inc{display:block;font-size:.72em;font-weight:600;letter-spacing:-.08em;line-height:1.15;white-space:nowrap;opacity:.85}
 .gh .inc{font-size:9px;margin:0 -4px}
 .tile[data-k=stock] small{letter-spacing:-.06em;white-space:nowrap}
@@ -665,7 +667,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
   </div>
   <div class="sortbar solo" id="sumSort"></div>
   <div class="card"><div class="twrap" id="twrap"></div></div>
-  <p class="hint">위 숫자 칸(총수량, 생산, 온라인, 오프라인, 가용 합계, 예약 합계, 여유/부족, 당일 폐기)을 누르면 그 값의 표로 바뀌어요. <b>점포별 합계</b>를 누르면 점포마다 여덟 값을 한 줄로 볼 수 있어요. 표 머리글을 누르면 큰 순, 작은 순, 원래 순서로 바뀌어요. <b>엑셀 다운</b>은 21~26일 전체, <b>이미지 다운</b>은 지금 보고 있는 표 한 장이에요.</p>
+  <p class="hint">위 숫자 칸(총수량, 생산, 온라인, 오프라인, 가용 합계, 예약 합계, 여유/부족, 당일 폐기)을 누르면 그 값의 표로 바뀌어요. <b>점포별 합계</b>를 누르면 점포마다 여덟 값을 한 줄로 볼 수 있어요. 표 머리글을 누르면 큰 순, 작은 순, 원래 순서로 바뀌어요. <b>엑셀 다운</b>은 21~26일 전체, <b>이미지 다운</b>은 유형을 골라서 받을 수 있어요.</p>
  </section>
 
  <section id="v-sv" hidden>
@@ -713,6 +715,10 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
 <dialog id="storeDlg" aria-label="점포 고르기">
  <div class="dh"><b>점포 고르기</b><button class="x" id="dlgX" aria-label="닫기"><i data-ic="x"></i></button></div>
  <div class="slist" id="slist"></div>
+</dialog>
+<dialog id="imDlg" aria-label="이미지 다운">
+ <div class="dh"><b id="imT"></b><button class="zb imall" id="imAll"></button><button class="x" id="imX" aria-label="닫기"><i data-ic="x"></i></button></div>
+ <div class="pvb"><p id="imHint"></p><div id="imList"></div><button class="btn pri" id="imGo"></button></div>
 </dialog>
 <dialog id="pvDlg" aria-label="전일자 붙여넣기">
  <div class="dh"><b id="pvT"></b><button class="x" id="pvX" aria-label="닫기"><i data-ic="x"></i></button></div>
@@ -967,11 +973,10 @@ function loadXLSX(){return new Promise((res,rej)=>{if(self.XLSX)return res();con
 $('xlsxBtn').addEventListener('click',async()=>{
  const b=$('xlsxBtn'),lb=b.querySelector('.lb');b.disabled=true;lb.textContent='만드는 중…';
  try{
-  await loadXLSX();const wb=XLSX.utils.book_new();{const ws=XLSX.utils.aoa_to_sheet(svSheet());ws['!cols']=[{wch:24},...Array(9).fill({wch:11})];XLSX.utils.book_append_sheet(wb,ws,'종합')}
-  DAYS.forEach(x=>INC.forEach(c=>{const ws=XLSX.utils.aoa_to_sheet(sheetRows(x.d,c.k));ws['!cols']=[{wch:22},...CAKES.map(()=>({wch:11})),{wch:8}];XLSX.utils.book_append_sheet(wb,ws,`${x.d}일 ${c.n}`)}));
+  await loadXL();const {wb,tabs}=xlBook(),buf=await wb.xlsx.writeBuffer();
   const p=n=>String(n).padStart(2,'0'),t=new Date();
-  XLSX.writeFile(wb,`크리스마스 케익 취합_${p(t.getMonth()+1)}${p(t.getDate())}_${p(t.getHours())}${p(t.getMinutes())}.xlsx`);
-  toast('엑셀 파일을 받았어요 (종합 탭과 날짜별 탭 30개)');
+  saveBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`크리스마스 케익 취합_${p(t.getMonth()+1)}${p(t.getDate())}_${p(t.getHours())}${p(t.getMinutes())}.xlsx`);
+  toast(`엑셀 파일을 받았어요 (종합 탭과 날짜별 탭 ${tabs}개)`);
  }catch(e){toast('엑셀을 만들지 못했어요. 표 전체 복사를 써 주세요')}
  b.disabled=false;lb.textContent='엑셀 다운';
 });
@@ -979,7 +984,7 @@ $('xlsxBtn').addEventListener('click',async()=>{
 /* 이미지: 지금 보고 있는 날짜·구분의 취합표 전체를 PNG 한 장으로 (카톡 공유용, 항상 밝은 바탕) */
 const IMG_COL={stock:'#1f8a5f',prod:'#a8761a',on:'#c24f7c',off:'#2f73c9'};
 function drawTable(){
- const c=ALLC.find(x=>x.k===cat),rows=matrix(day,cat),acc=IMG_COL[cat];
+ const c=ALLC.find(x=>x.k===cat),rows=matrix(day,cat),acc=IMG_COL[cat],lf=cat==='left',RED='#c2221c',fm=v=>lf?sgn(v):v.toLocaleString();
  const colT=CAKES.map((_,i)=>rows.reduce((a,r)=>a+(r.r[i]||0),0)),grand=colT.reduce((a,b)=>a+b,0);
  const P=28,W0=200,WC=84,WS=88,HT=86,HH=50,HR=40,S=2;
  const W=P*2+W0+WC*CAKES.length+WS,H=P+HT+HH+HR*(rows.length+1)+P+26;
@@ -990,7 +995,7 @@ function drawTable(){
  g.textBaseline='middle';g.textAlign='left';g.fillStyle='#17302a';g.font=F(700,28);g.fillText(`12월 ${day}일 ${c.n} 취합`,P,P+30);
  const t=new Date(),p2=n=>String(n).padStart(2,'0'),done=rows.filter(r=>r.has).length;
  g.font=F(500,15);g.fillStyle='#5f7169';g.fillText(`크리스마스 케이크, 입력 ${done}/${rows.length}개 점포, ${t.getMonth()+1}/${t.getDate()} ${p2(t.getHours())}:${p2(t.getMinutes())} 기준`,P,P+64);
- g.textAlign='right';g.font=F(700,30);g.fillStyle=acc;g.fillText(`합계 ${grand.toLocaleString()}`,W-P,P+34);
+ g.textAlign='right';g.font=F(700,30);g.fillStyle=grand<0?RED:acc;g.fillText(`합계 ${fm(grand)}`,W-P,P+34);
  let y=P+HT;const x0=P,xc=i=>P+W0+WC*i,xs=P+W0+WC*CAKES.length;
  g.fillStyle='#f0eadb';g.fillRect(x0,y,W-P*2,HH);
  g.font=F(700,14);g.fillStyle='#17302a';g.textAlign='left';g.fillText('점포',x0+14,y+HH/2);g.textAlign='center';
@@ -999,13 +1004,13 @@ function drawTable(){
   if(ri%2){g.fillStyle='#f6f2e7';g.fillRect(x0,y,W-P*2,HR)}
   g.textAlign='left';g.font=F(r.has?700:500,15);g.fillStyle=r.has?'#17302a':'#9a927f';g.fillText(r.s.n,x0+14,y+HR/2);
   g.textAlign='center';
-  r.r.forEach((v,i)=>{if(v===undefined)return;g.font=F(v?600:400,16);g.fillStyle=v?'#17302a':'#b3ab98';g.fillText(v.toLocaleString(),xc(i)+WC/2,y+HR/2)});
-  if(r.has){g.font=F(700,16);g.fillStyle=acc;g.fillText(r.sum.toLocaleString(),xs+WS/2,y+HR/2)}
+  r.r.forEach((v,i)=>{if(v===undefined)return;if(v<0){g.fillStyle='#fbdad7';g.fillRect(xc(i),y,WC,HR)}g.font=F(v<0?700:v?600:400,16);g.fillStyle=v<0?RED:v?'#17302a':'#b3ab98';g.fillText(fm(v),xc(i)+WC/2,y+HR/2)});
+  if(r.has){g.font=F(700,16);if(r.sum<0){g.fillStyle='#fbdad7';g.fillRect(xs,y,WS,HR)}g.fillStyle=r.sum<0?RED:acc;g.fillText(fm(r.sum),xs+WS/2,y+HR/2)}
   else{g.font=F(400,13);g.fillStyle='#b3ab98';g.fillText('미입력',xs+WS/2,y+HR/2)}
   y+=HR;
  });
  g.fillStyle=acc;g.fillRect(x0,y,W-P*2,HR);g.fillStyle='#fff';g.font=F(700,16);g.textAlign='left';g.fillText('합계',x0+14,y+HR/2);g.textAlign='center';
- colT.forEach((v,i)=>g.fillText(v.toLocaleString(),xc(i)+WC/2,y+HR/2));g.fillText(grand.toLocaleString(),xs+WS/2,y+HR/2);y+=HR;
+ colT.concat([grand]).forEach((v,i)=>{if(v<0){g.fillStyle=RED;g.fillRect(xc(i),y,i<CAKES.length?WC:WS,HR);g.fillStyle='#fff'}});colT.forEach((v,i)=>g.fillText(fm(v),xc(i)+WC/2,y+HR/2));g.fillText(fm(grand),xs+WS/2,y+HR/2);y+=HR;
  g.strokeStyle='#ddd5c2';g.lineWidth=1;g.beginPath();
  for(let i=0;i<=rows.length+2;i++){const yy=P+HT+(i===0?0:HH+HR*(i-1))+.5;g.moveTo(x0,yy);g.lineTo(W-P,yy)}
  [x0,x0+W0,xs,W-P].forEach(x=>{g.moveTo(x+.5,P+HT);g.lineTo(x+.5,y)});g.stroke();
@@ -1013,15 +1018,7 @@ function drawTable(){
  return cv;
 }
 function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-$('imgBtn').addEventListener('click',async()=>{
- const b=$('imgBtn'),lb=b.querySelector('.lb');b.disabled=true;lb.textContent='만드는 중…';
- try{
-  const stm=sumMode==='store',cv=stm?drawSV():drawTable(),blob=await new Promise(r=>cv.toBlob(r,'image/png'));
-  if(!blob)throw 0;
-  saveBlob(blob,stm?`케익종합_${day}일.png`:`케익취합_${day}일_${catName().replace('/','·')}.png`);toast(stm?`${day}일 점포별 합계 이미지를 받았어요`:`${day}일 ${catName()} 취합표 이미지를 받았어요`);
- }catch(e){toast('이미지를 만들지 못했어요')}
- b.disabled=false;lb.textContent='이미지 다운';
-});
+$('imgBtn').addEventListener('click',()=>imOpen());
 
 /* ───────── 입력 현황 ───────── */
 function fmtT(ms){if(!ms)return'';const t=new Date(ms),p=n=>String(n).padStart(2,'0');const same=t.toDateString()===new Date().toDateString();return(same?'':`${t.getMonth()+1}/${t.getDate()} `)+`${p(t.getHours())}:${p(t.getMinutes())}`}
@@ -1199,7 +1196,7 @@ function drawSV(){
   rows.concat([Object.assign({},T,{_t:1})]).forEach((o,ri)=>{
    if(o._t){g.fillStyle='#f0eadb';g.fillRect(P,y,W-P*2,HR)}else if(ri%2){g.fillStyle='#f6f2e7';g.fillRect(P,y,W-P*2,HR)}
    g.textAlign='left';g.font=F(o._t?700:500,15);g.fillStyle='#17302a';{const im=!o._t&&o.ck&&CKIMG[o.ck.id];let nx=P+14;if(im&&im.complete&&im.naturalWidth){const sc=Math.min(30/im.naturalWidth,30/im.naturalHeight),w=im.naturalWidth*sc,h=im.naturalHeight*sc;g.drawImage(im,P+10+(30-w)/2,y+(HR-h)/2,w,h);nx=P+48}g.fillText(o._t?'합계':name(o),nx,y+HR/2)}g.textAlign='center';
-   SVCOL.forEach((c,i)=>{const v=o[c[1]],k=c[1];g.font=F(k==='left'||k==='av'||k==='rs'||o._t?700:400,15);g.fillStyle=k==='left'&&v<0?'#c2332f':v===0?'#b3ab98':'#17302a';g.fillText(k==='left'?sgn(v):v.toLocaleString(),P+W0+WC*i+WC/2,y+HR/2)});
+   SVCOL.forEach((c,i)=>{const v=o[c[1]],k=c[1];if(k==='left'&&v<0){g.fillStyle='#fbdad7';g.fillRect(P+W0+WC*i,y,WC,HR)}g.font=F(k==='left'||k==='av'||k==='rs'||o._t?700:400,15);g.fillStyle=k==='left'&&v<0?'#c2332f':v===0?'#b3ab98':'#17302a';g.fillText(k==='left'?sgn(v):v.toLocaleString(),P+W0+WC*i+WC/2,y+HR/2)});
    y+=HR});
   g.strokeStyle='#ddd5c2';g.lineWidth=1;g.beginPath();for(let yy=top+HH;yy<=y;yy+=HR){g.moveTo(P,yy+.5);g.lineTo(W-P,yy+.5)}
   [P,P+W0,P+W0+WC*2,P+W0+WC*3,P+W0+WC*5,P+W0+WC*6,P+W0+WC*7,W-P].forEach(x=>{g.moveTo(x+.5,top);g.lineTo(x+.5,y)});g.stroke();
@@ -1279,6 +1276,68 @@ function gridAvail(){const g=$('gridCard');let TA=0,TR=0,any=false;
  v.innerHTML=`<span class="av">가용 <b class="num">${TA.toLocaleString()}</b></span><span class="rs">예약 <b class="num">${TR.toLocaleString()}</b></span>`}
 {const _g=gridSums;gridSums=function(){_g();gridAvail()}}
 
+/* ───────── 엑셀: 색과 서식을 입힌 파일 (부족은 빨간색, 안 넣은 칸은 빈칸) ───────── */
+const XT={stock:['1F8A5F','E6F3EC'],prod:['A8761A','F8F0DF'],on:['C24F7C','FAE9F0'],off:['2F73C9','E6EFFA'],av:['17302A','E8EDEA'],rs:['8F6F24','F6EFDD'],left:['1F7A4D','E3F2E9'],waste:['6B4FA0','EEE9F7']};
+function xlBook(){
+ const wb=new ExcelJS.Workbook();wb.creator='XM취합봇';
+ const FN='맑은 고딕',fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}}),ln={style:'thin',color:{argb:'FFD9D2C0'}},bd={top:ln,left:ln,bottom:ln,right:ln};
+ const NF='#,##0',NS='+#,##0;-#,##0;0',t=new Date(),p2=n=>String(n).padStart(2,'0'),when=`${t.getMonth()+1}/${t.getDate()} ${p2(t.getHours())}:${p2(t.getMinutes())} 기준`;
+ const put=(ws,r,c,v,o={})=>{const x=ws.getCell(r,c),neg=typeof v==='number'&&v<0;x.value=v===undefined?null:v;
+  x.font={name:FN,size:o.size||11,bold:!!(o.b||neg),color:{argb:'FF'+(neg?'C00000':o.fc||(v===0?'A9A595':'1C2B26'))}};
+  const bg=neg?'FBDAD7':o.bg;if(bg)x.fill=fill(bg);if(!o.nb)x.border=bd;
+  x.alignment={vertical:'middle',horizontal:o.h||(typeof v==='number'?'right':'left'),indent:o.h==='center'?0:1,wrapText:!!o.w};if(typeof v==='number')x.numFmt=o.s?NS:NF;return x};
+ const title=(ws,a,b,col)=>{put(ws,1,1,a,{size:16,b:1,fc:col||'17302A',nb:1});ws.getRow(1).height=30;put(ws,2,1,b,{size:10,fc:'5F7169',nb:1});ws.getRow(2).height=18;ws.getRow(3).height=6};
+ const page=ws=>{ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.4,bottom:.4,header:.2,footer:.2}}};
+ const D=DAYS.map(x=>({x,a:agg(x.d)})),has=o=>o.a.S.some(s=>s.n>0||s.hasW);
+ /* 종합 */
+ const ws=wb.addWorksheet('종합',{properties:{tabColor:{argb:'FF17302A'}},views:[{state:'frozen',xSplit:1,ySplit:3,showGridLines:false}]});page(ws);
+ title(ws,'크리스마스 케이크 취합 종합',`${when}. 가용 = 총수량 + 생산, 예약 = 온라인 + 오프라인, 여유 = 가용 − 예약. 빨간색은 부족, 빈칸은 미입력`);
+ ws.columns=[{width:19},...Array(10).fill({width:12.5})];let r=4;
+ const COL=[['총수량\n(예약포함)','stock'],['생산','prod'],['가용','av'],['온라인','on'],['오프라인','off'],['예약','rs'],['여유/부족','left'],['폐기','waste']];
+ const sec=n=>{put(ws,r,1,n,{size:13,b:1,fc:'17302A',nb:1});ws.getRow(r).height=24;r++};
+ sec('날짜별');put(ws,r,1,'날짜',{b:1,fc:'FFFFFF',bg:'17302A'});COL.forEach((c,i)=>put(ws,r,i+2,c[0],{b:1,fc:'FFFFFF',bg:XT[c[1]][0],h:'center',w:1}));
+ put(ws,r,10,'입력 완료\n점포',{b:1,fc:'FFFFFF',bg:'5F7169',h:'center',w:1});put(ws,r,11,'부족\n품목 수',{b:1,fc:'FFFFFF',bg:'A33A34',h:'center',w:1});ws.getRow(r).height=34;r++;
+ D.forEach(o=>{const h=has(o),T=o.a.T;put(ws,r,1,`${o.x.d}일 (${o.x.w})`,{b:1,bg:'F3EEE1'});
+  COL.forEach((c,i)=>put(ws,r,i+2,h?T[c[1]]:null,{s:c[1]==='left',b:['av','rs','left'].includes(c[1]),bg:['av','rs','left'].includes(c[1])?XT[c[1]][1]:undefined}));
+  put(ws,r,10,h?`${o.a.done} / ${STORES.length}`:null,{h:'center'});const q=o.a.short.length;put(ws,r,11,h?q:null,q?{b:1,fc:'C00000',h:'center'}:{h:'center'});ws.getRow(r).height=20;r++});
+ const grid=(n,k,rows,name,get,s)=>{r++;sec(n);put(ws,r,1,name,{b:1,fc:'FFFFFF',bg:XT[k][0]});D.forEach((o,i)=>put(ws,r,i+2,`${o.x.d}일 (${o.x.w})`,{b:1,fc:'FFFFFF',bg:XT[k][0],h:'center'}));ws.getRow(r).height=22;r++;
+  rows.forEach((q,ri)=>{const bg=ri%2?'FAF7EF':undefined;put(ws,r,1,q.n,{b:1,bg:bg||'FFFFFF'});D.forEach((o,i)=>put(ws,r,i+2,get(o,ri),{s,bg}));ws.getRow(r).height=19;r++});
+  put(ws,r,1,'합계',{b:1,bg:XT[k][1]});D.forEach((o,i)=>put(ws,r,i+2,has(o)?o.a.T[k]:null,{s,b:1,bg:XT[k][1]}));ws.getRow(r).height=21;r++};
+ grid('케이크별 여유/부족','left',CAKES,'케이크',(o,i)=>has(o)?o.a.C[i].left:null,1);
+ grid('점포별 여유/부족','left',STORES,'점포',(o,i)=>o.a.S[i].n?o.a.S[i].left:null,1);
+ grid('케이크별 폐기','waste',CAKES,'케이크',(o,i)=>o.a.S.some(s=>s.hasW)?o.a.C[i].waste:null);
+ grid('점포별 폐기','waste',STORES,'점포',(o,i)=>o.a.S[i].hasW?o.a.S[i].waste:null);
+ r++;sec('부족 품목 목록');['날짜','점포','케이크','가용','예약','부족'].forEach((v,i)=>put(ws,r,i+1,v,{b:1,fc:'FFFFFF',bg:'A33A34',h:i?'center':undefined}));ws.getRow(r).height=22;r++;
+ D.forEach(o=>o.a.short.forEach(q=>{[`${o.x.d}일 (${o.x.w})`,q.s.n,q.ck.n,q.av,q.rs,-Math.abs(q.n)].forEach((v,i)=>put(ws,r,i+1,v,{b:i===0}));ws.getRow(r).height=19;r++}));
+ /* 날짜 × 유형 탭 (아무것도 안 넣은 날짜는 뺀다) */
+ let tabs=0;D.filter(has).forEach(o=>['stock','prod','on','off','left','waste'].forEach(k=>{
+  const c=ALLC.find(x=>x.k===k),d=o.x.d,s=k==='left',M=matrix(d,k),[C,L]=XT[k],N=CAKES.length;tabs++;
+  const w=wb.addWorksheet(`${d}일 ${k==='left'?'여유':c.n}`,{properties:{tabColor:{argb:'FF'+C}},views:[{state:'frozen',xSplit:1,ySplit:5,showGridLines:false}]});page(w);
+  const colT=CAKES.map((_,i)=>M.reduce((a,q)=>a+(q.r[i]||0),0)),done=M.filter(q=>q.has).length;
+  title(w,`12월 ${d}일 (${o.x.w}) ${c.n}${k==='stock'?'(예약포함)':''}`,`입력 ${done}/${M.length}개 점포, ${when}. ${s?'빨간색은 부족, ':''}빈칸은 미입력`,C);w.columns=[{width:16},...CAKES.map(()=>({width:11.5})),{width:11}];
+  put(w,4,1,'점포',{b:1,fc:'FFFFFF',bg:C});CAKES.forEach((q,i)=>put(w,4,i+2,q.n,{b:1,fc:'FFFFFF',bg:C,h:'center',w:1}));put(w,4,N+2,'합계',{b:1,fc:'FFFFFF',bg:C,h:'center'});w.getRow(4).height=30;
+  put(w,5,1,'전체 합계',{b:1,bg:L});colT.forEach((v,i)=>put(w,5,i+2,done?v:null,{b:1,bg:L,s}));put(w,5,N+2,done?colT.reduce((a,b)=>a+b,0):null,{b:1,bg:L,s});w.getRow(5).height=22;
+  M.forEach((q,ri)=>{const y=ri+6,bg=ri%2?'FAF7EF':undefined;put(w,y,1,q.s.n,{b:1,bg:bg||'FFFFFF',fc:q.has?undefined:'A9A595'});q.r.forEach((v,i)=>put(w,y,i+2,v,{s,bg}));put(w,y,N+2,q.has?q.sum:null,{b:1,bg:L,s});w.getRow(y).height=19})}));
+ return{wb,tabs}}
+function loadXL(){return new Promise((res,rej)=>{if(self.ExcelJS)return res();const s=document.createElement('script');s.src='exceljs.min.js';s.onload=()=>res();s.onerror=rej;document.head.appendChild(s)})}
+
+/* ───────── 이미지 다운: 유형을 골라서 받기 ───────── */
+const IMT=()=>ALLC.map(c=>[c.k,c.n+(c.k==='stock'?'(예약포함)':'')]).concat([['store','점포별 합계']]);let imSel=new Set();
+const imOne=()=>IA.any; // 카톡 안에서는 길게 눌러 저장이라 한 장씩
+function imgFor(k){if(k==='store')return drawSV();const keep=cat;cat=k;try{return drawTable()}finally{cat=keep}}
+function imDraw(){const one=imOne();$('imT').textContent=`${day}일 이미지 다운`;$('imHint').textContent=one?'받을 유형을 하나 골라 주세요.':'받을 유형을 골라 주세요. 여러 개를 고르면 한 장씩 따로 받아져요.';
+ $('imList').innerHTML=IMT().map(([k,n])=>`<button class="pvi c-${k==='store'?'av':k}" role="checkbox" data-ik="${k}" aria-checked="${imSel.has(k)}"><i>${ic('check')}</i><b>${n}</b></button>`).join('');
+ $('imAll').hidden=one;$('imAll').textContent=imSel.size===IMT().length?'전체 해제':'전체 선택';$('imGo').disabled=!imSel.size;$('imGo').textContent=imSel.size?`이미지 ${imSel.size}장 받기`:'유형을 골라 주세요'}
+function imOpen(){imSel=new Set([sumMode==='store'?'store':cat]);imDraw();$('imDlg').showModal()}
+$('imX').addEventListener('click',()=>$('imDlg').close());
+$('imDlg').addEventListener('click',async e=>{if(e.target===$('imDlg')){$('imDlg').close();return}
+ const b=e.target.closest('[data-ik]');if(b){const k=b.dataset.ik;if(imOne())imSel=new Set([k]);else imSel.has(k)?imSel.delete(k):imSel.add(k);sfx('tap');imDraw();return}
+ if(e.target.closest('#imAll')){imSel=imSel.size===IMT().length?new Set():new Set(IMT().map(x=>x[0]));sfx('tap');imDraw();return}
+ if(!e.target.closest('#imGo'))return;const L=IMT().filter(x=>imSel.has(x[0])),d=day,g=$('imGo');g.disabled=true;let n=0;
+ try{for(const [k] of L){g.textContent=`만드는 중 ${n+1}/${L.length}`;const cv=imgFor(k),blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw 0;
+   if(!n)$('imDlg').close();saveBlob(blob,k==='store'?`케익종합_${d}일.png`:`케익취합_${d}일_${ALLC.find(c=>c.k===k).n.replace('/','·')}.png`);n++;if(n<L.length)await new Promise(r=>setTimeout(r,700))}
+  toast(`${d}일 이미지 ${n}장을 받았어요`)}catch(x){toast('이미지를 만들지 못했어요')}});
+
 /* ───────── 전일자 붙여넣기: 어제 숫자를 오늘의 빈칸에만 넣는다 (이미 있는 숫자는 절대 덮어쓰지 않음) ───────── */
 let pvSel=new Set(['stock']),pvLast=null;
 const pvDay=()=>{const i=DAYS.findIndex(x=>x.d===day);return i>0?DAYS[i-1].d:null};
@@ -1319,7 +1378,7 @@ function cellv(sid,d,k,cid){const g=x=>val(sid,d,x,cid),two=(a,b,m)=>a===undefin
 cat='left'; // 취합표는 여유 표부터 보여준다
 let sumMode='cake';
 /* 표 오른쪽 끝에도 점포 이름 + 표 위 정렬 버튼 */
-function sumExtra(){const w=$('twrap');w.querySelectorAll('tr').forEach(tr=>{if(tr.querySelector('th.rn'))return;const th=document.createElement('th');th.className='rn';const f=tr.querySelector('th');
+function sumExtra(){const w=$('twrap');w.querySelectorAll('td').forEach(x=>{if(/^[-−]\d/.test(x.textContent))x.classList.add('neg')});w.querySelectorAll('tr').forEach(tr=>{if(tr.querySelector('th.rn'))return;const th=document.createElement('th');th.className='rn';const f=tr.querySelector('th');
   th.textContent=tr.parentNode.tagName==='THEAD'?'점포':f?f.textContent:'';tr.appendChild(th)});
  const box=$('sumSort');if(sumMode!=='store'){box.className='vtabs';box.innerHTML=[['stock','총수량'],['prod','생산'],['on','온라인'],['off','오프라인'],['av','가용'],['rs','예약'],['left','여유'],['waste','폐기']].map(([k,n])=>`<button class="c-${k}" data-vw="${k}" aria-pressed="${cat===k}">${n}${k==='stock'?INCL:''}</button>`).join('');applyZoom(false);return}
  box.className='sortbar solo';
@@ -1615,7 +1674,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='43';
+const VER='44';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
