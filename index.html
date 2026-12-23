@@ -550,6 +550,8 @@ table.at .ke{border-right:1px solid color-mix(in srgb,var(--gold) 60%,transparen
 table.at td.neg{color:var(--bad);font-weight:700}
 table.at td.k{font-weight:700}
 table.at tr.sumr th,table.at tr.sumr td{background:var(--panel2);font-weight:700;border-top:1px solid var(--line)}
+table.at th.ot{cursor:pointer}table.at th.ot svg.ic{display:inline-block;vertical-align:-1px;margin-left:1px;font-size:1em;color:var(--gold)}
+.sortbar.ovs{margin:0;padding:0 12px 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sortbar.ovs button{width:100%;padding:0 4px;justify-content:center;white-space:nowrap}
 table.at thead th.cur{color:var(--ink);box-shadow:inset 0 -2px 0 var(--gold)}
 .allb .seg{margin:0 0 12px}
 @media (max-width:480px){.allb{--afs:12.5px;--apy:8px;--apx:5px;--aim:22px}table.at tbody th .nmw{gap:5px}}
@@ -1101,7 +1103,7 @@ let svMissOpen=false;
 const SORT={cake:{k:'left',d:1},store:{k:'left',d:1},short:{k:'n',d:-1},st:{k:'base',d:1}},DEFD={left:1,rs:-1,av:-1,n:-1,cnt:-1,miss:1,ts:-1};
 function sortBar(id,keys,solo){const st=SORT[id];return `<div class="sortbar${solo?' solo':''}" data-sb="${id}" role="group" aria-label="정렬"><span class="t">정렬</span>${keys.map(([k,n])=>{const on=st.k===k,dir=on&&k!=='base'?(st.d>0?'오름차순':'내림차순'):'';return `<button data-sk="${k}" aria-pressed="${on}"${dir?` aria-label="${n} ${dir}"`:''}>${n}${dir?ic(st.d>0?'sortu':'sortd'):''}</button>`}).join('')}</div>`}
 function sorted(id,arr,get){const st=SORT[id];if(st.k==='base')return arr;const g=get[st.k];return [...arr].sort((a,b)=>(g(a)-g(b))*st.d)}
-document.addEventListener('click',e=>{const b=e.target.closest('.sortbar button');if(!b)return;if(b.dataset.sc!==undefined){const c=b.dataset.sc==='base'?null:b.dataset.sc==='sum'?'sum':Number(b.dataset.sc);if(c===null)SUMS.col=null;else if(SUMS.col===c)SUMS.d=-SUMS.d;else{SUMS.col=c;SUMS.d=-1}sfx('tap');renderSum();return}const id=b.closest('.sortbar').dataset.sb,st=SORT[id],k=b.dataset.sk;
+document.addEventListener('click',e=>{const b=e.target.closest('.sortbar button');if(!b||b.dataset.oc!==undefined)return;if(b.dataset.sc!==undefined){const c=b.dataset.sc==='base'?null:b.dataset.sc==='sum'?'sum':Number(b.dataset.sc);if(c===null)SUMS.col=null;else if(SUMS.col===c)SUMS.d=-SUMS.d;else{SUMS.col=c;SUMS.d=-1}sfx('tap');renderSum();return}const id=b.closest('.sortbar').dataset.sb,st=SORT[id],k=b.dataset.sk;
  if(k==='base')st.k='base';else if(st.k===k)st.d=-st.d;else{st.k=k;st.d=DEFD[k]||-1}
  sfx('tap');if(id==='st')renderStatus();else renderSV()});
 /* 취합표: 머리글을 누르면 그 열로 정렬 (큰 순 → 작은 순 → 원래 순서). 입력 안 한 점포는 늘 아래로 */
@@ -1405,6 +1407,7 @@ $('sumModeSeg').addEventListener('click',e=>{const b=e.target.closest('button');
 
 /* ───────── 날짜별 한눈에 보기: 21~25일을 한 화면에 (요약표, 꺾은선, 케이크×날짜, 점포×날짜) ───────── */
 let allMetric='rs';const AM={rs:'예약',av:'가용',left:'여유/부족',waste:'폐기'};
+const OVS={cake:{c:'base',d:-1},store:{c:'base',d:-1}}; // 아래 두 표의 정렬 (base = 원래 순서)
 function renderAll(){
  const D=DAYS.map(x=>({x,a:agg(x.d)})),f=n=>n.toLocaleString(),lf=v=>`<td class="num k${v<0?' neg':''}">${sgn(v)}</td>`;
  const sum=k=>D.reduce((s,{a})=>s+a.T[k],0);
@@ -1414,12 +1417,16 @@ function renderAll(){
   <div class="card sec" id="svLine"></div>
   <div class="card sec" id="allDonut"></div>
   <div class="seg" role="group" aria-label="아래 표에 보일 값">${Object.keys(AM).map(k=>`<button data-am="${k}" aria-pressed="${k===allMetric}">${AM[k]}</button>`).join('')}</div>`;
- const mat=(title,sub,rows,name)=>{const tot=allMetric!=='left';
-  return `<div class="card sec"><div class="sech"><h2>${title}</h2><small>${sub}</small></div><div class="tw2"><table class="at"><thead><tr><th>${AM[allMetric]}</th>${DAYS.map(x=>`<th>${x.d}일</th>`).join('')}${tot?'<th>합계</th>':''}</tr></thead><tbody>`+
-   rows.map((r,i)=>{const v=D.map(({a})=>r(a,i)[allMetric]);return `<tr><th>${name(i)}</th>${v.map(n=>allMetric==='left'?lf(n):`<td class="num${n?'':' z'}">${f(n)}</td>`).join('')}${tot?`<td class="num k">${f(v.reduce((s,n)=>s+n,0))}</td>`:''}</tr>`}).join('')+
+ const mat=(id,title,sub,rows,name)=>{const tot=allMetric!=='left',S=OVS[id];if(S.c==='sum'&&!tot)S.c='base';
+  const V=rows.map((r,i)=>{const v=D.map(({a})=>r(a,i)[allMetric]);return{i,v,t:v.reduce((s,n)=>s+n,0)}}),ci=DAYS.findIndex(x=>x.d===S.c),key=o=>S.c==='sum'?o.t:o.v[ci];
+  if(S.c!=='base')V.sort((a,b)=>(key(a)-key(b))*S.d||a.i-b.i);
+  const K=[['base','기본']].concat(tot?[['sum','합계']]:[],DAYS.map(x=>[x.d,x.d+'일'])),ar=k=>S.c===k&&k!=='base'?ic(S.d<0?'sortd':'sortu'):'';
+  const th=(k,n)=>`<th class="ot${S.c===k?' cur':''}" data-ot="${id}" data-oc="${k}"${S.c===k?` aria-sort="${S.d<0?'descending':'ascending'}"`:''}>${n}${ar(k)}</th>`;
+  return `<div class="card sec"><div class="sech"><h2>${title}</h2><small>${sub}</small></div><div class="sortbar solo ovs" role="group" aria-label="정렬">${K.map(([k,n])=>`<button data-ot="${id}" data-oc="${k}" aria-pressed="${S.c===k}"${ar(k)?` aria-label="${n} ${S.d<0?'내림차순':'오름차순'}"`:''}>${n}${ar(k)}</button>`).join('')}</div><div class="tw2"><table class="at"><thead><tr><th>${AM[allMetric]}</th>${DAYS.map(x=>th(x.d,x.d+'일')).join('')}${tot?th('sum','합계'):''}</tr></thead><tbody>`+
+   V.map(({i,v})=>{return `<tr><th>${name(i)}</th>${v.map(n=>allMetric==='left'?lf(n):`<td class="num${n?'':' z'}">${f(n)}</td>`).join('')}${tot?`<td class="num k">${f(v.reduce((s,n)=>s+n,0))}</td>`:''}</tr>`}).join('')+
    `<tr class="sumr"><th>전체</th>${D.map(({a})=>allMetric==='left'?lf(a.T.left):`<td class="num">${f(a.T[allMetric])}</td>`).join('')}${tot?`<td class="num">${f(sum(allMetric))}</td>`:''}</tr></tbody></table></div></div>`};
- h+=mat('케이크별 '+AM[allMetric],'전 점포 합계',CAKES.map(()=>(a,i)=>a.C[i]),i=>`<span class="nmw">${ckimg(CAKES[i].id)}${CAKES[i].n}</span>`);
- h+=mat('점포별 '+AM[allMetric],'케이크 12종 합계',STORES.map(()=>(a,i)=>a.S[i]),i=>STORES[i].n);
+ h+=mat('cake','케이크별 '+AM[allMetric],'전 점포 합계',CAKES.map(()=>(a,i)=>a.C[i]),i=>`<span class="nmw">${ckimg(CAKES[i].id)}${CAKES[i].n}</span>`);
+ h+=mat('store','점포별 '+AM[allMetric],'케이크 12종 합계',STORES.map(()=>(a,i)=>a.S[i]),i=>STORES[i].n);
  h+=`<p class="hint">가용은 총수량(쇼케이스 포함) + 생산, 예약은 온라인 + 오프라인, 여유는 가용에서 예약을 뺀 수량이에요. 여유/부족에서 +는 남는 수량(여유), 빨간 −는 모자란 수량(부족)이에요.</p>`;
  const b=$('allBody'),st=$('allDlg').scrollTop;b.innerHTML=h;lineSel=lineSel||day;renderLine();$('allDlg').scrollTop=st;
 }
@@ -1436,6 +1443,7 @@ $('allX').addEventListener('click',()=>$('allDlg').close());
 $('allDlg').addEventListener('click',e=>{
  const r=e.target.closest('[data-ld]');if(r){lineSel=r.dataset.ld;renderLine();return}
  const m=e.target.closest('[data-am]');if(m){allMetric=m.dataset.am;sfx('tap');renderAll();return}
+ const o=e.target.closest('[data-oc]');if(o){const S=OVS[o.dataset.ot],k=o.dataset.oc;if(k==='base')S.c='base';else if(S.c===k)S.d=-S.d;else{S.c=k;S.d=-1}sfx('tap');renderAll();return}
  const d=e.target.closest('[data-ad]');if(d){sfx('tap');if(d.dataset.ad!==day){flushAll();day=d.dataset.ad;renderDays();buildGrid();render()}$('allDlg').close()}});
 {const _r=render;render=function(f){_r(f);if($('allDlg').open)renderAll()}}
 /* 날짜별 한눈에 보기 버튼은 취합표에서 보인다 (종합 탭은 뺐고 화면 코드만 남김) */
@@ -1674,7 +1682,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='44';
+const VER='45';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
