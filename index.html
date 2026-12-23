@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover">
 <title>XM취합봇 · 크리스마스 케이크 일일 취합</title>
-<meta name="claude:search" content="파리크라상 직영 점포의 크리스마스 케이크 일일 취합 앱. 12월 21~25일 날짜별로 점포이 케이크 12종의 재고·생산·온라인·오프라인 예약 수량을 입력하면 전 점포 취합표, 가용 대비 예약과 여유 수량을 보는 종합 화면, 입력 현황이 실시간으로 갱신된다. 엑셀과 이미지로 내려받을 수 있다.">
+<meta name="claude:search" content="파리크라상 직영 점포의 크리스마스 케이크 일일 취합 앱. 12월 21~26일 날짜별로 점포이 케이크 12종의 재고·생산·온라인·오프라인 예약 수량을 입력하면 전 점포 취합표, 가용 대비 예약과 여유 수량을 보는 종합 화면, 입력 현황이 실시간으로 갱신된다. 엑셀과 이미지로 내려받을 수 있다.">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -88,16 +88,16 @@ main{max-width:1100px;margin:0 auto;padding:14px 12px}
 .uiz .zp{min-width:48px;text-align:center;font-weight:700;font-size:13px}
 
 /* 날짜 */
-.days{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
 .day{height:56px;border:0;border-right:1px solid var(--line);background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;position:relative}
 .day:nth-child(5){border-right:0}
-.day b{font-size:18px;font-weight:700}
+.day b{font-size:18px;font-weight:700;white-space:nowrap}
 .day span{font-size:11px;color:var(--mute)}
 .day[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .day[aria-pressed=true] span{color:inherit;opacity:.7}
 .day.all{border-right:0;border-left:1px solid var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent)}
 .day.all{display:none}
-body:is([data-view=sum],[data-view=sv]) .days{grid-template-columns:repeat(5,1fr) 1.2fr}
+body:is([data-view=sum],[data-view=sv]) .days{grid-template-columns:repeat(6,minmax(0,1fr)) 1.25fr}
 body:is([data-view=sum],[data-view=sv]) .day.all{display:flex}
 .day.all b{font-size:14px}
 .day.all span{color:var(--gold);opacity:.85;font-size:10.5px}
@@ -563,7 +563,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
 
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media (max-width:460px){.grid{gap:0 4px;padding-left:8px;padding-right:8px;grid-template-columns:minmax(72px,1fr) repeat(6,minmax(34px,40px))}.gr .nm{font-size:12.5px;gap:4px;letter-spacing:-.04em;word-break:keep-all}.gr img.ck{width:24px;height:24px}.cell{font-size:16px}.gh span.c{font-size:11.5px;letter-spacing:-.04em}.lvc{font-size:15px}}
+@media (max-width:460px){.day b{font-size:16px}body[data-view=sum] .day b{font-size:14.5px;letter-spacing:-.03em}body[data-view=sum] .day span{font-size:10px;letter-spacing:-.04em;white-space:nowrap}.grid{gap:0 4px;padding-left:8px;padding-right:8px;grid-template-columns:minmax(72px,1fr) repeat(6,minmax(34px,40px))}.gr .nm{font-size:12.5px;gap:4px;letter-spacing:-.04em;word-break:keep-all}.gr img.ck{width:24px;height:24px}.cell{font-size:16px}.gh span.c{font-size:11.5px;letter-spacing:-.04em}.lvc{font-size:15px}}
 @media (max-width:380px){.gr .nm{font-size:12.5px;gap:4px}.gr img.ck{width:22px;height:22px}.gh span.c{font-size:10.5px;white-space:nowrap;letter-spacing:-.03em}.sync{padding:6px 9px}.htitle span{display:none}.tab{font-size:14px}}
 @media (max-width:440px){.uiz .t{display:none}}
 @media (min-width:760px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}}
@@ -661,7 +661,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
   </div>
   <div class="sortbar solo" id="sumSort"></div>
   <div class="card"><div class="twrap" id="twrap"></div></div>
-  <p class="hint">위 숫자 칸(재고, 생산, 온라인, 오프라인, 가용 합계, 예약 합계, 여유/부족, 당일 폐기)을 누르면 그 값의 표로 바뀌어요. <b>점포별 합계</b>를 누르면 점포마다 여덟 값을 한 줄로 볼 수 있어요. 표 머리글을 누르면 큰 순, 작은 순, 원래 순서로 바뀌어요. <b>엑셀 다운</b>은 21~25일 전체, <b>이미지 다운</b>은 지금 보고 있는 표 한 장이에요.</p>
+  <p class="hint">위 숫자 칸(재고, 생산, 온라인, 오프라인, 가용 합계, 예약 합계, 여유/부족, 당일 폐기)을 누르면 그 값의 표로 바뀌어요. <b>점포별 합계</b>를 누르면 점포마다 여덟 값을 한 줄로 볼 수 있어요. 표 머리글을 누르면 큰 순, 작은 순, 원래 순서로 바뀌어요. <b>엑셀 다운</b>은 21~26일 전체, <b>이미지 다운</b>은 지금 보고 있는 표 한 장이에요.</p>
  </section>
 
  <section id="v-sv" hidden>
@@ -725,7 +725,7 @@ const CAKE_NAMES=['트리','회전목마','초대장','폴라베어','꼬마눈�
 const pad=n=>String(n).padStart(2,'0');
 const STORES=STORE_NAMES.map((n,i)=>({id:'s'+pad(i+1),n}));
 const CAKES=CAKE_NAMES.map((n,i)=>({id:'c'+pad(i+1),n}));
-const DAYS=[{d:'21',w:'월'},{d:'22',w:'화'},{d:'23',w:'수'},{d:'24',w:'목'},{d:'25',w:'금'}];
+const DAYS=[{d:'21',w:'월'},{d:'22',w:'화'},{d:'23',w:'수'},{d:'24',w:'목'},{d:'25',w:'금'},{d:'26',w:'토'}];
 const CATS=[{k:'stock',n:'재고',s:'재고'},{k:'prod',n:'생산',s:'생산'},{k:'on',n:'온라인',s:'온'},{k:'off',n:'오프라인',s:'오프'}];
 const WASTE={k:'waste',n:'폐기',s:'폐기'},INC=CATS.concat([WASTE]);
 const DEFAULT_STORE='s15'; // 이촌
@@ -966,7 +966,7 @@ $('xlsxBtn').addEventListener('click',async()=>{
   DAYS.forEach(x=>INC.forEach(c=>{const ws=XLSX.utils.aoa_to_sheet(sheetRows(x.d,c.k));ws['!cols']=[{wch:22},...CAKES.map(()=>({wch:11})),{wch:8}];XLSX.utils.book_append_sheet(wb,ws,`${x.d}일 ${c.n}`)}));
   const p=n=>String(n).padStart(2,'0'),t=new Date();
   XLSX.writeFile(wb,`크리스마스 케익 취합_${p(t.getMonth()+1)}${p(t.getDate())}_${p(t.getHours())}${p(t.getMinutes())}.xlsx`);
-  toast('엑셀 파일을 받았어요 (종합 탭과 날짜별 탭 25개)');
+  toast('엑셀 파일을 받았어요 (종합 탭과 날짜별 탭 30개)');
  }catch(e){toast('엑셀을 만들지 못했어요. 표 전체 복사를 써 주세요')}
  b.disabled=false;lb.textContent='엑셀 다운';
 });
@@ -1232,11 +1232,11 @@ function renderLine(){
  const D=DAYS.map(x=>{const t=agg(x.d).T;t.d=x;return t}),W=340,H=178,L=50,R=16,T=14,B=28,pw=W-L-R,ph=H-T-B;
  const raw=Math.max(1,...D.map(o=>Math.max(o.av,o.rs))),step=Math.pow(10,Math.floor(Math.log10(raw))),mx=raw<=4?4:[1,2,2.5,5,10].map(k=>k*step).find(v=>v>=raw);
  const x=i=>L+pw*i/(D.length-1),y=v=>T+ph-ph*v/mx,sel=lineSel||day,si=Math.max(0,D.findIndex(o=>o.d.d===sel));
- let h=`<div class="sech"><h2>날짜별 추이</h2><small>날짜를 누르면 수치가 보여요</small></div><div class="legend lg2"><span><i style="background:var(--ink)"></i>가용 <b class="num">${D[si].av.toLocaleString()}</b></span><span><i style="background:var(--gold)"></i>예약 <b class="num">${D[si].rs.toLocaleString()}</b></span></div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="21일부터 25일까지 가용과 예약 추이">`;
+ let h=`<div class="sech"><h2>날짜별 추이</h2><small>날짜를 누르면 수치가 보여요</small></div><div class="legend lg2"><span><i style="background:var(--ink)"></i>가용 <b class="num">${D[si].av.toLocaleString()}</b></span><span><i style="background:var(--gold)"></i>예약 <b class="num">${D[si].rs.toLocaleString()}</b></span></div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="21일부터 26일까지 가용과 예약 추이">`;
  [0,.5,1].forEach(f=>{const yy=y(mx*f);h+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${Math.round(mx*f).toLocaleString()}</text>`});
  h+=`<line class="cross" x1="${x(si)}" x2="${x(si)}" y1="${T}" y2="${T+ph}"/>`;
  [['av','가용'],['rs','예약']].forEach(([k])=>{h+=`<polyline class="ln ser-${k}" points="${D.map((o,i)=>x(i)+','+y(o[k])).join(' ')}"/>`+D.map((o,i)=>`<circle class="pt ser-${k}" cx="${x(i)}" cy="${y(o[k])}" r="${i===si?5:4}"/>`).join('')});
- D.forEach((o,i)=>{h+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle"${i===si?' class="lab"':''}>${o.d.d}일</text><rect class="hit" data-ld="${o.d.d}" x="${x(i)-pw/8}" y="0" width="${pw/4}" height="${H}"><title>${o.d.d}일 가용 ${o.av}, 예약 ${o.rs}</title></rect>`});
+ D.forEach((o,i)=>{h+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle"${i===si?' class="lab"':''}>${o.d.d}일</text><rect class="hit" data-ld="${o.d.d}" x="${x(i)-pw/(D.length-1)/2}" y="0" width="${pw/(D.length-1)}" height="${H}"><title>${o.d.d}일 가용 ${o.av}, 예약 ${o.rs}</title></rect>`});
  const o=D[si];
  h+=`</svg></div><div class="readout num"><b>${o.d.d}일 ${o.d.w}요일</b> 가용 <b>${o.av.toLocaleString()}</b>, 예약 <b>${o.rs.toLocaleString()}</b>, 여유 <b${o.left<0?' style="color:var(--bad)"':''}>${sgn(o.left)}</b></div>`;
  $('svLine').innerHTML=h;
@@ -1346,7 +1346,7 @@ function renderAll(){
  const sum=k=>D.reduce((s,{a})=>s+a.T[k],0);
  let h=`<div class="card sec"><div class="sech"><h2>날짜별 요약</h2><small>날짜를 누르면 그날로 이동해요</small></div><div class="tw2"><table class="at"><thead><tr><th>날짜</th><th class="key">가용</th><th class="key">예약</th><th class="key ke">여유/부족</th><th>재고</th><th>생산</th><th>온라인</th><th>오프라인</th><th>폐기</th><th>부족</th></tr></thead><tbody>`+
   D.map(({x,a})=>{const T=a.T;return `<tr class="dr" data-ad="${x.d}"><th>${x.d}일 ${x.w}</th><td class="num k key">${f(T.av)}</td><td class="num k key">${f(T.rs)}</td>${lf(T.left).replace('class="num k','class="num k key ke')}<td class="num">${f(T.stock)}</td><td class="num">${f(T.prod)}</td><td class="num">${f(T.on)}</td><td class="num">${f(T.off)}</td><td class="num wv">${f(T.waste)}</td><td class="num${a.short.length?' neg':''}">${a.short.length?new Set(a.short.map(q=>q.s.id)).size+'개 점포 '+a.short.length+'건':'없음'}</td></tr>`}).join('')+
-  `<tr class="sumr"><th>5일 합계</th><td class="key"></td><td class="num key">${f(sum('rs'))}</td><td class="key ke"></td><td></td><td class="num">${f(sum('prod'))}</td><td class="num">${f(sum('on'))}</td><td class="num">${f(sum('off'))}</td><td class="num wv">${f(sum('waste'))}</td><td class="num">${D.reduce((s,{a})=>s+a.short.length,0)}건</td></tr></tbody></table></div></div>
+  `<tr class="sumr"><th>${DAYS.length}일 합계</th><td class="key"></td><td class="num key">${f(sum('rs'))}</td><td class="key ke"></td><td></td><td class="num">${f(sum('prod'))}</td><td class="num">${f(sum('on'))}</td><td class="num">${f(sum('off'))}</td><td class="num wv">${f(sum('waste'))}</td><td class="num">${D.reduce((s,{a})=>s+a.short.length,0)}건</td></tr></tbody></table></div></div>
   <div class="card sec" id="svLine"></div>
   <div class="card sec" id="allDonut"></div>
   <div class="seg" role="group" aria-label="아래 표에 보일 값">${Object.keys(AM).map(k=>`<button data-am="${k}" aria-pressed="${k===allMetric}">${AM[k]}</button>`).join('')}</div>`;
@@ -1495,7 +1495,7 @@ function sampleBackend(){
  let cb,o={};
  const gen=()=>{let sd=20261221;const rnd=()=>{sd=(sd*1664525+1013904223)%4294967296;return sd/4294967296};
   const SF=[1.25,1.05,1.15,.85,.95,.8,.9,.75,1.1,.6,.55,1.5,1.2,.7,1,1.1,1.7,.65,1.3,1.35,.6,1.25,1.6]; // 점포 크기
-  const CW=[1.5,1.2,.9,1.1,1,.8,1.25,1.4,1,.7,.85,1.3],DW={21:.45,22:.55,23:.85,24:1.7,25:1.3};
+  const CW=[1.5,1.2,.9,1.1,1,.8,1.25,1.4,1,.7,.85,1.3],DW={21:.45,22:.55,23:.85,24:1.7,25:1.3,26:.4};
   const now=Date.now();
   STORES.forEach((s,si)=>{const v={},t={};
    DAYS.forEach((x,di)=>{const d=x.d;
@@ -1610,7 +1610,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='41';
+const VER='42';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
