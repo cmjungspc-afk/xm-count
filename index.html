@@ -325,7 +325,7 @@ button.brow:active{background:var(--panel2)}
 .sortbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 14px 11px}
 .vtabs{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .vtabs button{height:46px;border:0;background:var(--panel);color:var(--mute);font-size:15.5px;font-weight:700}
-.vtabs button+button{border-left:1px solid var(--line)}
+.vtabs button{border-left:1px solid var(--line)}.vtabs button:nth-child(4n+1){border-left:0}.vtabs button:nth-child(n+5){border-top:1px solid var(--line)}
 .vtabs button[aria-pressed=true]{background:var(--gold);color:#16211c}
 .sortbar.solo{padding:0 2px 10px}
 .sortbar .t{font-size:12px;color:var(--mute);margin-right:2px}
@@ -1316,7 +1316,7 @@ let sumMode='cake';
 /* 표 오른쪽 끝에도 점포 이름 + 표 위 정렬 버튼 */
 function sumExtra(){const w=$('twrap');w.querySelectorAll('tr').forEach(tr=>{if(tr.querySelector('th.rn'))return;const th=document.createElement('th');th.className='rn';const f=tr.querySelector('th');
   th.textContent=tr.parentNode.tagName==='THEAD'?'점포':f?f.textContent:'';tr.appendChild(th)});
- const box=$('sumSort');if(sumMode!=='store'){box.className='vtabs';box.innerHTML=[['left','여유'],['av','가용'],['rs','예약'],['waste','폐기']].map(([k,n])=>`<button data-vw="${k}" aria-pressed="${cat===k}">${n}</button>`).join('');applyZoom(false);return}
+ const box=$('sumSort');if(sumMode!=='store'){box.className='vtabs';box.innerHTML=[['stock','재고'],['prod','생산'],['on','온라인'],['off','오프라인'],['av','가용'],['rs','예약'],['left','여유'],['waste','폐기']].map(([k,n])=>`<button class="c-${k}" data-vw="${k}" aria-pressed="${cat===k}">${n}</button>`).join('');applyZoom(false);return}
  box.className='sortbar solo';
  const keys=sumMode==='store'?[['base','기본']].concat(STCOL.map((c,i)=>[String(i),c[0]])):[['base','기본'],['sum',(ALLC.find(x=>x.k===cat)||{}).n+' 합계']];
  const cur=SUMS.col===null?'base':String(SUMS.col);
@@ -1610,7 +1610,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='40';
+const VER='41';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
