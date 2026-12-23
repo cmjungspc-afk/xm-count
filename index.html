@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover">
 <title>XM취합봇 · 크리스마스 케이크 일일 취합</title>
-<meta name="claude:search" content="파리크라상 직영 점포의 크리스마스 케이크 일일 취합 앱. 12월 21~26일 날짜별로 점포이 케이크 12종의 재고·생산·온라인·오프라인 예약 수량을 입력하면 전 점포 취합표, 가용 대비 예약과 여유 수량을 보는 종합 화면, 입력 현황이 실시간으로 갱신된다. 엑셀과 이미지로 내려받을 수 있다.">
+<meta name="claude:search" content="파리크라상 직영 점포의 크리스마스 케이크 일일 취합 앱. 12월 21~26일 날짜별로 점포이 케이크 12종의 총수량·생산·온라인·오프라인 예약 수량을 입력하면 전 점포 취합표, 가용 대비 예약과 여유 수량을 보는 종합 화면, 입력 현황이 실시간으로 갱신된다. 엑셀과 이미지로 내려받을 수 있다.">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-/* 과자 상자: 깊은 솔잎색 바탕에 금박 가는 선. 숫자가 주인공이고, 색은 구분(재고·생산·온라인·오프라인)과 부족 경고에만 쓴다.
+/* 과자 상자: 깊은 솔잎색 바탕에 금박 가는 선. 숫자가 주인공이고, 색은 구분(총수량·생산·온라인·오프라인)과 부족 경고에만 쓴다.
    그림(로고·아이콘·케이크)은 모두 이 파일 안에서 직접 그린 선화. 글자는 기기에 깔린 글꼴을 쓴다. */
 :root{color-scheme:dark;
  --bg:light-dark(#f3efe4,#0e1f1a);--panel:light-dark(#fbf8f0,#14261f);--panel2:light-dark(#f0eadb,#1a2f27);
@@ -157,6 +157,10 @@ thead img.ck{width:calc(30px*var(--tz,1));height:calc(30px*var(--tz,1));margin:0
 .pvi[aria-checked=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}.pvi[aria-checked=true] i{background:var(--c);border-color:var(--c);color:#10201b}
 .pvi b{font-size:16px;flex:none}.pvi span{margin-left:auto;font-size:13px;color:var(--mute);text-align:right}.pvi:disabled{opacity:.5}
 .pvb .pvw{color:var(--gold);min-height:21px}.pvb .btn{width:100%}
+.inc{display:block;font-size:.72em;font-weight:600;letter-spacing:-.08em;line-height:1.15;white-space:nowrap;opacity:.85}
+.gh .inc{font-size:9px;margin:0 -4px}
+.tile[data-k=stock] small{letter-spacing:-.06em;white-space:nowrap}
+.gh{align-items:end}
 .note{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:13px;color:var(--mute)}
 .note i{width:4px;align-self:stretch;min-height:18px;border-radius:2px;background:var(--c);flex:none}
 .note b{color:var(--ink);font-weight:600}
@@ -564,7 +568,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:460px){.day b{font-size:16px}body[data-view=sum] .day b{font-size:14.5px;letter-spacing:-.03em}body[data-view=sum] .day span{font-size:10px;letter-spacing:-.04em;white-space:nowrap}.grid{gap:0 4px;padding-left:8px;padding-right:8px;grid-template-columns:minmax(72px,1fr) repeat(6,minmax(34px,40px))}.gr .nm{font-size:12.5px;gap:4px;letter-spacing:-.04em;word-break:keep-all}.gr img.ck{width:24px;height:24px}.cell{font-size:16px}.gh span.c{font-size:11.5px;letter-spacing:-.04em}.lvc{font-size:15px}}
-@media (max-width:380px){.gr .nm{font-size:12.5px;gap:4px}.gr img.ck{width:22px;height:22px}.gh span.c{font-size:10.5px;white-space:nowrap;letter-spacing:-.03em}.sync{padding:6px 9px}.htitle span{display:none}.tab{font-size:14px}}
+@media (max-width:380px){.pills{gap:3px}.pill{min-width:0;padding:0 4px;font-size:10px;letter-spacing:-.05em}.srow{gap:6px;padding:11px 10px}.srow .n small{white-space:nowrap}.tile[data-k=stock] small{font-size:10px}.gr .nm{font-size:12.5px;gap:4px}.gr img.ck{width:22px;height:22px}.gh span.c{font-size:10.5px;white-space:nowrap;letter-spacing:-.03em}.sync{padding:6px 9px}.htitle span{display:none}.tab{font-size:14px}}
 @media (max-width:440px){.uiz .t{display:none}}
 @media (min-width:760px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}}
 </style>
@@ -635,7 +639,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
    <span style="flex:1"><small>지금 입력 중인 점포</small><b id="storeName">점포 선택</b></span>
    <span class="chev">점포 바꾸기<i data-ic="chev"></i></span>
   </button>
-  <p class="note c-stock"><i></i><span><b>재고</b>에는 쇼케이스에 진열된 수량도 포함해서 적어 주세요.</span></p>
+  <p class="note c-stock"><i></i><span><b>총수량(예약포함)</b>에는 쇼케이스에 진열된 수량도 포함해서 적어 주세요.</span></p>
   <p class="note c-waste"><i></i><span><b>폐기</b>는 버린 날짜 탭에 적어 주세요. 여유 계산에는 들어가지 않아요.</span></p>
   <button class="pvbtn" id="pvBtn" aria-haspopup="dialog" hidden></button>
   <div class="card" id="gridCard"></div>
@@ -661,7 +665,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
   </div>
   <div class="sortbar solo" id="sumSort"></div>
   <div class="card"><div class="twrap" id="twrap"></div></div>
-  <p class="hint">위 숫자 칸(재고, 생산, 온라인, 오프라인, 가용 합계, 예약 합계, 여유/부족, 당일 폐기)을 누르면 그 값의 표로 바뀌어요. <b>점포별 합계</b>를 누르면 점포마다 여덟 값을 한 줄로 볼 수 있어요. 표 머리글을 누르면 큰 순, 작은 순, 원래 순서로 바뀌어요. <b>엑셀 다운</b>은 21~26일 전체, <b>이미지 다운</b>은 지금 보고 있는 표 한 장이에요.</p>
+  <p class="hint">위 숫자 칸(총수량, 생산, 온라인, 오프라인, 가용 합계, 예약 합계, 여유/부족, 당일 폐기)을 누르면 그 값의 표로 바뀌어요. <b>점포별 합계</b>를 누르면 점포마다 여덟 값을 한 줄로 볼 수 있어요. 표 머리글을 누르면 큰 순, 작은 순, 원래 순서로 바뀌어요. <b>엑셀 다운</b>은 21~26일 전체, <b>이미지 다운</b>은 지금 보고 있는 표 한 장이에요.</p>
  </section>
 
  <section id="v-sv" hidden>
@@ -678,7 +682,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
    <div class="card sec" id="svCake"></div>
    <div class="card sec" id="svStore"></div>
   </div>
-  <p class="hint"><b>가용</b>은 재고(쇼케이스 포함) + 생산, <b>예약</b>은 온라인 + 오프라인, <b>여유</b>는 가용에서 예약을 뺀 수량이에요. 입력하지 않은 점포은 0으로 계산되니 입력현황 탭의 입력 완료 수와 함께 보세요.</p>
+  <p class="hint"><b>가용</b>은 총수량(쇼케이스 포함) + 생산, <b>예약</b>은 온라인 + 오프라인, <b>여유</b>는 가용에서 예약을 뺀 수량이에요. 입력하지 않은 점포은 0으로 계산되니 입력현황 탭의 입력 완료 수와 함께 보세요.</p>
  </section>
 
  <section id="v-st" hidden>
@@ -689,7 +693,7 @@ dialog::backdrop{background:rgba(5,14,11,.7)}
   <div class="acts" style="grid-template-columns:1fr"><button class="btn" id="copyMiss"><i data-ic="copy"></i>미입력 점포 이름 복사</button></div>
   <div class="sortbar solo" id="stSort" data-sb="st"></div>
   <div class="card" id="stList"></div>
-  <p class="hint">구분(재고, 생산, 온라인, 오프라인)에 숫자가 하나라도 들어가면 칸이 켜져요. 넷 다 켜지면 완료 표시가 붙어요.</p>
+  <p class="hint">구분(총수량, 생산, 온라인, 오프라인)에 숫자가 하나라도 들어가면 칸이 켜져요. 넷 다 켜지면 완료 표시가 붙어요.</p>
  </section>
 </main>
 
@@ -726,8 +730,9 @@ const pad=n=>String(n).padStart(2,'0');
 const STORES=STORE_NAMES.map((n,i)=>({id:'s'+pad(i+1),n}));
 const CAKES=CAKE_NAMES.map((n,i)=>({id:'c'+pad(i+1),n}));
 const DAYS=[{d:'21',w:'월'},{d:'22',w:'화'},{d:'23',w:'수'},{d:'24',w:'목'},{d:'25',w:'금'},{d:'26',w:'토'}];
-const CATS=[{k:'stock',n:'재고',s:'재고'},{k:'prod',n:'생산',s:'생산'},{k:'on',n:'온라인',s:'온'},{k:'off',n:'오프라인',s:'오프'}];
+const CATS=[{k:'stock',n:'총수량',s:'총수량'},{k:'prod',n:'생산',s:'생산'},{k:'on',n:'온라인',s:'온'},{k:'off',n:'오프라인',s:'오프'}];
 const WASTE={k:'waste',n:'폐기',s:'폐기'},INC=CATS.concat([WASTE]);
+const INCL='<small class="inc">(예약포함)</small>';
 const DEFAULT_STORE='s15'; // 이촌
 
 /* ───────── 상태 ───────── */
@@ -837,7 +842,7 @@ $('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b||!
 /* ───────── 입력 화면 ───────── */
 function buildGrid(){
  $('storeName').textContent=storeName(store);
- let h=`<div class="grid gh"><span class="ghs"><b>${storeName(store)}</b><em>12월 ${day}일</em></span>${CATS.map(c=>`<span class="c c-${c.k}">${c.n}</span>`).join('')}<span class="c lvh">여유</span><span class="c c-waste">폐기</span></div>`;
+ let h=`<div class="grid gh"><span class="ghs"><b>${storeName(store)}</b><em>12월 ${day}일</em></span>${CATS.map(c=>`<span class="c c-${c.k}">${c.n}${c.k==='stock'?INCL:''}</span>`).join('')}<span class="c lvh">여유</span><span class="c c-waste">폐기</span></div>`;
  CAKES.forEach((ck,i)=>{
   h+=`<div class="grid gr"><span class="nm">${ckimg(ck.id)}<span>${ck.n.replace(/(꼬마|초코|화이트)(?=.{3})/,'$1<wbr>')}</span></span>${INC.map((c,j)=>`${c.k==='waste'?'<span class="lvc"></span>':''}<input class="cell c-${c.k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="next" data-k="${c.k}" data-c="${ck.id}" data-i="${j*CAKES.length+i}" aria-label="${ck.n} ${c.n}">`).join('')}</div>`;
  });
@@ -952,11 +957,11 @@ async function copy(text,msg){
 }
 const catName=()=>ALLC.find(x=>x.k===cat).n;
 
-/* 엑셀: 구글 시트처럼 '21일 재고' 식의 탭 20개 */
+/* 엑셀: 구글 시트처럼 '21일 총수량' 식의 탭 20개 */
 function sheetRows(d,k){
  const c=ALLC.find(x=>x.k===k),rows=matrix(d,k);
  const colT=CAKES.map((_,i)=>rows.reduce((a,r)=>a+(r.r[i]||0),0));
- return [[`${d}일 ${c.n}`,...CAKE_NAMES,'합계'],...rows.map(r=>[r.s.n,...r.r.map(v=>v===undefined?null:v),r.sum]),['합계',...colT,colT.reduce((a,b)=>a+b,0)]];
+ return [[`${d}일 ${c.n}${k==='stock'?'(예약포함)':''}`,...CAKE_NAMES,'합계'],...rows.map(r=>[r.s.n,...r.r.map(v=>v===undefined?null:v),r.sum]),['합계',...colT,colT.reduce((a,b)=>a+b,0)]];
 }
 function loadXLSX(){return new Promise((res,rej)=>{if(self.XLSX)return res();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>res();s.onerror=rej;document.head.appendChild(s)})}
 $('xlsxBtn').addEventListener('click',async()=>{
@@ -1093,7 +1098,7 @@ const CKIMG={};Object.keys(CKSRC).forEach(k=>{const i=new Image();i.src=CKSRC[k]
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||''}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>{e.outerHTML=ic(e.dataset.ic)});
 
-/* ───────── 종합: 가용(재고+생산) 대비 예약(온라인+오프라인) ───────── */
+/* ───────── 종합: 가용(총수량+생산) 대비 예약(온라인+오프라인) ───────── */
 let svMissOpen=false;
 /* 정렬: 같은 칩을 다시 누르면 오름차순↔내림차순, '기본'은 시트 순서 */
 const SORT={cake:{k:'left',d:1},store:{k:'left',d:1},short:{k:'n',d:-1},st:{k:'base',d:1}},DEFD={left:1,rs:-1,av:-1,n:-1,cnt:-1,miss:1,ts:-1};
@@ -1112,7 +1117,7 @@ $('twrap').addEventListener('click',e=>{const th=e.target.closest('thead th[data
  if(SUMS.col!==c){SUMS.col=c;SUMS.d=-1}else if(SUMS.d===-1)SUMS.d=1;else SUMS.col=null;sfx('tap');renderSum()});
 /* 미입력 점포 복사 문구: 단톡방에 그대로 붙여넣는 형식 */
 function missText(miss){const nm=n=>n;
- return `[${day}일 재고/생산취합 미입력]\n\n`+miss.map(r=>nm(r.s.n)+`(${CATS.filter((c,i)=>!r.f[i]).map(c=>c.n).join('·')})`).join('\n')+`\n\n입력부탁드립니다.`}
+ return `[${day}일 총수량/생산취합 미입력]\n\n`+miss.map(r=>nm(r.s.n)+`(${CATS.filter((c,i)=>!r.f[i]).map(c=>c.n).join('·')})`).join('\n')+`\n\n입력부탁드립니다.`}
 function stOrder(rows){return sorted('st',rows,{miss:r=>r.n,ts:r=>r.ts})}
 {const _r=renderStatus;renderStatus=function(){_r();$('stSort').outerHTML=sortBar('st',[['base','기본'],['miss','입력 수'],['ts','수정 시각']],true).replace('<div class="sortbar solo"','<div id="stSort" class="sortbar solo"')}}
 const sgn=n=>(n>0?'+':'')+n.toLocaleString();
@@ -1123,7 +1128,7 @@ function agg(d){
  const C=CAKES.map(k=>{const o=mk();o.ck=k;STORES.forEach(s=>CATS.forEach(c=>{o[c.k]+=val(s.id,d,c.k,k.id)||0}));STORES.forEach(s=>{o.waste+=val(s.id,d,'waste',k.id)||0});return fin(o)});
  const T=mk();S.forEach(o=>{CATS.forEach(c=>{T[c.k]+=o[c.k]});T.waste+=o.waste});fin(T);
  const short=[];
- S.forEach(o=>{if(!o.has.stock&&!o.has.prod)return; // 재고·생산을 넣은 점포만 부족 판정
+ S.forEach(o=>{if(!o.has.stock&&!o.has.prod)return; // 총수량·생산을 넣은 점포만 부족 판정
   CAKES.forEach(k=>{const av=(val(o.s.id,d,'stock',k.id)||0)+(val(o.s.id,d,'prod',k.id)||0),rs=(val(o.s.id,d,'on',k.id)||0)+(val(o.s.id,d,'off',k.id)||0);if(rs>av)short.push({s:o.s,ck:k,av,rs,n:rs-av})})});
  short.sort((a,b)=>b.n-a.n);
  return{S,C,T,short,done:S.filter(o=>o.n===CATS.length).length,some:S.filter(o=>o.n>0&&o.n<CATS.length).length,
@@ -1149,7 +1154,7 @@ function renderSV(){
   <div class="bb" style="height:8px;position:relative">${bullet(T,Math.max(T.av,T.rs))}</div></div>
   <div class="hin"><div class="cap">입력 현황</div><div class="hinb"><b class="num">${A.done}/${STORES.length}</b><span>${nm?`<strong>${nm}개 점포</strong>가 아직 입력되지 않았어요`:'모든 점포가 입력을 마쳤어요'}</span></div>
   ${nm?`<button class="hmb" id="svMissBtn" aria-expanded="${svMissOpen}">${svMissOpen?'접기':'어느 점포인지 보기'}${ic('chev')}</button>`:''}${missList}</div></div>
-  <div class="pairs"><div><small>가용</small><b class="num">${T.av.toLocaleString()}</b><span class="num">재고 ${T.stock.toLocaleString()} + 생산 ${T.prod.toLocaleString()}</span></div>
+  <div class="pairs"><div><small>가용</small><b class="num">${T.av.toLocaleString()}</b><span class="num">총수량 ${T.stock.toLocaleString()} + 생산 ${T.prod.toLocaleString()}</span></div>
   <div><small>예약${rate===null?'':' (가용의 '+rate+'%)'}</small><b class="num">${T.rs.toLocaleString()}</b><span class="num">온라인 ${T.on.toLocaleString()} + 오프라인 ${T.off.toLocaleString()}</span></div></div>
   <div class="meta"><span>점포별 부족 <b class="num">${new Set(A.short.map(x=>x.s.id)).size}개 점포 ${A.short.length}건</b></span></div>`;
  // 점포별 부족 품목: 점포마다 묶어서, 부족이 큰 점포부터
@@ -1157,8 +1162,8 @@ function renderSV(){
  const groups=sorted('short',Object.values(by),{n:g=>g.n,cnt:g=>g.items.length});
  let h=`<div class="sech"><h2>점포별 부족 품목</h2><small>${groups.length?`${groups.length}개 점포, ${A.short.length}건`:'예약이 가용보다 많은 케이크'}</small></div>`;
  if(!groups.length)h+=`<div class="empty">${ic('check')}<span>${any?'예약이 가용 수량을 넘는 품목이 없어요.':'아직 입력된 수량이 없어요.'}</span></div>`;
- else h+=sortBar('short',[['n','부족 합계'],['cnt','품목 수']])+`<div class="sgnote">예약(온라인 + 오프라인)이 가용(재고 + 생산)보다 많은 케이크예요. 점포를 누르면 입력 화면이 열려요.</div>`+groups.map(g=>`<button class="sgrp" data-s="${g.s.id}"><span class="sgh"><b>${g.s.n}</b><span class="sgc">${g.items.length}종</span><span class="bl num neg"><small>부족 합계</small>-${g.n.toLocaleString()}</span></span>${g.items.map(x=>`<span class="sgi">${ckimg(x.ck.id)}<span class="sgn">${x.ck.n}<em class="num">예약 ${x.rs.toLocaleString()} / 가용 ${x.av.toLocaleString()}</em></span><b class="num">-${x.n.toLocaleString()}</b></span>`).join('')}</button>`).join('');
- if(A.half.length)h+=`<div class="empty" style="color:var(--warn)">${ic('alert').replace('class="ic"','class="ic" style="color:var(--warn)"')}<span>예약만 넣고 재고·생산을 안 넣은 점포: ${A.half.map(o=>o.s.n).join(', ')}</span></div>`;
+ else h+=sortBar('short',[['n','부족 합계'],['cnt','품목 수']])+`<div class="sgnote">예약(온라인 + 오프라인)이 가용(총수량 + 생산)보다 많은 케이크예요. 점포를 누르면 입력 화면이 열려요.</div>`+groups.map(g=>`<button class="sgrp" data-s="${g.s.id}"><span class="sgh"><b>${g.s.n}</b><span class="sgc">${g.items.length}종</span><span class="bl num neg"><small>부족 합계</small>-${g.n.toLocaleString()}</span></span>${g.items.map(x=>`<span class="sgi">${ckimg(x.ck.id)}<span class="sgn">${x.ck.n}<em class="num">예약 ${x.rs.toLocaleString()} / 가용 ${x.av.toLocaleString()}</em></span><b class="num">-${x.n.toLocaleString()}</b></span>`).join('')}</button>`).join('');
+ if(A.half.length)h+=`<div class="empty" style="color:var(--warn)">${ic('alert').replace('class="ic"','class="ic" style="color:var(--warn)"')}<span>예약만 넣고 총수량·생산을 안 넣은 점포: ${A.half.map(o=>o.s.n).join(', ')}</span></div>`;
  $('svShort').innerHTML=h;
  // 케이크별
  const mc=Math.max(1,...A.C.map(o=>Math.max(o.av,o.rs)));
@@ -1175,7 +1180,7 @@ $('v-sv').addEventListener('click',e=>{
 $('svXlsxBtn').addEventListener('click',()=>$('xlsxBtn').click());
 
 /* 종합 이미지: SV 보고용 한 장 (요약 + 케이크별 + 점포별) */
-const SVCOL=[['재고','stock'],['생산','prod'],['가용','av'],['온라인','on'],['오프라인','off'],['예약','rs'],['여유','left'],['폐기','waste']];
+const SVCOL=[['총수량','stock'],['생산','prod'],['가용','av'],['온라인','on'],['오프라인','off'],['예약','rs'],['여유','left'],['폐기','waste']];
 function drawSV(){
  const A=agg(day),T=A.T,P=30,W0=210,WC=92,HR=38,HH=46,S=2,W=P*2+W0+WC*SVCOL.length;
  const H=P+118+(HH+HR*(CAKES.length+1))+34+(HH+HR*(STORES.length+1))+P+20;
@@ -1184,7 +1189,7 @@ function drawSV(){
  g.fillStyle='#fbf8f0';g.fillRect(0,0,W,H);g.fillStyle='#17302a';g.fillRect(0,0,W,10);g.fillStyle='#b8974e';g.fillRect(0,10,W,1.5);g.fillRect(0,14,W,.8);
  g.textBaseline='middle';g.textAlign='left';g.fillStyle='#17302a';g.font=F(700,27);g.fillText(`12월 ${day}일 크리스마스 케이크 종합`,P,P+34);
  const t=new Date(),p2=n=>String(n).padStart(2,'0');
- g.font=F(400,14);g.fillStyle='#5f7169';g.fillText(`입력 완료 ${A.done}/${STORES.length}개 점포, ${t.getMonth()+1}/${t.getDate()} ${p2(t.getHours())}:${p2(t.getMinutes())} 기준. 가용 = 재고 + 생산, 예약 = 온라인 + 오프라인, 여유 = 가용 − 예약`,P,P+66);
+ g.font=F(400,14);g.fillStyle='#5f7169';g.fillText(`입력 완료 ${A.done}/${STORES.length}개 점포, ${t.getMonth()+1}/${t.getDate()} ${p2(t.getHours())}:${p2(t.getMinutes())} 기준. 가용 = 총수량 + 생산, 예약 = 온라인 + 오프라인, 여유 = 가용 − 예약`,P,P+66);
  g.font=F(700,17);g.fillStyle='#17302a';g.fillText(`가용 ${T.av.toLocaleString()}   예약 ${T.rs.toLocaleString()}   부족 품목 ${A.short.length}건`,P,P+96);
  g.textAlign='right';g.font=F(700,30);g.fillStyle=T.left<0?'#c2332f':'#17302a';g.fillText(`여유 ${sgn(T.left)}`,W-P,P+36);
  let y=P+118;
@@ -1211,7 +1216,7 @@ $('svImgBtn').addEventListener('click',async()=>{
 });
 function svSheet(){ // 엑셀 첫 탭
  const D=DAYS.map(x=>({x,a:agg(x.d)}));
- const r=[['날짜','재고','생산','가용','온라인','오프라인','예약','여유','폐기','입력 완료 점포','부족 품목 수']];
+ const r=[['날짜','총수량(예약포함)','생산','가용','온라인','오프라인','예약','여유','폐기','입력 완료 점포','부족 품목 수']];
  D.forEach(({x,a})=>r.push([`${x.d}일(${x.w})`,a.T.stock,a.T.prod,a.T.av,a.T.on,a.T.off,a.T.rs,a.T.left,a.T.waste,a.done,a.short.length]));
  r.push([],['케이크별 여유(가용−예약)',...DAYS.map(x=>`${x.d}일`)]);
  CAKES.forEach((k,i)=>r.push([k.n,...D.map(({a})=>a.C[i].left)]));
@@ -1262,7 +1267,7 @@ function renderDonut(host,dd){
 document.addEventListener('click',e=>{const x=e.target.closest('[data-dm],[data-more]');if(!x)return;const h=x.closest('#svDonut,#allDonut');if(!h)return;if(x.dataset.dm)donutMode=x.dataset.dm;else donutOpen=!donutOpen;sfx('tap');renderDonut(h,h.id==='allDonut'?lineSel:day)});
 {const _r=renderSV;renderSV=function(){_r();renderDonut()}}
 
-/* ───────── 입력 화면: 케이크마다 가용(재고+생산)·예약(온라인+오프라인)·여유/부족 ───────── */
+/* ───────── 입력 화면: 케이크마다 가용(총수량+생산)·예약(온라인+오프라인)·여유/부족 ───────── */
 function gridAvail(){const g=$('gridCard');let TA=0,TR=0,any=false;
  const cell=(row,cls)=>{let c=row.querySelector('.lvc');if(!c){c=document.createElement('span');c.className='lvc '+(cls||'');row.appendChild(c)}return c};
  const put=(c,l,has)=>{c.className='lvc num'+(!has?' none':l<0?' neg':l===0?' zero':'');c.textContent=!has?'':l<0?'−'+Math.abs(l).toLocaleString():l===0?'0':'+'+l.toLocaleString()};
@@ -1286,7 +1291,7 @@ function pvBtn(){const b=$('pvBtn'),p=pvDay();if(!p){b.hidden=true;return}b.hidd
  const u=pvLast&&pvLast.sid===store&&pvLast.d===day;b.classList.toggle('undo',!!u);const x=u?'방금 붙여넣은 숫자 취소':`전일자(${p}일) 붙여넣기`;if(b.textContent!==x)b.textContent=x}
 function pvDraw(){const p=pvDay();$('pvT').textContent=`${storeName(store)} ${p}일 → ${day}일 붙여넣기`;let n=0;
  $('pvList').innerHTML=CATS.map(c=>{const q=pvPlan(c.k),on=pvSel.has(c.k)&&q.n>0;if(on)n+=q.n;
-  return `<button class="pvi c-${c.k}" role="checkbox" data-pk="${c.k}" aria-checked="${on}"${q.n?'':' disabled'}><i>${ic('check')}</i><b>${c.n}</b><span>${!q.src?`${p}일 입력 없음`:!q.n?'빈칸 없음':`빈칸 ${q.n}개 채움`+(q.keep?`, ${q.keep}개는 그대로`:'')}</span></button>`}).join('');
+  return `<button class="pvi c-${c.k}" role="checkbox" data-pk="${c.k}" aria-checked="${on}"${q.n?'':' disabled'}><i>${ic('check')}</i><b>${c.n}${c.k==='stock'?'(예약포함)':''}</b><span>${!q.src?`${p}일 입력 없음`:!q.n?'빈칸 없음':`빈칸 ${q.n}개 채움`+(q.keep?`, ${q.keep}개는 그대로`:'')}</span></button>`}).join('');
  const o=['prod','on','off'].filter(k=>pvSel.has(k)&&pvPlan(k).n);$('pvW').textContent=o.length?`${o.map(k=>CATS.find(c=>c.k===k).n).join(', ')}은 날마다 달라요. 붙여넣은 뒤 꼭 ${day}일 숫자로 고쳐 주세요.`:'';
  $('pvGo').disabled=!n;$('pvGo').textContent=n?`빈칸 ${n}개에 붙여넣기`:'붙여넣을 항목이 없어요'}
 $('pvBtn').addEventListener('click',()=>{
@@ -1316,24 +1321,24 @@ let sumMode='cake';
 /* 표 오른쪽 끝에도 점포 이름 + 표 위 정렬 버튼 */
 function sumExtra(){const w=$('twrap');w.querySelectorAll('tr').forEach(tr=>{if(tr.querySelector('th.rn'))return;const th=document.createElement('th');th.className='rn';const f=tr.querySelector('th');
   th.textContent=tr.parentNode.tagName==='THEAD'?'점포':f?f.textContent:'';tr.appendChild(th)});
- const box=$('sumSort');if(sumMode!=='store'){box.className='vtabs';box.innerHTML=[['stock','재고'],['prod','생산'],['on','온라인'],['off','오프라인'],['av','가용'],['rs','예약'],['left','여유'],['waste','폐기']].map(([k,n])=>`<button class="c-${k}" data-vw="${k}" aria-pressed="${cat===k}">${n}</button>`).join('');applyZoom(false);return}
+ const box=$('sumSort');if(sumMode!=='store'){box.className='vtabs';box.innerHTML=[['stock','총수량'],['prod','생산'],['on','온라인'],['off','오프라인'],['av','가용'],['rs','예약'],['left','여유'],['waste','폐기']].map(([k,n])=>`<button class="c-${k}" data-vw="${k}" aria-pressed="${cat===k}">${n}${k==='stock'?INCL:''}</button>`).join('');applyZoom(false);return}
  box.className='sortbar solo';
  const keys=sumMode==='store'?[['base','기본']].concat(STCOL.map((c,i)=>[String(i),c[0]])):[['base','기본'],['sum',(ALLC.find(x=>x.k===cat)||{}).n+' 합계']];
  const cur=SUMS.col===null?'base':String(SUMS.col);
  $('sumSort').innerHTML='<span class="t">정렬</span>'+keys.map(([k,n])=>{const on=cur===k,dir=on&&k!=='base'?(SUMS.d>0?'오름차순':'내림차순'):'';return `<button data-sc="${k}" aria-pressed="${on}"${dir?` aria-label="${n} ${dir}"`:''}>${n}${dir?ic(SUMS.d>0?'sortu':'sortd'):''}</button>`}).join('');
  applyZoom(false)}
 renderTiles=function(){const T=agg(day).T,f=n=>n.toLocaleString();
- const tile=(k,n,v,cls,sub)=>`<button class="tile c-${k}${cls||''}" data-k="${k}" aria-pressed="${sumMode==='cake'&&k===cat}"><small>${n}</small><b class="num">${v}</b>${sub?`<em>${sub}</em>`:''}</button>`;
- $('tiles').innerHTML=CATS.map(c=>tile(c.k,c.n,f(T[c.k]))).join('')+tile('av','가용 합계',f(T.av),' t2','재고 + 생산')+tile('rs','예약 합계',f(T.rs),' t2','온라인 + 오프라인')+tile('left','여유/부족',sgn(T.left),' t2 t3'+(T.left<0?' neg':''),'가용 − 예약')+tile('waste','당일 폐기',f(T.waste),' t2 t3','여유 계산에 안 들어감')};
+ const tile=(k,n,v,cls,sub)=>`<button class="tile c-${k}${cls||''}" data-k="${k}" aria-pressed="${sumMode==='cake'&&k===cat}"><small>${n}${k==='stock'?'(예약포함)':''}</small><b class="num">${v}</b>${sub?`<em>${sub}</em>`:''}</button>`;
+ $('tiles').innerHTML=CATS.map(c=>tile(c.k,c.n,f(T[c.k]))).join('')+tile('av','가용 합계',f(T.av),' t2','총수량 + 생산')+tile('rs','예약 합계',f(T.rs),' t2','온라인 + 오프라인')+tile('left','여유/부족',sgn(T.left),' t2 t3'+(T.left<0?' neg':''),'가용 − 예약')+tile('waste','당일 폐기',f(T.waste),' t2 t3','여유 계산에 안 들어감')};
 $('tiles').addEventListener('click',e=>{if(e.target.closest('.tile')&&sumMode!=='cake'){sumMode='cake';SUMS.col=null}},true);
-const STCOL=[['재고','stock'],['생산','prod'],['가용','av'],['온라인','on'],['오프라인','off'],['예약','rs'],['여유/부족','left'],['폐기','waste']];
+const STCOL=[['총수량','stock'],['생산','prod'],['가용','av'],['온라인','on'],['오프라인','off'],['예약','rs'],['여유/부족','left'],['폐기','waste']];
 {const _rs=renderSum;renderSum=function(){
  $('smCake').setAttribute('aria-pressed',sumMode==='cake');$('smStore').setAttribute('aria-pressed',sumMode==='store');
  if(sumMode!=='store'){_rs();sumExtra();return}
  renderTiles();const A=agg(day),T=A.T,f=n=>n.toLocaleString();
  const rows=A.S.map(o=>({s:o.s,has:o.n>0||o.hasW,r:STCOL.map(c=>(c[1]==='waste'?o.hasW:o.n>0)?o[c[1]]:undefined)}));
  const cell=(v,i)=>v===undefined?'<td class="e"></td>':`<td class="${i===6?'lf ':i===7?'wv ':i===2||i===5?'kk ':''}${v<0?'neg':v===0?'z':''}">${i===6?sgn(v):f(v)}</td>`;
- let h=`<table class="c-av"><thead><tr><th>${day}일 점포별</th>${STCOL.map((c,i)=>`<th data-col="${i}"${sumTh(i)}>${c[0]}${sumArrow(i)}</th>`.replace('<th ',i===6?'<th data-lf="1" ':'<th ')).join('')}</tr></thead><tbody><tr class="tot"><th>전체 합계</th>${STCOL.map((c,i)=>cell(T[c[1]],i).replace('kk ','')).join('')}</tr>`;
+ let h=`<table class="c-av"><thead><tr><th>${day}일 점포별</th>${STCOL.map((c,i)=>`<th data-col="${i}"${sumTh(i)}>${c[0]}${i===0?INCL:''}${sumArrow(i)}</th>`.replace('<th ',i===6?'<th data-lf="1" ':'<th ')).join('')}</tr></thead><tbody><tr class="tot"><th>전체 합계</th>${STCOL.map((c,i)=>cell(T[c[1]],i).replace('kk ','')).join('')}</tr>`;
  sumOrder(rows).forEach(r=>{h+=`<tr class="row${r.has?'':' none'}" data-s="${r.s.id}"><th>${r.s.n}</th>${r.r.map(cell).join('')}</tr>`});
  const w=$('twrap'),sl=w.scrollLeft,st=w.scrollTop;w.innerHTML=h+'</tbody></table>';w.querySelectorAll('th[data-lf]').forEach(x=>x.classList.add('lfh'));w.scrollLeft=sl;w.scrollTop=st;sumExtra()}}
 $('sumSort').addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(!b)return;cat=b.dataset.vw;SUMS.col=null;sfx('tap');renderSum()});
@@ -1344,7 +1349,7 @@ let allMetric='rs';const AM={rs:'예약',av:'가용',left:'여유/부족',waste:
 function renderAll(){
  const D=DAYS.map(x=>({x,a:agg(x.d)})),f=n=>n.toLocaleString(),lf=v=>`<td class="num k${v<0?' neg':''}">${sgn(v)}</td>`;
  const sum=k=>D.reduce((s,{a})=>s+a.T[k],0);
- let h=`<div class="card sec"><div class="sech"><h2>날짜별 요약</h2><small>날짜를 누르면 그날로 이동해요</small></div><div class="tw2"><table class="at"><thead><tr><th>날짜</th><th class="key">가용</th><th class="key">예약</th><th class="key ke">여유/부족</th><th>재고</th><th>생산</th><th>온라인</th><th>오프라인</th><th>폐기</th><th>부족</th></tr></thead><tbody>`+
+ let h=`<div class="card sec"><div class="sech"><h2>날짜별 요약</h2><small>날짜를 누르면 그날로 이동해요</small></div><div class="tw2"><table class="at"><thead><tr><th>날짜</th><th class="key">가용</th><th class="key">예약</th><th class="key ke">여유/부족</th><th>총수량<small class="inc">(예약포함)</small></th><th>생산</th><th>온라인</th><th>오프라인</th><th>폐기</th><th>부족</th></tr></thead><tbody>`+
   D.map(({x,a})=>{const T=a.T;return `<tr class="dr" data-ad="${x.d}"><th>${x.d}일 ${x.w}</th><td class="num k key">${f(T.av)}</td><td class="num k key">${f(T.rs)}</td>${lf(T.left).replace('class="num k','class="num k key ke')}<td class="num">${f(T.stock)}</td><td class="num">${f(T.prod)}</td><td class="num">${f(T.on)}</td><td class="num">${f(T.off)}</td><td class="num wv">${f(T.waste)}</td><td class="num${a.short.length?' neg':''}">${a.short.length?new Set(a.short.map(q=>q.s.id)).size+'개 점포 '+a.short.length+'건':'없음'}</td></tr>`}).join('')+
   `<tr class="sumr"><th>${DAYS.length}일 합계</th><td class="key"></td><td class="num key">${f(sum('rs'))}</td><td class="key ke"></td><td></td><td class="num">${f(sum('prod'))}</td><td class="num">${f(sum('on'))}</td><td class="num">${f(sum('off'))}</td><td class="num wv">${f(sum('waste'))}</td><td class="num">${D.reduce((s,{a})=>s+a.short.length,0)}건</td></tr></tbody></table></div></div>
   <div class="card sec" id="svLine"></div>
@@ -1356,7 +1361,7 @@ function renderAll(){
    `<tr class="sumr"><th>전체</th>${D.map(({a})=>allMetric==='left'?lf(a.T.left):`<td class="num">${f(a.T[allMetric])}</td>`).join('')}${tot?`<td class="num">${f(sum(allMetric))}</td>`:''}</tr></tbody></table></div></div>`};
  h+=mat('케이크별 '+AM[allMetric],'전 점포 합계',CAKES.map(()=>(a,i)=>a.C[i]),i=>`<span class="nmw">${ckimg(CAKES[i].id)}${CAKES[i].n}</span>`);
  h+=mat('점포별 '+AM[allMetric],'케이크 12종 합계',STORES.map(()=>(a,i)=>a.S[i]),i=>STORES[i].n);
- h+=`<p class="hint">가용은 재고(쇼케이스 포함) + 생산, 예약은 온라인 + 오프라인, 여유는 가용에서 예약을 뺀 수량이에요. 여유/부족에서 +는 남는 수량(여유), 빨간 −는 모자란 수량(부족)이에요.</p>`;
+ h+=`<p class="hint">가용은 총수량(쇼케이스 포함) + 생산, 예약은 온라인 + 오프라인, 여유는 가용에서 예약을 뺀 수량이에요. 여유/부족에서 +는 남는 수량(여유), 빨간 −는 모자란 수량(부족)이에요.</p>`;
  const b=$('allBody'),st=$('allDlg').scrollTop;b.innerHTML=h;lineSel=lineSel||day;renderLine();$('allDlg').scrollTop=st;
 }
 {const _l=renderLine;renderLine=function(){_l();if($('allDonut'))renderDonut($('allDonut'),lineSel||day)}}
@@ -1379,17 +1384,17 @@ $('allDlg').addEventListener('click',e=>{
 
 /* ───────── 작동기재: 5장면 움직이는 설명 (입력 → 실시간 공유 → 취합 → 종합 → 보고) ───────── */
 const HOW={i:0,timer:null,ticks:[],dur:5200,
- S:[{t:'점포에서 숫자만 넣어요',p:'날짜와 점포를 고르고 재고, 생산, 온라인, 오프라인 수량을 적으면 따로 저장을 누르지 않아도 바로 저장돼요.'},
+ S:[{t:'점포에서 숫자만 넣어요',p:'날짜와 점포를 고르고 총수량, 생산, 온라인, 오프라인 수량을 적으면 따로 저장을 누르지 않아도 바로 저장돼요.'},
     {t:'모든 기기에 바로 반영돼요',p:'한 점포가 넣은 숫자는 서버를 거쳐 다른 점포와 대리님, SV 화면에 새로고침 없이 나타나요.'},
     {t:'취합표가 저절로 채워져요',p:'직영 23개 점포, 케이크 12종의 숫자가 한 표에 모이고 합계가 자동으로 계산돼요.'},
-    {t:'여유와 부족을 바로 알려줘요',p:'가용(재고 + 생산)에서 예약(온라인 + 오프라인)을 빼서 남는 수량과 모자란 수량을 계산해요.'},
+    {t:'여유와 부족을 바로 알려줘요',p:'가용(총수량 + 생산)에서 예약(온라인 + 오프라인)을 빼서 남는 수량과 모자란 수량을 계산해요.'},
     {t:'엑셀과 이미지로 보고해요',p:'취합표와 종합 화면을 엑셀 파일이나 이미지 한 장으로 받아 그대로 보고할 수 있어요.'}]};
 function howScene(i){
  const ph='<svg viewBox="0 0 24 24" width="18" height="18"><rect x="7" y="3" width="10" height="18" rx="2.200"/></svg>';
  if(i===0)return `<div class="hw hw1"><span class="sv" id="hwSv">자동 저장됨</span>${[['c01','트리'],['c02','회전목마'],['c12','타르트']].map(([c,n],r)=>`<div class="rw"><img src="${CKSRC[c]}" alt=""><b>${n}</b>${[0,1,2].map(k=>`<span class="cl" data-n="${[[12,30,18],[8,24,11],[6,20,15]][r][k]}"></span>`).join('')}</div>`).join('')}</div>`;
  if(i===1)return `<div class="hw hw2"><div class="ph p1"><span>12</span><small>이촌</small></div><div class="db">${ic('db')}</div><div class="ph p2"><span>12</span><small>대리님</small></div><div class="ph p3"><span>12</span><small>SV</small></div><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i></div>`;
  if(i===2){const R=[['반포서래',14,9,11],['서울역',10,7,8],['이촌',12,8,6]],T=[36,24,25];let d=.2;
-  return `<div class="hw hw3"><span class="h">재고</span><span class="h">트리</span><span class="h">회전목마</span><span class="h">타르트</span><span class="h">합계</span>`+R.map(r=>`<span class="n">${r[0]}</span>`+r.slice(1).map(v=>`<span class="v" style="animation-delay:${(d+=.16).toFixed(2)}s">${v}</span>`).join('')+`<span class="v" style="animation-delay:${(d+=.16).toFixed(2)}s;font-weight:700">${r[1]+r[2]+r[3]}</span>`).join('')+`<span class="n t">전체 합계</span>`+T.map(v=>`<span class="t v" style="animation-delay:${(d+=.18).toFixed(2)}s">${v}</span>`).join('')+`<span class="t v" style="animation-delay:${(d+=.18).toFixed(2)}s">85</span></div>`}
+  return `<div class="hw hw3"><span class="h">총수량</span><span class="h">트리</span><span class="h">회전목마</span><span class="h">타르트</span><span class="h">합계</span>`+R.map(r=>`<span class="n">${r[0]}</span>`+r.slice(1).map(v=>`<span class="v" style="animation-delay:${(d+=.16).toFixed(2)}s">${v}</span>`).join('')+`<span class="v" style="animation-delay:${(d+=.16).toFixed(2)}s;font-weight:700">${r[1]+r[2]+r[3]}</span>`).join('')+`<span class="n t">전체 합계</span>`+T.map(v=>`<span class="t v" style="animation-delay:${(d+=.18).toFixed(2)}s">${v}</span>`).join('')+`<span class="t v" style="animation-delay:${(d+=.18).toFixed(2)}s">85</span></div>`}
  if(i===3)return `<div class="hw hw4"><div class="ln"><img src="${CKSRC.c01}" alt=""><b>트리</b><span class="r">+21 여유</span><div class="tr"><i class="a" style="--w:100%"></i><i class="b" style="--w:73%"></i></div><em>예약 56 / 가용 77</em></div>
   <div class="ln"><img src="${CKSRC.c12}" alt=""><b>타르트</b><span class="r neg">-9 부족</span><div class="tr"><i class="a" style="--w:70%"></i><i class="b" style="--w:70%"></i><i class="o" style="left:calc(70% + 2px);--w:calc(16% - 2px)"></i></div><em>예약 47 / 가용 38</em></div></div>`;
  return `<div class="hw hw5"><div class="f">${ic('grid').replace('class="ic"','')}엑셀<u>${ic('check').replace('class="ic"','')}</u></div><div class="f">${ic('photo').replace('class="ic"','')}이미지<u>${ic('check').replace('class="ic"','')}</u></div></div>`;
@@ -1610,7 +1615,7 @@ if(IA.any){ // 안내 띠
 }
 
 /* ───────── 새 버전이 올라오면 스스로 새로고침 (설치한 앱 포함) ───────── */
-const VER='42';
+const VER='43';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(t&&/^\w{1,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}}).catch(()=>{});
 
