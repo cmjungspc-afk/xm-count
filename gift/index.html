@@ -222,6 +222,7 @@ header{position:relative;background:radial-gradient(circle at 12% 22%,#fff 0 1.6
 .mx td.sd{font-weight:800}
 .tabs button span{white-space:nowrap}.sh h2 .h2s{font-size:.72em;font-weight:700;margin-left:6px;white-space:nowrap}.sh h2 .h2s em{font-style:normal;color:#c2332f}
 @media (max-width:520px){.tabs button{white-space:normal;line-height:1.2;font-size:14.5px}.tabs button span{display:block;font-size:.82em}.sh h2 .h2s{display:block;margin:4px 0 0}}
+.mx thead th[data-so]{cursor:pointer;user-select:none}.mx thead th[data-so] .ar{display:block;margin-top:3px;font-size:.82em;font-weight:700;color:#fff;background:rgba(0,0,0,.22);border-radius:6px;padding:2px 6px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -283,7 +284,8 @@ let tab=ls.get('giftcount_tab');if(!['stock','diff','waste'].includes(tab))tab='
 let today=BD.d,day=today,admin=false;
 const ADMIN_HASH='c53e97ad1c4653a59713c987a186fc522910d7dc450cf3eabb29a11f30505788';
 const mkLab=()=>`${dLab(day)}${WK[day]?'('+WK[day]+')':''} 마감`;let dayLab=mkLab();
-let unit='q',dunit='q',dview='store';const cum=false;
+let unit='q',dunit='q',dview='store',ssort=0,dsort=-1;   // ssort: 재고 표 과부족 정렬(0 원래 순서, -1 부족 큰 순, 1 작은 순), dsort: 과부족 탭
+const ar=d=>`<i class="ar">${d<0?'▼ 부족 큰 순':'▲ 부족 작은 순'}</i>`;const cum=false;
 const ZMIN=.45,ZMAX=1.8;let zoom=Math.min(ZMAX,Math.max(ZMIN,Number(ls.get('giftcount_zoom'))||(innerWidth<520?.8:1)));
 const ZM='<span class="zm"><button data-act="zo" aria-label="표 축소">−</button><b class="zp num"></b><button data-act="zi" aria-label="표 확대">＋</button></span>';
 function setZoom(z,keep){zoom=Math.min(ZMAX,Math.max(ZMIN,Math.round(z*100)/100));document.documentElement.style.setProperty('--z',zoom);document.querySelectorAll('.zp').forEach(e=>e.textContent=Math.round(zoom*100)+'%');if(!keep)ls.set('giftcount_zoom',zoom);const n=document.querySelector('.mxw');if(n){const g=n.querySelector('tr.g');if(g)document.querySelectorAll('.mxw').forEach(m=>m.style.setProperty('--gh',g.getBoundingClientRect().height+'px'))}}
@@ -390,13 +392,13 @@ const entered=(k,s)=>has(s.id,day,k);
 // SV 양식: 위는 기입란(수량을 칸에 바로 입력), 아래는 도출란(수량 × 판매가 금액, 자동 계산)
 const TITLE={stock:'선물류 재고 현황',waste:'선물류 폐기 현황'};
 function renderMatrix(k){
- const order=STORES;
+ const order=k==='stock'&&ssort?STORES.map(s=>{let a=null;if(entered(k,s)){a=0;P.forEach(p=>{const d=diffOf(s,p);if(d<0)a+=d*p.p})}return[s,a]}).sort((x,y)=>x[1]==null?(y[1]==null?x[0].i-y[0].i:1):y[1]==null?-1:(x[1]-y[1])*-ssort||x[0].i-y[0].i).map(x=>x[0]):STORES;
  let b1='',b2='';
  order.forEach(s=>{
   b1+=`<tr data-s="${s.id}"><th class="s">${esc(s.n)}<small class="num"></small></th>`+P.map(p=>`<td class="e${p.gs?' gs':''}"><input class="c num" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="next" data-p="${p.id}" aria-label="${esc(s.n)} ${esc(p.n)}"></td>`).join('')+`<td class="t num gs rq"></td><td class="t num ra"></td>${k==='stock'?'<td class="t num sd"></td>':''}<td class="s2">${esc(s.n)}</td></tr>`;
   b2+=`<tr data-s="${s.id}"><th class="s">${esc(s.n)}</th>`+P.map(p=>`<td class="num${p.gs?' gs':''}" data-p="${p.id}"></td>`).join('')+'<td class="t num gs ra"></td>'+GROUPS.map((g,i)=>`<td class="num${i?'':' gs'}" data-g="${i}"></td>`).join('')+`<td class="s2">${esc(s.n)}</td></tr>`;
  });
- const tail1=`<th class="gs" rowspan="2">합계수량</th><th rowspan="2">합계금액</th>${k==='stock'?'<th class="khs" rowspan="2">과부족<br><small style="color:#fff;font-weight:600">~1/1 판매 대비 부족 금액</small></th>':''}<th rowspan="2">점포</th>`;
+ const tail1=`<th class="gs" rowspan="2">합계수량</th><th rowspan="2">합계금액</th>${k==='stock'?`<th class="khs" rowspan="2" data-so="s">과부족<br><small style="color:#fff;font-weight:600">~1/1 판매 대비 부족 금액</small>${ssort?ar(ssort):'<i class="ar">눌러서 정렬</i>'}</th>`:''}<th rowspan="2">점포</th>`;
  const tail2='<th class="gs" rowspan="2">합계금액</th>'+GROUPS.map((g,i)=>`<th class="g${i}${i?'':' gs'}" rowspan="2">${g.replace('·','·<br>')}<br>금액</th>`).join('')+'<th rowspan="2">점포</th>';
  const pcs=P.map(p=>`<td class="num${p.gs?' gs':''}"></td>`).join('');
  keepScroll(()=>{$('view').innerHTML=`<div class="cards" id="mc"></div><div class="sheet"><div class="sh"><h2>${TITLE[k]}</h2><span id="shT"></span></div>
@@ -439,20 +441,20 @@ function renderDiff(){
  if(!ent.length){$('view').innerHTML=`<div class="empty"><b>${dLab(day)} 마감 재고를 넣은 점포가 아직 없어요.</b><br>점포가 재고를 입력하면 전년 판매량과 비교한 과부족이 여기에 나와요.</div>`;return}
  let sq=0,sa=0,oq=0,oa=0;ent.forEach(s=>P.forEach(p=>{const d=diffOf(s,p);if(d<0){sq-=d;sa-=d*p.p}else{oq+=d;oa+=d*p.p}}));
  const KEY='~1/1 판매 대비';
- const cards=`<div class="cards big"><div class="card bad key"><span>${KEY} <em>부족 금액</em></span><b class="num">−${fm(sa)}<small>원</small></b></div><div class="card bad key"><span>${KEY} <em>부족 수량</em></span><b class="num">−${fm(sq)}<small>개</small></b></div><div class="card"><span>재고 입력 점포</span><b class="num">${ent.length}<small> / ${STORES.length}</small></b></div></div><p class="note">과부족 = ${dLab(day)} 마감 재고 − ${LYD?(SEQ.indexOf(day)>=SEQ.length-1?'남은 판매 없음':'전년 '+dLab(SEQ[SEQ.indexOf(day)+1])+' ~ 1월 1일 판매량'):'전년 판매량(올려 주신 엑셀 전체 기간)'} · 재고를 넣은 점포만 계산 · 그 점포의 빈칸은 0으로 봄${dview==='store'?(dunit==='q'?' · 부족 수량이 많은 점포부터':' · 부족 금액이 큰 점포부터'):''}</p>`;
+ const cards=`<div class="cards big"><div class="card bad key"><span>${KEY} <em>부족 금액</em></span><b class="num">−${fm(sa)}<small>원</small></b></div><div class="card bad key"><span>${KEY} <em>부족 수량</em></span><b class="num">−${fm(sq)}<small>개</small></b></div><div class="card"><span>재고 입력 점포</span><b class="num">${ent.length}<small> / ${STORES.length}</small></b></div></div><p class="note">과부족 = ${dLab(day)} 마감 재고 − ${LYD?(SEQ.indexOf(day)>=SEQ.length-1?'남은 판매 없음':'전년 '+dLab(SEQ[SEQ.indexOf(day)+1])+' ~ 1월 1일 판매량'):'전년 판매량(올려 주신 엑셀 전체 기간)'} · 재고를 넣은 점포만 계산 · 그 점포의 빈칸은 0으로 봄${dview==='store'?' · 빨간 머리글을 누르면 부족 큰 순 ↔ 작은 순':''}</p>`;
  if(dview==='prod'){
   // 품목별 요약 표: 부족 금액이 큰 품목부터
   const ci=cards.indexOf('<p class="note">'),cd=cards.slice(0,ci),nt=cards.slice(ci);
-  const rows=P.map(p=>{let st=0,l=0,q=0;const sh=[];ent.forEach(s=>{st+=val(s.id,day,'stock',p.id)||0;l+=ly(s,p);const d=diffOf(s,p);if(d<0){q-=d;sh.push([s.n,d])}});sh.sort((a,b)=>a[1]-b[1]);return{p,st,l,q,a:q*p.p,sh}}).sort((a,b)=>b.a-a.a||a.p.i-b.p.i);
+  const rows=P.map(p=>{let st=0,l=0,q=0;const sh=[];ent.forEach(s=>{st+=val(s.id,day,'stock',p.id)||0;l+=ly(s,p);const d=diffOf(s,p);if(d<0){q-=d;sh.push([s.n,d])}});sh.sort((a,b)=>a[1]-b[1]);return{p,st,l,q,a:q*p.p,sh}}).sort((a,b)=>(b.a-a.a)*-dsort||a.p.i-b.p.i);
   let body='',T={st:0,l:0,q:0,a:0};
   rows.forEach(r=>{T.st+=r.st;T.l+=r.l;T.q+=r.q;T.a+=r.a;
    body+=`<tr><th class="s"><span class="gdot g${r.p.g}"></span>${esc(r.p.n)}</th><td class="num">${fm(r.p.p)}</td><td class="num">${fm(r.st)}</td><td class="num">${fm(r.l)}</td><td class="num ${r.q?'neg':'z'}">${r.q?'−'+fm(r.q):'0'}</td><td class="t num kc ${r.a?'neg':'z'}">${r.a?'−'+fm(r.a):'0'}</td><td class="num ${r.sh.length?'':'z'}">${r.sh.length}</td><td class="wrap">${r.sh.map(x=>`<span class="tag bad num">${esc(x[0])} ${sg(x[1])}</span>`).join('')}</td></tr>`});
-  keepScroll(()=>{$('view').innerHTML=cd+`<div class="sheet"><div class="sh"><h2>과부족 수량상세 <small class="h2s">~1/1 판매 대비 <em class="k">품목별 부족</em></small></h2><span>${dayLab} · 부족 금액이 큰 품목부터 · 부족 점포 옆 숫자는 부족 수량</span>${ZM}</div>${nt}<div class="mxw"><table class="mx pt"><thead><tr class="g"><th class="s">품목</th><th>판매가</th><th>재고<br>합계</th><th>~1/1<br>전년 판매</th><th>부족<br>수량</th><th class="kh">~1/1 판매 대비<br>부족 금액</th><th>부족<br>점포 수</th><th style="text-align:left">부족 점포</th></tr></thead><tbody>${body}</tbody><tfoot><tr><th class="s">합계</th><td></td><td class="num">${fm(T.st)}</td><td class="num">${fm(T.l)}</td><td class="num" style="color:var(--bad)">−${fm(T.q)}</td><td class="num" style="color:var(--bad)">−${fm(T.a)}</td><td></td><td></td></tr></tfoot></table></div></div>`});
+  keepScroll(()=>{$('view').innerHTML=cd+`<div class="sheet"><div class="sh"><h2>과부족 수량상세 <small class="h2s">~1/1 판매 대비 <em class="k">품목별 부족</em></small></h2><span>${dayLab} · 빨간 머리글을 누르면 부족 큰 순 ↔ 작은 순 · 부족 점포 옆 숫자는 부족 수량</span>${ZM}</div>${nt}<div class="mxw"><table class="mx pt"><thead><tr class="g"><th class="s">품목</th><th>판매가</th><th>재고<br>합계</th><th>~1/1<br>전년 판매</th><th>부족<br>수량</th><th class="kh" data-so="d">~1/1 판매 대비<br>부족 금액${ar(dsort)}</th><th>부족<br>점포 수</th><th style="text-align:left">부족 점포</th></tr></thead><tbody>${body}</tbody><tfoot><tr><th class="s">합계</th><td></td><td class="num">${fm(T.st)}</td><td class="num">${fm(T.l)}</td><td class="num" style="color:var(--bad)">−${fm(T.q)}</td><td class="num" style="color:var(--bad)">−${fm(T.a)}</td><td></td><td></td></tr></tfoot></table></div></div>`});
   setZoom(zoom,true);return;
  }
  const col=P.map(()=>0),colS=P.map(()=>0),m=p=>dunit==='q'?1:p.p;let tot=0,tsh=0,tov=0,body='';
  const shAmt=s=>{let t=0;P.forEach(p=>{const d=diffOf(s,p);if(d<0)t-=d*m(p)});return t};
- const order=ent.map(s=>[s,shAmt(s)]).sort((a,b)=>b[1]-a[1]||a[0].i-b[0].i).map(x=>x[0]).concat(STORES.filter(s=>!ent.includes(s)));
+ const order=ent.map(s=>[s,shAmt(s)]).sort((a,b)=>(b[1]-a[1])*-dsort||a[0].i-b[0].i).map(x=>x[0]).concat(STORES.filter(s=>!ent.includes(s)));
  order.forEach(s=>{
   const e=ent.includes(s);let sh=0,ov=0;
   const tds=P.map((p,i)=>{if(!e)return`<td class="z${p.gs?' gs':''}">·</td>`;const d=diffOf(s,p),x=d*m(p);if(d<0){sh+=x;colS[i]+=x}else ov+=x;col[i]+=x;return`<td class="num ${d<0?'neg':d>0?'pos':'z'}${p.gs?' gs':''}">${d?sg(x):'0'}</td>`}).join('');
@@ -461,7 +463,7 @@ function renderDiff(){
  });
  const f=v=>sg(dunit==='q'?v:v);
  const ci=cards.indexOf('<p class="note">'),cd=cards.slice(0,ci),nt=cards.slice(ci);
- keepScroll(()=>{$('view').innerHTML=cd+`<div class="sheet"><div class="sh"><h2>과부족 수량상세 <small class="h2s">~1/1 판매 대비 <em class="k">${dunit==='a'?'품목별 부족 금액':'품목별 부족 수량'}</em></small></h2><span>${dayLab} · ${dunit==='a'?'단위: 원':'단위: 개'} · 빨간 숫자 = 그 품목이 부족한 ${dunit==='a'?'금액':'개수'} · 회색 = 남는 ${dunit==='a'?'금액':'개수'}</span>${ZM}</div>${nt}<div class="mxw"><table class="mx"><thead>${groupHead('점포',null,`<th class="gs kh" rowspan="2">~1/1 판매 대비<br>${dunit==='q'?'부족 수량':'부족 금액'}</th>`)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">부족 합계</th>${colS.map((c,i)=>`<td class="num${P[i].gs?' gs':''}" style="color:var(--${c<0?'bad':'mute'})">${c?f(c):'0'}</td>`).join('')}<td class="num gs" style="color:var(--bad)">${f(tsh)}</td></tr></tfoot></table></div></div>`});
+ keepScroll(()=>{$('view').innerHTML=cd+`<div class="sheet"><div class="sh"><h2>과부족 수량상세 <small class="h2s">~1/1 판매 대비 <em class="k">${dunit==='a'?'품목별 부족 금액':'품목별 부족 수량'}</em></small></h2><span>${dayLab} · ${dunit==='a'?'단위: 원':'단위: 개'} · 빨간 숫자 = 그 품목이 부족한 ${dunit==='a'?'금액':'개수'} · 회색 = 남는 ${dunit==='a'?'금액':'개수'}</span>${ZM}</div>${nt}<div class="mxw"><table class="mx"><thead>${groupHead('점포',null,`<th class="gs kh" rowspan="2" data-so="d">~1/1 판매 대비<br>${dunit==='q'?'부족 수량':'부족 금액'}${ar(dsort)}</th>`)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">부족 합계</th>${colS.map((c,i)=>`<td class="num${P[i].gs?' gs':''}" style="color:var(--${c<0?'bad':'mute'})">${c?f(c):'0'}</td>`).join('')}<td class="num gs" style="color:var(--bad)">${f(tsh)}</td></tr></tfoot></table></div></div>`});
  setZoom(zoom,true);
 }
 
@@ -578,6 +580,11 @@ let pz=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1]
 $('view').addEventListener('touchstart',e=>{if(e.touches.length===2&&e.target.closest('.mxw'))pz={d:dist(e.touches),z:zoom}},{passive:true});
 $('view').addEventListener('touchmove',e=>{if(pz&&e.touches.length===2){e.preventDefault();setZoom(pz.z*dist(e.touches)/pz.d,true)}},{passive:false});
 $('view').addEventListener('touchend',()=>{if(pz){pz=null;ls.set('giftcount_zoom',zoom)}});
+$('view').addEventListener('click',e=>{
+ const th=e.target.closest('th[data-so]');if(!th)return;sfx('tap');
+ if(th.dataset.so==='s')ssort=ssort===0?-1:ssort===-1?1:0;else dsort=-dsort;
+ render();
+});
 $('view').addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('pl')){d.open?openP.add(d.dataset.p):openP.delete(d.dataset.p)}},true);
 $('theme').addEventListener('click',()=>{const r=document.documentElement,t=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=t;ls.set('giftcount_theme',t)});
 
