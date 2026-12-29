@@ -506,7 +506,7 @@ async function toXlsx(btn){
 }
 
 /* ───────── 소리: 효과음 + BGM (기기에서 직접 만들어 내는 소리, 음원 파일 없음) ───────── */
-const AU={ctx:null,bgm:ls.get('giftcount_bgm')==='1',sfxOn:ls.get('giftcount_sfx')!=='0',next:0,bar:0,timer:null,lastSave:0};
+const AU={ctx:null,bgm:ls.get('giftcount_bgm')!=='0',sfxOn:ls.get('giftcount_sfx')!=='0',next:0,bar:0,timer:null,lastSave:0};
 function auInit(){
  if(AU.ctx)return true;
  try{const C=self.AudioContext||self.webkitAudioContext,c=new C();AU.ctx=c;AU.out=c.createGain();AU.out.gain.value=.9;AU.bg=c.createGain();AU.bg.gain.value=0;AU.fx=c.createGain();AU.fx.gain.value=.9;
@@ -544,6 +544,7 @@ function setSound(which){
 }
 // 지난번에 BGM을 켜 뒀으면 화면을 처음 누를 때 다시 시작 (브라우저가 자동 재생을 막기 때문)
 addEventListener('pointerdown',()=>{if(AU.bgm&&!AU.timer)bgmStart()},{passive:true});
+addEventListener('keydown',()=>{if(AU.bgm&&!AU.timer)bgmStart()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();else if(AU.bgm&&AU.ctx)bgmStart()});
 
 /* ───────── 조작 ───────── */
