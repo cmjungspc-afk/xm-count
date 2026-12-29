@@ -434,6 +434,14 @@ const has=(sid,d,k)=>Object.values(map(sid,d,k)).some(v=>typeof v==='number');
 const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
 
 /* ───────── 저장소 ───────── */
+// 새 버전 확인: 고친 내용이 올라오면 예전 화면이 남아 있지 않게 스스로 새로 연다(입력 중에는 기다린다).
+const VER='20261229-2133';
+function verCheck(){fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;
+ let done='';try{done=sessionStorage.getItem('giftcount_ver')||''}catch(e){}if(done===m[1])return;
+ const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
+ try{sessionStorage.setItem('giftcount_ver',m[1])}catch(e){}try{flush()}catch(e){}
+ setTimeout(()=>{const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q)},900)}).catch(()=>{})}
+setTimeout(verCheck,4000);setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 // 자동 백업: 앱이 열려 있는 동안 한 시간에 한 번, 전 점포 입력값을 통째로 따로 복사해 둔다. 원본(g01~g24)은 읽기만 하고 바꾸지 않는다.
 const sortKeys=o=>o&&typeof o==='object'?Object.keys(o).sort().reduce((r,k)=>(r[k]=sortKeys(o[k]),r),{}):o;let BKH='';
 function autoBk(col,o){try{const t=new Date(Date.now()+9*3600e3).toISOString(),id='bkg-'+t.slice(0,10).replace(/-/g,'')+'-'+t.slice(11,13)+'00-auto';
@@ -705,7 +713,7 @@ function drawSheet(sheet,pick,title){
   return{w:r.width,h:r.height,lab,cells}});
  sheet.classList.remove('cap');
  const PAD=28,HEAD=88,W=Math.ceil(Math.max(...blocks.map(b=>b.w),480)+PAD*2),H=Math.ceil(HEAD+blocks.reduce((a,b)=>a+(b.lab?40:14)+b.h,0)+PAD+26);
- const S=Math.max(1,Math.min(2,Math.sqrt(15e6/(W*H)))),cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);
+ const S=Math.max(1,Math.min(2,Math.sqrt(7e6/(W*H)))),cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);
  const g=cv.getContext('2d'),FF='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';g.scale(S,S);
  g.fillStyle='#fffdf7';g.fillRect(0,0,W,H);g.fillStyle='#17303f';g.textBaseline='middle';
  g.font='800 24px '+FF;g.textAlign='left';g.fillText(title,PAD,PAD+12);
@@ -741,7 +749,7 @@ async function toImage(btn){
  }catch(e){made.length=0}
  zoom=z;tab=keep.tab;dview=keep.dview;render();scrollTo(sx,sy);
  const b2=bar.querySelector('[data-act=img]');if(b2){b2.textContent='받는 중…';b2.disabled=true}
- let ok=0;for(const[cv,name]of made){if(await saveCanvas(cv,name))ok++;await new Promise(r=>setTimeout(r,450))}
+ let ok=0;for(const[cv,name]of made){if(await saveCanvas(cv,name))ok++;await new Promise(r=>setTimeout(r,200))}
  const b3=bar.querySelector('[data-act=img]');if(b3){b3.textContent='이미지 받기';b3.disabled=false}
  if(!ok)alert('이미지를 만들지 못했어요.');
  else sfx('ok')
