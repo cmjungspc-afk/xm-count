@@ -383,14 +383,14 @@ function renderMatrix(k){
  const order=STORES;
  let b1='',b2='';
  order.forEach(s=>{
-  b1+=`<tr data-s="${s.id}"><th class="s">${esc(s.n)}<small class="num"></small></th>`+P.map(p=>`<td class="e${p.gs?' gs':''}"><input class="c num" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" data-p="${p.id}" aria-label="${esc(s.n)} ${esc(p.n)}"></td>`).join('')+`<td class="t num gs rq"></td><td class="t num ra"></td><td class="s2">${esc(s.n)}</td></tr>`;
+  b1+=`<tr data-s="${s.id}"><th class="s">${esc(s.n)}<small class="num"></small></th>`+P.map(p=>`<td class="e${p.gs?' gs':''}"><input class="c num" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="next" data-p="${p.id}" aria-label="${esc(s.n)} ${esc(p.n)}"></td>`).join('')+`<td class="t num gs rq"></td><td class="t num ra"></td><td class="s2">${esc(s.n)}</td></tr>`;
   b2+=`<tr data-s="${s.id}"><th class="s">${esc(s.n)}</th>`+P.map(p=>`<td class="num${p.gs?' gs':''}" data-p="${p.id}"></td>`).join('')+'<td class="t num gs ra"></td>'+GROUPS.map((g,i)=>`<td class="num${i?'':' gs'}" data-g="${i}"></td>`).join('')+'</tr>';
  });
  const tail1=`<th class="gs" rowspan="2">합계수량</th><th rowspan="2">합계금액</th><th rowspan="2">점포</th>`;
  const tail2='<th class="gs" rowspan="2">합계금액</th>'+GROUPS.map((g,i)=>`<th class="g${i}${i?'':' gs'}" rowspan="2">${g.replace('·','·<br>')}<br>금액</th>`).join('');
  const pcs=P.map(p=>`<td class="num${p.gs?' gs':''}"></td>`).join('');
  keepScroll(()=>{$('view').innerHTML=`<div class="cards" id="mc"></div><div class="sheet"><div class="sh"><h2>${TITLE[k]}</h2><span id="shT"></span></div>
-<div class="sec in"><i>기입란</i>수량${ZM}<small>우리 점포 줄에 ${dLab(day)} 마감 ${KN[k]} 수량을 바로 입력 · 넣으면 바로 저장 · Enter는 아래 칸 · 표는 − ＋ 버튼이나 두 손가락으로 확대·축소</small></div>
+<div class="sec in"><i>기입란</i>수량${ZM}<small>우리 점포 줄에 ${dLab(day)} 마감 ${KN[k]} 수량을 바로 입력 · 넣으면 바로 저장 · Enter(다음)는 옆 품목 · 표는 − ＋ 버튼이나 두 손가락으로 확대·축소</small></div>
 <div class="mxw"><table class="mx ed" data-k="${k}"><thead>${groupHead('점포',null,tail1)}</thead><tbody>${b1}</tbody><tfoot><tr><th class="s">합계수량</th>${pcs}<td class="num gs"></td><td class="num"></td><td></td></tr><tr class="gt"><th class="s">중분류 합계</th>${GROUPS.map((g,i)=>`<td class="num g${i}${i?' gs':''}" colspan="${P.filter(p=>p.g===i).length}"></td>`).join('')}<td class="gs" colspan="3"></td></tr></tfoot></table></div>
 <div class="sec out"><i>도출란</i>금액${ZM}<small>자동 계산 (수량 × 판매가, 원)</small></div>
 <div class="mxw"><table class="mx out" data-a="${k}"><thead>${groupHead('점포',null,tail2)}</thead><tbody><tr class="pr"><th class="s">예상 판매가</th>${P.map(p=>`<td class="num${p.gs?' gs':''}">${fm(p.p)}</td>`).join('')}<td class="gs"></td>${GROUPS.map((g,i)=>`<td class="${i?'':'gs'}"></td>`).join('')}</tr>${b2}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${pcs}<td class="num gs"></td>${GROUPS.map((g,i)=>`<td class="num${i?'':' gs'}"></td>`).join('')}</tr></tfoot></table></div>
@@ -557,7 +557,9 @@ $('view').addEventListener('focusin',e=>{if(e.target.classList&&e.target.classLi
 $('view').addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('c'))setTimeout(hideHint,150)});
 $('view').addEventListener('keydown',e=>{
  const i=e.target;if(!i.classList||!i.classList.contains('c'))return;
- const up=e.key==='ArrowUp',dn=e.key==='Enter'||e.key==='ArrowDown';if(!up&&!dn)return;e.preventDefault();
+ // Enter(휴대폰 자판의 '다음')는 같은 점포 줄의 옆 품목으로. 아래 점포로는 내려가지 않는다.
+ if(e.key==='Enter'){e.preventDefault();const all=[...i.closest('tr').querySelectorAll('input.c')],n=all[all.indexOf(i)+1];if(n){n.focus();n.scrollIntoView({block:'nearest',inline:'center'})}else i.blur();return}
+ const up=e.key==='ArrowUp',dn=e.key==='ArrowDown';if(!up&&!dn)return;e.preventDefault();
  const tr=i.closest('tr');let to=up?tr.previousElementSibling:tr.nextElementSibling;if(to&&!to.dataset.s)to=up?to.previousElementSibling:to.nextElementSibling;if(to){const n=to.querySelector(`input.c[data-p="${i.dataset.p}"]`);if(n)n.focus()}
 });
 $('view').addEventListener('click',e=>{const b=e.target.closest('.zm button');if(b)sfx('tap');if(b)setZoom(zoom+(b.dataset.act==='zi'?.1:-.1))});
