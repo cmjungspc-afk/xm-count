@@ -172,7 +172,7 @@ input.c:focus{outline:2px solid #1f8a5f;outline-offset:-2px;background:#e9f6ef}
 @keyframes bob{50%{transform:translateY(-6px)}}
 @media (max-width:520px){.tabs button{font-size:15px;padding:12px 0}.htitle span{display:none}.htitle b{white-space:nowrap;font-size:17px}.sync{padding:5px 8px;font-size:11px;gap:5px}.hwrap{gap:8px}.logo{width:34px;height:34px}
  main{padding:12px 8px 0}.bar{gap:6px}
- .seg.day{display:flex;flex-wrap:wrap;width:100%}.seg.day button{flex:1 0 30%;padding:9px 0;font-size:13.5px;white-space:nowrap}
+ .seg.day{display:flex;flex-wrap:wrap;width:100%}.seg.day button{flex:1 0 22%;padding:9px 0;font-size:13.5px;white-space:nowrap}
  .seg.day button{line-height:1.2}.seg.day button small{display:block;width:max-content;margin:2px auto 0;font-size:10px;padding:1px 6px}
  .seg button,.seg.big button{font-size:13.5px;padding:8px 11px}.btn{font-size:13px;padding:8px 11px}.btn.sq{width:36px;padding:8px 0}.btn.adm{padding:8px 10px}
  .cards{grid-template-columns:1fr 1fr;gap:6px}.card{padding:10px 12px}
@@ -232,6 +232,15 @@ select.store{font-size:15px;padding:8px 34px 8px 12px;border-width:2px}
 .mx thead th.g3,.mx tr.hint td.g3,.gdot.g3{background:#f7e3a1}.mx thead th.g4,.mx tr.hint td.g4,.gdot.g4{background:#fbeec4}.mx thead th.g5,.mx tr.hint td.g5,.gdot.g5{background:#f8d3bc}
 .mx thead th.m0{background:#a9cfe2}.mx thead th.m1{background:#c5dcc5}.mx thead th.m2{background:#f1d577}.mx thead th.m3{background:#f6e6a8}.mx thead th.m4{background:#f2bd9c}
 .mx thead th.g2,.mx tr.hint td.g2,.gdot.g2{background:#d3e6d3}
+.seg.day.many button{flex:1 0 30%}
+.hadm{flex:none;height:34px;padding:0 12px;border-radius:999px;border:1px solid #8a6a1f;background:rgba(255,253,246,.6);color:#6f5417;font-size:12.5px;font-weight:800;white-space:nowrap}
+.hadm.on{background:#8a6a1f;color:#fffdf6}
+.sndfab{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-direction:column;gap:8px}
+.sndfab button{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);background:color-mix(in srgb,var(--panel) 92%,transparent);color:var(--mute);display:grid;place-items:center;align-content:center;gap:1px;box-shadow:0 4px 14px rgba(0,0,0,.35);backdrop-filter:blur(6px);opacity:.75}
+.sndfab button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sndfab button span{font-size:9.5px;font-weight:800;line-height:1}
+.sndfab button[aria-pressed=true]{border-color:#d9b76f;background:linear-gradient(180deg,#f5e3b8,#d9b76f);color:#241b0b;opacity:1}
+@media (max-width:520px){.hadm{height:30px;padding:0 9px;font-size:11.5px}.sync span{max-width:5.5em;overflow:hidden;text-overflow:ellipsis}.sndfab button{width:46px;height:46px}}
 </style>
 </head>
 <body>
@@ -242,6 +251,7 @@ select.store{font-size:15px;padding:8px 34px 8px 12px;border-width:2px}
  <div class="logo"><svg viewBox="0 0 32 32"><use href="#gbox"/></svg></div>
  <div class="htitle"><b>선물취합봇</b><span>연말 선물류 재고 · 과부족 취합</span></div>
  <span class="sync" id="sync" data-s="loading"><i></i><span id="syncT">연결 중…</span></span>
+ <button class="hadm" id="admBtn">관리자</button>
  <button class="hbtn" id="theme" aria-label="밝게/어둡게">◐</button>
 </div></header>
 <main>
@@ -254,6 +264,7 @@ select.store{font-size:15px;padding:8px 34px 8px 12px;border-width:2px}
  <div class="bar" id="bar"></div>
  <div id="view"></div>
 </main>
+<div class="sndfab" id="sndfab"><button id="bgmBtn" aria-label="배경음악 켜기/끄기"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>BGM</span></button><button id="sfxBtn" aria-label="효과음 켜기/끄기"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>효과음</span></button></div>
 <script>
 const FIREBASE_CONFIG={apiKey:"AIzaSyDQc581uTIftCreCMgXrG46-7CX1_kGFKs",authDomain:"ichon-schedule.firebaseapp.com",projectId:"ichon-schedule",storageBucket:"ichon-schedule.firebasestorage.app",messagingSenderId:"156976976207",appId:"1:156976976207:web:ea6c92532387681f5b353a"};
 const COLLECTION='xmcount';      // XM취합봇과 같은 곳에 저장. 문서 이름을 g01~로 써서 케이크 데이터(s01~)와 섞이지 않는다.
@@ -376,9 +387,10 @@ addEventListener('pagehide',flush);document.addEventListener('visibilitychange',
 
 /* ───────── 화면 ───────── */
 function seg(cls,name,items,cur){return`<div class="seg ${cls}" data-seg="${name}">`+items.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')+'</div>'}
-const daySeg=()=>{let ds=(tab==='waste'?SEQW:SEQ).slice();[today,day].forEach(d=>{if(!ds.includes(d))ds.push(d)});ds.sort((a,b)=>(SEQW.indexOf(a)<0?99:SEQW.indexOf(a))-(SEQW.indexOf(b)<0?99:SEQW.indexOf(b)));return`<div class="seg day" data-seg="day">`+ds.map(d=>`<button data-v="${d}" aria-pressed="${d===day}" class="${d===today?'now':'off'}"${d!==today&&!admin?' aria-disabled="true" title="관리자만 볼 수 있어요"':''}>${dShort(d)}${d===today?'<small>오늘</small>':''}</button>`).join('')+`</div><button class="btn adm${admin?' on':''}" data-act="admin">${admin?'관리자 해제':'관리자'}</button><button class="btn snd" data-act="bgm" aria-pressed="${AU.bgm}">♪ BGM</button><button class="btn snd" data-act="sfx" aria-pressed="${AU.sfxOn}">효과음</button>`};
+const daySeg=()=>{let ds=(tab==='waste'?SEQW:SEQ).slice();[today,day].forEach(d=>{if(!ds.includes(d))ds.push(d)});ds.sort((a,b)=>(SEQW.indexOf(a)<0?99:SEQW.indexOf(a))-(SEQW.indexOf(b)<0?99:SEQW.indexOf(b)));return`<div class="seg day${ds.length>4?' many':''}" data-seg="day">`+ds.map(d=>`<button data-v="${d}" aria-pressed="${d===day}" class="${d===today?'now':'off'}"${d!==today&&!admin?' aria-disabled="true" title="관리자만 볼 수 있어요"':''}>${dShort(d)}${d===today?'<small>오늘</small>':''}</button>`).join('')+'</div>'};
+function chrome(){const a=$('admBtn');a.textContent=admin?'관리자 해제':'관리자';a.classList.toggle('on',admin);$('bgmBtn').setAttribute('aria-pressed',AU.bgm);$('sfxBtn').setAttribute('aria-pressed',AU.sfxOn)}
 function render(){
- flush();
+ flush();chrome();
  [...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
  const tools=`<span class="grow"></span>${tab==='diff'?seg('big','unit',[['q','과부족 수량'],['a','과부족 금액']],dunit):''}<button class="btn" data-act="xlsx">엑셀 받기</button>`;
  if(tab==='diff'){
@@ -598,6 +610,7 @@ $('view').addEventListener('click',e=>{
  render();
 });
 $('view').addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('pl')){d.open?openP.add(d.dataset.p):openP.delete(d.dataset.p)}},true);
+$('admBtn').addEventListener('click',()=>{sfx('tap');toggleAdmin()});$('bgmBtn').addEventListener('click',()=>setSound('bgm'));$('sfxBtn').addEventListener('click',()=>setSound('sfx'));
 $('theme').addEventListener('click',()=>{const r=document.documentElement,t=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=t;ls.set('giftcount_theme',t)});
 
 setInterval(()=>{const b=bizDay();if(b.d!==today&&!document.querySelector('input.c:focus')){flush();const follow=day===today;today=b.d;if(follow||!admin){day=today;dayLab=mkLab()}render()}},30000);
