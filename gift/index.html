@@ -242,6 +242,61 @@ select.store{font-size:15px;padding:8px 34px 8px 12px;border-width:2px}
 .sndfab button[aria-pressed=true]{border-color:#d9b76f;background:linear-gradient(180deg,#f5e3b8,#d9b76f);color:#241b0b;opacity:1}
 @media (max-width:520px){.hadm{height:30px;padding:0 9px;font-size:11.5px}.sync span{max-width:5.5em;overflow:hidden;text-overflow:ellipsis}.sndfab button{width:46px;height:46px}}
 .sheet.cap .mxw{max-height:none!important;overflow:visible!important}.sheet.cap .mx th,.sheet.cap .mx td{position:static!important}.sheet.cap .zm{display:none}
+
+/* ── 움직임: 흐르는 능선·구름·눈, 깜빡이는 양, 춤추는 음향 막대 ── */
+header{overflow:hidden}header::before{content:"";position:absolute;left:0;bottom:0;height:62%;width:calc(100% + 600px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V70l80-30 90 26 110-38 100 34 90-24 130 32v0z' fill='%2374aec8' opacity='.38'/%3E%3C/svg%3E") bottom/600px 100% repeat-x;animation:drift 46s linear infinite;pointer-events:none}
+.hwrap{position:relative;z-index:1}
+.ny::before{content:"";position:absolute;left:0;bottom:0;height:58%;width:calc(100% + 600px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V70l80-30 90 26 110-38 100 34 90-24 130 32v0z' fill='%2374aec8' opacity='.38'/%3E%3C/svg%3E") bottom/600px 100% repeat-x;animation:drift 34s linear infinite reverse;pointer-events:none}
+@keyframes drift{to{transform:translateX(-600px)}}
+.ny .cl{position:absolute;left:0;top:8px;width:74px;height:auto;opacity:.78;animation:cloud 44s linear infinite;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(23,48,63,.08))}
+.ny .cl.c2{top:26px;width:50px;opacity:.6;animation-duration:62s;animation-delay:-24s}.ny .cl.c3{top:2px;width:42px;opacity:.5;animation-duration:78s;animation-delay:-50s}.ny .cl.c1{animation-delay:-9s}
+@keyframes cloud{from{transform:translateX(-90px)}to{transform:translateX(calc(100vw + 90px))}}
+.ny .snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ny .snow i{position:absolute;top:-8px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.9;animation:fall 7s linear infinite}
+.ny .snow i:nth-child(1){left:6%;animation-duration:6.5s;animation-delay:-1s}.ny .snow i:nth-child(2){left:17%;width:3px;height:3px;animation-duration:9s;animation-delay:-4s}.ny .snow i:nth-child(3){left:29%;animation-duration:7.5s;animation-delay:-6s}.ny .snow i:nth-child(4){left:41%;width:3px;height:3px;animation-duration:10s;animation-delay:-2s}.ny .snow i:nth-child(5){left:52%;animation-duration:8s;animation-delay:-5s}
+.ny .snow i:nth-child(6){left:63%;width:3px;height:3px;animation-duration:6s;animation-delay:-3s}.ny .snow i:nth-child(7){left:72%;animation-duration:9.5s;animation-delay:-7s}.ny .snow i:nth-child(8){left:81%;width:5px;height:5px;animation-duration:8.5s;animation-delay:-1.5s}.ny .snow i:nth-child(9){left:90%;width:3px;height:3px;animation-duration:7s;animation-delay:-4.5s}.ny .snow i:nth-child(10){left:96%;animation-duration:11s;animation-delay:-8s}
+@keyframes fall{0%{transform:translate(0,0)}50%{transform:translate(10px,60px)}100%{transform:translate(-4px,125px)}}
+.ny .pf{transform-origin:0 100%;animation:sway 6s ease-in-out infinite}.ny .pf.r{transform-origin:50% 100%;animation-name:swayR}
+@keyframes sway{50%{transform:rotate(-2.2deg)}}@keyframes swayR{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) rotate(-2.2deg)}}
+.ny .seal{animation:bobS 3.6s ease-in-out infinite}.ny .seal .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.ny .seal .ear{transform-box:fill-box;animation:ear 4.2s ease-in-out infinite}.ny .seal .ear.el{transform-origin:100% 0}.ny .seal .ear.er{transform-origin:0 0}
+@keyframes blink{0%,44%,50%,56%,100%{transform:scaleY(1)}47%,53%{transform:scaleY(.1)}}
+@keyframes ear{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-12deg)}86%{transform:rotate(8deg)}}
+@keyframes bobS{50%{transform:translateY(-3px) rotate(-3deg)}}
+.ny .bok{background:linear-gradient(100deg,#8a6a1f 20%,#f1d999 45%,#fff6d8 50%,#f1d999 55%,#8a6a1f 80%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;animation:shine 5s linear infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-130% 0}}
+.ny .bok,.ny .nyt,.ny .seal,.ny .pf{z-index:1}
+
+/* ── 음향 버튼 ── */
+.sndfab button{width:62px;height:62px;gap:3px;border:1.5px solid color-mix(in srgb,var(--gold) 50%,var(--line));background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--panel2) 88%,#fff),var(--panel));opacity:.9;transition:transform .15s,box-shadow .2s}
+.sndfab button:active{transform:scale(.93)}
+.sndfab button .lb{font-size:11px;font-weight:800;letter-spacing:.06em}
+.sndfab .eq{display:flex;align-items:flex-end;gap:2.5px;height:20px}
+.sndfab .eq i{display:block;width:3.5px;height:4px;border-radius:2px;background:currentColor}
+.sndfab button[aria-pressed=true]{background:radial-gradient(circle at 30% 25%,#fff3cf,#e2c27c 60%,#c9a55a);border-color:#f0dcae;color:#241b0b;box-shadow:0 0 0 0 rgba(217,183,111,.6),0 6px 18px rgba(0,0,0,.4);animation:ring 2.4s ease-out infinite}
+.sndfab button[aria-pressed=true] .eq i{animation:eq .9s ease-in-out infinite}
+.sndfab button[aria-pressed=true] .eq i:nth-child(1){animation-duration:.72s}.sndfab button[aria-pressed=true] .eq i:nth-child(2){animation-duration:.5s;animation-delay:-.2s}.sndfab button[aria-pressed=true] .eq i:nth-child(3){animation-duration:.86s;animation-delay:-.45s}.sndfab button[aria-pressed=true] .eq i:nth-child(4){animation-duration:.58s;animation-delay:-.1s}.sndfab button[aria-pressed=true] .eq i:nth-child(5){animation-duration:.78s;animation-delay:-.33s}
+@keyframes eq{0%,100%{height:4px}35%{height:20px}65%{height:9px}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(217,183,111,.55),0 6px 18px rgba(0,0,0,.4)}70%,100%{box-shadow:0 0 0 14px rgba(217,183,111,0),0 6px 18px rgba(0,0,0,.4)}}
+@media (max-width:520px){.sndfab button{width:56px;height:56px}}
+
+/* ── 버튼 고급스럽게 ── */
+.btn{border-radius:12px;border:1px solid color-mix(in srgb,var(--gold) 72%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 20%,var(--panel)),color-mix(in srgb,var(--gold) 5%,var(--panel)));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.18),0 3px 10px rgba(0,0,0,.24);letter-spacing:.03em;transition:transform .12s,box-shadow .15s,filter .15s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px) scale(.98);box-shadow:inset 0 2px 5px rgba(0,0,0,.3)}
+.seg{border-color:color-mix(in srgb,var(--gold) 30%,var(--line));box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 3px 12px rgba(0,0,0,.2)}
+.seg button{transition:background .18s,color .18s,transform .12s}.seg button:active{transform:scale(.97)}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#f7e8c2,#dcbb74 70%,#cfa95c);color:#241b0b;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 8px rgba(217,183,111,.4)}
+.seg.day button.off[aria-pressed=true]{background:linear-gradient(180deg,#c9d5dc,#9fb1bc);color:#17303f}
+.tabs{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 6px 18px rgba(0,0,0,.22)}
+.tabs button{transition:background .2s,color .2s,transform .12s;letter-spacing:.03em}.tabs button:active{transform:scale(.98)}
+.tabs button[aria-selected=true]{background:linear-gradient(180deg,#fbeecb,#e3c480 60%,#cfa95c);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(120,88,20,.25),0 4px 14px rgba(217,183,111,.45)}
+.hadm,.hbtn{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 6px rgba(23,48,63,.18);transition:transform .12s,filter .15s}.hadm:active,.hbtn:active{transform:scale(.95)}
+.hadm{background:linear-gradient(180deg,#fffdf6,#f1e4c2);letter-spacing:.04em}.hadm.on{background:linear-gradient(180deg,#a8842e,#7d5f18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 6px rgba(23,48,63,.25)}
+.hbtn{background:linear-gradient(180deg,#fffdf6,#f1e4c2)}
+select.store{border-color:color-mix(in srgb,var(--gold) 80%,transparent);background-color:color-mix(in srgb,var(--gold) 8%,var(--panel));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 10px rgba(0,0,0,.22)}
+.zm{border:1px solid #b8923f;border-radius:12px;box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(23,48,63,.12);background:linear-gradient(180deg,#fff,#f6eeda)}
+.zm button{background:transparent;color:#6f5417;transition:background .12s}.zm button:active{background:#ecdcae}
+.card{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 4px 14px rgba(0,0,0,.18)}
 </style>
 </head>
 <body>
@@ -256,8 +311,12 @@ select.store{font-size:15px;padding:8px 34px 8px 12px;border-width:2px}
  <button class="hbtn" id="theme" aria-label="밝게/어둡게">◐</button>
 </div></header>
 <main>
- <div class="ny" aria-label="붉은 양의 해, 새해 복 많이 받으세요"><svg class="pf l" viewBox="0 0 120 70"><use href="#puff"/></svg><svg class="pf r" viewBox="0 0 120 70"><use href="#puff"/></svg>
-  <b class="bok">福</b><div class="nyt"><strong>붉은 양의 해</strong><span>새해 복 많이 받으세요</span></div><svg class="seal" viewBox="0 0 48 48"><use href="#yang"/></svg></div>
+ <div class="ny" aria-label="붉은 양의 해, 새해 복 많이 받으세요">
+  <svg class="cl c1" viewBox="0 0 60 24" aria-hidden="true"><path d="M8 21a7 7 0 0 1 2-13 10 10 0 0 1 19-3 8 8 0 0 1 14 4 6 6 0 0 1 5 12z" fill="#fff"/></svg><svg class="cl c2" viewBox="0 0 60 24" aria-hidden="true"><path d="M8 21a7 7 0 0 1 2-13 10 10 0 0 1 19-3 8 8 0 0 1 14 4 6 6 0 0 1 5 12z" fill="#fff"/></svg><svg class="cl c3" viewBox="0 0 60 24" aria-hidden="true"><path d="M8 21a7 7 0 0 1 2-13 10 10 0 0 1 19-3 8 8 0 0 1 14 4 6 6 0 0 1 5 12z" fill="#fff"/></svg>
+  <span class="snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  <svg class="pf l" viewBox="0 0 120 70"><use href="#puff"/></svg><svg class="pf r" viewBox="0 0 120 70"><use href="#puff"/></svg>
+  <b class="bok">福</b><div class="nyt"><strong>붉은 양의 해</strong><span>새해 복 많이 받으세요</span></div>
+  <svg class="seal" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#c8473c"/><circle cx="24" cy="24" r="19.5" fill="none" stroke="#f3d9a4" stroke-width=".8"/><g class="sheep"><g fill="#fffdf7"><circle cx="17" cy="16" r="5"/><circle cx="24" cy="13.5" r="5.5"/><circle cx="31" cy="16" r="5"/><circle cx="13.5" cy="21.5" r="4"/><circle cx="34.5" cy="21.5" r="4"/><path class="ear el" d="M12 25c-4 0-6 3-5 5 3 1 6-1 7-4z"/><path class="ear er" d="M36 25c4 0 6 3 5 5-3 1-6-1-7-4z"/><path d="M15 21h18c1 9-3 17-9 17s-10-8-9-17z"/></g><ellipse class="eye" cx="20" cy="26" rx="1.3" ry="1.3" fill="#17303f"/><ellipse class="eye" cx="28" cy="26" rx="1.3" ry="1.3" fill="#17303f"/><path d="M22 32.5l2 1.5 2-1.5" fill="none" stroke="#c8473c" stroke-width="1.2" stroke-linecap="round"/></g></svg></div>
  <div class="banner" id="banner" hidden></div>
  <div class="tabs" role="tablist" id="tabs">
   <button data-t="stock" role="tab">재고 입력</button><button data-t="diff" role="tab">과부족 <span>현황</span></button><button data-t="waste" role="tab" hidden>폐기 입력</button>
@@ -265,7 +324,7 @@ select.store{font-size:15px;padding:8px 34px 8px 12px;border-width:2px}
  <div class="bar" id="bar"></div>
  <div id="view"></div>
 </main>
-<div class="sndfab" id="sndfab"><button id="bgmBtn" aria-label="배경음악 켜기/끄기"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>BGM</span></button><button id="sfxBtn" aria-label="효과음 켜기/끄기"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>효과음</span></button></div>
+<div class="sndfab" id="sndfab"><button id="sndBtn" aria-label="음향 켜기/끄기"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="lb">음향</span></button></div>
 <script>
 const FIREBASE_CONFIG={apiKey:"AIzaSyDQc581uTIftCreCMgXrG46-7CX1_kGFKs",authDomain:"ichon-schedule.firebaseapp.com",projectId:"ichon-schedule",storageBucket:"ichon-schedule.firebasestorage.app",messagingSenderId:"156976976207",appId:"1:156976976207:web:ea6c92532387681f5b353a"};
 const COLLECTION='xmcount';      // XM취합봇과 같은 곳에 저장. 문서 이름을 g01~로 써서 케이크 데이터(s01~)와 섞이지 않는다.
@@ -390,7 +449,7 @@ addEventListener('pagehide',flush);document.addEventListener('visibilitychange',
 function seg(cls,name,items,cur){return`<div class="seg ${cls}" data-seg="${name}">`+items.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')+'</div>'}
 const daySeg=()=>{let ds=(tab==='waste'?SEQW:SEQ).slice();[today,day].forEach(d=>{if(!ds.includes(d))ds.push(d)});ds.sort((a,b)=>(SEQW.indexOf(a)<0?99:SEQW.indexOf(a))-(SEQW.indexOf(b)<0?99:SEQW.indexOf(b)));return`<div class="seg day${ds.length>4?' many':''}" data-seg="day">`+ds.map(d=>`<button data-v="${d}" aria-pressed="${d===day}" class="${d===today?'now':'off'}"${d!==today&&!admin?' aria-disabled="true" title="관리자만 볼 수 있어요"':''}>${dShort(d)}${d===today?'<small>오늘</small>':''}</button>`).join('')+'</div>'};
 const DL=()=>admin?'<button class="btn" data-act="img">이미지 받기</button><button class="btn" data-act="xlsx">엑셀 받기</button>':'';
-function chrome(){const a=$('admBtn');a.textContent=admin?'관리자 해제':'관리자';a.classList.toggle('on',admin);$('bgmBtn').setAttribute('aria-pressed',AU.bgm);$('sfxBtn').setAttribute('aria-pressed',AU.sfxOn)}
+function chrome(){const a=$('admBtn');a.textContent=admin?'관리자 해제':'관리자';a.classList.toggle('on',admin);$('sndBtn').setAttribute('aria-pressed',AU.bgm||AU.sfxOn)}
 function render(){
  flush();chrome();
  [...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
@@ -610,7 +669,8 @@ function sfx(k){
  else if(k==='err'){tone(F,'sawtooth',196,n,.22,.05,.005);tone(F,'sawtooth',155,n+.12,.3,.05,.005)}
 }
 function setSound(which){
- if(which==='bgm'){AU.bgm=!AU.bgm;ls.set('giftcount_bgm',AU.bgm?'1':'0');if(AU.bgm){if(!bgmStart())AU.bgm=false}else bgmStop()}
+ if(which==='all'){const on=!(AU.bgm||AU.sfxOn);AU.bgm=AU.sfxOn=on;ls.set('giftcount_bgm',on?'1':'0');ls.set('giftcount_sfx',on?'1':'0');if(on){if(!bgmStart())AU.bgm=false;sfx('ok')}else bgmStop()}
+ else if(which==='bgm'){AU.bgm=!AU.bgm;ls.set('giftcount_bgm',AU.bgm?'1':'0');if(AU.bgm){if(!bgmStart())AU.bgm=false}else bgmStop()}
  else{AU.sfxOn=!AU.sfxOn;ls.set('giftcount_sfx',AU.sfxOn?'1':'0');if(AU.sfxOn)sfx('ok')}
  render();
 }
@@ -666,7 +726,7 @@ $('view').addEventListener('click',e=>{
  render();
 });
 $('view').addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('pl')){d.open?openP.add(d.dataset.p):openP.delete(d.dataset.p)}},true);
-$('admBtn').addEventListener('click',()=>{sfx('tap');toggleAdmin()});$('bgmBtn').addEventListener('click',()=>setSound('bgm'));$('sfxBtn').addEventListener('click',()=>setSound('sfx'));
+$('admBtn').addEventListener('click',()=>{sfx('tap');toggleAdmin()});$('sndBtn').addEventListener('click',()=>setSound('all'));
 $('theme').addEventListener('click',()=>{const r=document.documentElement,t=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=t;ls.set('giftcount_theme',t)});
 
 setInterval(()=>{const b=bizDay();if(b.d!==today&&!document.querySelector('input.c:focus')){flush();const follow=day===today;today=b.d;if(follow||!admin){day=today;dayLab=mkLab()}render()}},30000);
