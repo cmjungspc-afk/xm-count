@@ -623,13 +623,12 @@ function renderLY(){
 }
 function renderDiff(){
  // 과부족 = 재고 − 판매량. 남으면 +, 모자라면 −, 합계는 둘을 그대로 더한 값.
- const ent=STORES.filter(s=>has(s.id,day,'stock'));
- if(!ent.length){$('view').innerHTML=`<div class="empty"><b>${dLab(day)} 마감 재고를 넣은 점포가 아직 없어요.</b><br>점포가 재고를 입력하면 전년 판매량과 비교한 과부족이 여기에 나와요.</div>`;return}
+ const entR=STORES.filter(s=>has(s.id,day,'stock')),ent=STORES;   // 미입력 점포도 재고 0으로 보고 계산
  const one=dview==='prod'?STORES.find(s=>s.id===dstore):null,scope=one?ent.filter(s=>s===one):ent;
  let sq=0,sa=0,oq=0,oa=0;scope.forEach(s=>P.forEach(p=>{if(off(p))return;const d=diffOf(s,p);if(d<0){sq-=d;sa-=d*p.p}else{oq+=d;oa+=d*p.p}}));
  const KEY='~1/1 판매 대비',nq=oq-sq,na=oa-sa,sc=v=>v<0?'neg':v>0?'pos':'z',kc=v=>v<0?'bad':'ok';
- const cards=`<div class="cards big"><div class="card key ${kc(na)}"><span>${KEY} <em>과부족 금액</em></span><b class="num">${cu('dA'+(one?one.id:''),na,'sk')}<small> 천원</small></b><small class="sub2 num">부족 −${fk(sa)} · 여유 +${fk(oa)}</small></div><div class="card key ${kc(nq)}"><span>${KEY} <em>과부족 수량</em></span><b class="num">${cu('dQ'+(one?one.id:''),nq,'s')}<small>개</small></b><small class="sub2 num">부족 −${fm(sq)} · 여유 +${fm(oq)}</small></div>${one?`<div class="card"><span>보고 있는 점포</span><b>${esc(one.n)}</b><small class="sub2">${scope.length?(tsOf(one.id,day,'stock')?hm(tsOf(one.id,day,'stock'))+' 입력':'입력함'):'아직 재고 미입력'}</small></div>`:`<div class="card"><span>재고 입력 점포</span><b class="num">${ent.length}<small> / ${STORES.length}</small></b></div>`}</div>`;
- const nt=`<p class="note">과부족 = ${dLab(day)} 마감 재고 − ${lyDays().length?'전년 '+lyDays().map(d=>dShort(d).replace(/\(.\)/,'')).join(' + ')+' 판매량':'0 (1/1까지 남은 판매일 없음)'} · 남으면 +, 모자라면 −${excl?' · 쿠키·랑그드샤·모나카는 빼고 계산':''} · 재고를 넣은 점포만 계산 · 그 점포의 빈칸은 0으로 봄 · 빨간 머리글을 누르면 부족 큰 순 ↔ 여유 큰 순</p>`;
+ const cards=`<div class="cards big"><div class="card key ${kc(na)}"><span>${KEY} <em>과부족 금액</em></span><b class="num">${cu('dA'+(one?one.id:''),na,'sk')}<small> 천원</small></b><small class="sub2 num">부족 −${fk(sa)} · 여유 +${fk(oa)}</small></div><div class="card key ${kc(nq)}"><span>${KEY} <em>과부족 수량</em></span><b class="num">${cu('dQ'+(one?one.id:''),nq,'s')}<small>개</small></b><small class="sub2 num">부족 −${fm(sq)} · 여유 +${fm(oq)}</small></div>${one?`<div class="card"><span>보고 있는 점포</span><b>${esc(one.n)}</b><small class="sub2">${entR.includes(one)?(tsOf(one.id,day,'stock')?hm(tsOf(one.id,day,'stock'))+' 입력':'입력함'):'미입력 · 재고 0으로 계산'}</small></div>`:`<div class="card"><span>재고 입력 점포</span><b class="num">${entR.length}<small> / ${STORES.length}</small></b></div>`}</div>`;
+ const nt=`<p class="note">과부족 = ${dLab(day)} 마감 재고 − ${lyDays().length?'전년 '+lyDays().map(d=>dShort(d).replace(/\(.\)/,'')).join(' + ')+' 판매량':'0 (1/1까지 남은 판매일 없음)'} · 남으면 +, 모자라면 −${excl?' · 쿠키·랑그드샤·모나카는 빼고 계산':''} · 빈칸과 미입력 점포는 재고 0으로 계산 · 빨간 머리글을 누르면 부족 큰 순 ↔ 여유 큰 순</p>`;
  if(dview==='prod'){
   const rows=P.filter(p=>!off(p)).map(p=>{let st=0,l=0;const sh=[];scope.forEach(s=>{st+=val(s.id,day,'stock',p.id)||0;l+=ly(s,p);const d=diffOf(s,p);if(d<0)sh.push([s.n,d])});sh.sort((a,b)=>a[1]-b[1]);return{p,st,l,q:st-l,a:(st-l)*p.p,sh}}).sort((a,b)=>(a.a-b.a)*-dsort||a.p.i-b.p.i);
   let body='',T={st:0,l:0,q:0,a:0};
@@ -645,7 +644,7 @@ function renderDiff(){
  const tbl=u=>{const sg=u==='q'?SG:sk,m=p=>u==='q'?1:p.p,col=P.map(()=>0),gt=MIDS.map(()=>0),U=u==='q'?'수량':'금액';let tot=0,body='';
   order.forEach(s=>{const e=ent.includes(s),rg=MIDS.map(()=>0);let r=0;
    const tds=P.map((p,i)=>{if(!e)return`<td class="z${p.gs?' gs':''}">·</td>`;const x=diffOf(s,p)*m(p);if(!off(p))r+=x;col[i]+=x;rg[p.m]+=x;gt[p.m]+=x;return`<td class="num ${sc(x)}${p.gs?' gs':''}">${sg(x)}</td>`}).join('');
-   tot+=r;body+=`<tr class="${e?'':'none'}"><th class="s">${esc(s.n)}<small>${e?'':'미입력'}</small></th>${tds}<td class="t num gs kc ${e?sc(r):'z'}">${e?sg(r):'·'}</td>${MIDS.map((g,i)=>`<td class="num ${e?sc(rg[i]):'z'}${i?'':' gs'}">${e?sg(rg[i]):'·'}</td>`).join('')}<td class="s2">${esc(s.n)}</td></tr>`});
+   tot+=r;body+=`<tr class="${e?'':'none'}"><th class="s">${esc(s.n)}<small>${entR.includes(s)?'':'미입력'}</small></th>${tds}<td class="t num gs kc ${e?sc(r):'z'}">${e?sg(r):'·'}</td>${MIDS.map((g,i)=>`<td class="num ${e?sc(rg[i]):'z'}${i?'':' gs'}">${e?sg(rg[i]):'·'}</td>`).join('')}<td class="s2">${esc(s.n)}</td></tr>`});
   const tail=`<th class="gs kh" rowspan="2" data-so="d">과부족<br>${U} 합계${ar(dsort)}</th>`+MIDS.map((g,i)=>`<th class="m${i}${i?'':' gs'}" rowspan="2">${g}<br>${U}</th>`).join('')+'<th rowspan="2">점포</th>';
   return`<div class="sec ${u==='q'?'in':'out'}"><b class="amt">${U}</b>${ZM}<small>~1/1 판매 대비 과부족 ${U} · ${u==='q'?'단위: 개':'단위: 천원'} · 빨강(−) = 부족 · 초록(+) = 여유</small></div><div class="mxw"><table class="mx"><thead>${groupHead('점포',null,tail)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${col.map((c,i)=>`<td class="num${P[i].gs?' gs':''}" style="color:var(--${c<0?'bad':c>0?'ok':'mute'})">${sg(c)}</td>`).join('')}<td class="num gs" style="color:var(--${kc(tot)})">${sg(tot)}</td>${gt.map((c,i)=>`<td class="num${i?'':' gs'}" style="color:var(--${c<0?'bad':c>0?'ok':'mute'})">${sg(c)}</td>`).join('')}<td></td></tr></tfoot></table></div>`};
  keepScroll(()=>{$('view').innerHTML=cards+`<div class="sheet"><div class="sh"><h2>과부족 현황 <small class="h2s">~1/1 판매 대비 <em class="k">품목별 과부족</em></small></h2><span>${dayLab} · 위는 수량, 아래는 금액</span></div>${nt}${tbl('q')}${tbl('a')}</div>`});
@@ -674,8 +673,8 @@ async function toXlsx(btn){
   days.forEach(x=>{
    const st=STORES.map(s=>[s.n,P.map(p=>has(s.id,x.d,'stock')?(val(s.id,x.d,'stock',p.id)??null):null)]);
    let ws=sheet(`재고 ${dLab(x.d)}`);block(ws,`${dLab(x.d)} 재고 수량`,st,false);block(ws,`${dLab(x.d)} 재고 금액 환산가 (천원)`,st,true);
-   day=x.d;const df=STORES.map(s=>[s.n,P.map(p=>has(s.id,x.d,'stock')?(val(s.id,x.d,'stock',p.id)||0)-ly(s,p):null)]);day=today;
-   ws=sheet(`과부족 ${dLab(x.d)}`);block(ws,`${dLab(x.d)} 과부족 수량 (재고 − 전년 판매량, 미입력 점포는 빈칸)`,df,false,-dsort);block(ws,`${dLab(x.d)} 과부족 금액 (천원)`,df,true,-dsort);
+   day=x.d;const df=STORES.map(s=>[s.n,P.map(p=>(val(s.id,x.d,'stock',p.id)||0)-ly(s,p))]);day=today;
+   ws=sheet(`과부족 ${dLab(x.d)}`);block(ws,`${dLab(x.d)} 과부족 수량 (재고 − 전년 판매량, 미입력 점포는 재고 0)`,df,false,-dsort);block(ws,`${dLab(x.d)} 과부족 금액 (천원)`,df,true,-dsort);
    if(WASTE_ON){const wa=STORES.map(s=>[s.n,P.map(p=>has(s.id,x.d,'waste')?(val(s.id,x.d,'waste',p.id)??null):null)]);
    ws=sheet(`폐기 ${dLab(x.d)}`);block(ws,`${dLab(x.d)} 폐기 수량`,wa,false);block(ws,`${dLab(x.d)} 폐기 금액 환산가 (천원)`,wa,true);}
   });
