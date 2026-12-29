@@ -241,6 +241,7 @@ select.store{font-size:15px;padding:8px 34px 8px 12px;border-width:2px}
 .sndfab button span{font-size:9.5px;font-weight:800;line-height:1}
 .sndfab button[aria-pressed=true]{border-color:#d9b76f;background:linear-gradient(180deg,#f5e3b8,#d9b76f);color:#241b0b;opacity:1}
 @media (max-width:520px){.hadm{height:30px;padding:0 9px;font-size:11.5px}.sync span{max-width:5.5em;overflow:hidden;text-overflow:ellipsis}.sndfab button{width:46px;height:46px}}
+.sheet.cap .mxw{max-height:none!important;overflow:visible!important}.sheet.cap .mx th,.sheet.cap .mx td{position:static!important}.sheet.cap .zm{display:none}
 </style>
 </head>
 <body>
@@ -388,13 +389,14 @@ addEventListener('pagehide',flush);document.addEventListener('visibilitychange',
 /* ───────── 화면 ───────── */
 function seg(cls,name,items,cur){return`<div class="seg ${cls}" data-seg="${name}">`+items.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')+'</div>'}
 const daySeg=()=>{let ds=(tab==='waste'?SEQW:SEQ).slice();[today,day].forEach(d=>{if(!ds.includes(d))ds.push(d)});ds.sort((a,b)=>(SEQW.indexOf(a)<0?99:SEQW.indexOf(a))-(SEQW.indexOf(b)<0?99:SEQW.indexOf(b)));return`<div class="seg day${ds.length>4?' many':''}" data-seg="day">`+ds.map(d=>`<button data-v="${d}" aria-pressed="${d===day}" class="${d===today?'now':'off'}"${d!==today&&!admin?' aria-disabled="true" title="관리자만 볼 수 있어요"':''}>${dShort(d)}${d===today?'<small>오늘</small>':''}</button>`).join('')+'</div>'};
+const DL=()=>admin?'<button class="btn" data-act="img">이미지 받기</button><button class="btn" data-act="xlsx">엑셀 받기</button>':'';
 function chrome(){const a=$('admBtn');a.textContent=admin?'관리자 해제':'관리자';a.classList.toggle('on',admin);$('bgmBtn').setAttribute('aria-pressed',AU.bgm);$('sfxBtn').setAttribute('aria-pressed',AU.sfxOn)}
 function render(){
  flush();chrome();
  [...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
- const tools=`<span class="grow"></span>${tab==='diff'?seg('big','unit',[['q','과부족 수량'],['a','과부족 금액']],dunit):''}<button class="btn" data-act="xlsx">엑셀 받기</button>`;
+ const tools=`<span class="grow"></span>${DL()}`;
  if(tab==='diff'){
-  $('bar').innerHTML=daySeg()+seg('','dview',[['store','전체 표'],['prod','점포별 상세']],dview)+(dview==='prod'?`<select class="store" id="dstoreSel" aria-label="점포 선택"><option value="">전 점포 합계</option>${STORES.map(s=>`<option value="${s.id}"${s.id===dstore?' selected':''}>${esc(s.n)}</option>`).join('')}</select>`:'')+'<span class="grow"></span><button class="btn" data-act="xlsx">엑셀 받기</button>';
+  $('bar').innerHTML=daySeg()+seg('','dview',[['store','전체 표'],['prod','점포별 상세']],dview)+(dview==='prod'?`<select class="store" id="dstoreSel" aria-label="점포 선택"><option value="">전 점포 합계</option>${STORES.map(s=>`<option value="${s.id}"${s.id===dstore?' selected':''}>${esc(s.n)}</option>`).join('')}</select>`:'')+'<span class="grow"></span>'+DL();
   renderDiff();
  }else{
   $('bar').innerHTML=daySeg()+tools;
@@ -522,6 +524,45 @@ async function toXlsx(btn){
  btn.textContent=old;btn.disabled=false;
 }
 
+/* ───────── 이미지 받기: 지금 보이는 표를 그대로 PNG 한 장으로 ───────── */
+function toImage(btn){
+ const sheet=document.querySelector('#view .sheet');if(!sheet){alert('받을 표가 아직 없어요.');return}
+ const old=btn.textContent;btn.textContent='만드는 중…';btn.disabled=true;
+ try{
+  const hint=document.querySelector('tr.hint');if(hint)hint.remove();
+  sheet.classList.add('cap');   // 잠깐 고정·스크롤을 풀어 표 전체 위치를 잰다
+  const title=((sheet.querySelector('.sh h2')||{}).innerText||'').replace(/\s*\n\s*/g,' · '),sub=((sheet.querySelector('.sh span')||{}).innerText||'').replace(/\s*\n\s*/g,' ');
+  const blocks=[...sheet.querySelectorAll('table.mx')].map(t=>{
+   const r=t.getBoundingClientRect(),sec=t.closest('.mxw').previousElementSibling,lab=sec&&sec.classList.contains('sec')?((sec.querySelector('b.amt')||{}).textContent||''):'';
+   const cells=[...t.querySelectorAll('th,td')].map(c=>{const b=c.getBoundingClientRect(),cs=getComputedStyle(c),inp=c.querySelector('input'),is=inp?getComputedStyle(inp):cs;
+    return{x:b.left-r.left,y:b.top-r.top,w:b.width,h:b.height,bg:cs.backgroundColor,col:is.color,fw:is.fontWeight,fs:parseFloat(is.fontSize),al:inp?'center':cs.textAlign,tx:inp?inp.value:c.innerText.replace(/\s*\n\s*/g,'\n').trim()}});
+   return{w:r.width,h:r.height,lab,cells}});
+  sheet.classList.remove('cap');
+  const PAD=28,HEAD=88,W=Math.ceil(Math.max(...blocks.map(b=>b.w),480)+PAD*2),H=Math.ceil(HEAD+blocks.reduce((a,b)=>a+(b.lab?40:14)+b.h,0)+PAD+26);
+  const S=Math.max(1,Math.min(2,Math.sqrt(15e6/(W*H)))),cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);
+  const g=cv.getContext('2d'),FF='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';g.scale(S,S);
+  g.fillStyle='#fffdf7';g.fillRect(0,0,W,H);g.fillStyle='#17303f';g.textBaseline='middle';
+  g.font='800 24px '+FF;g.textAlign='left';g.fillText(title,PAD,PAD+12);
+  g.font='500 13.5px '+FF;g.fillStyle='#5d7584';g.fillText(sub+' · '+new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 받음',PAD,PAD+40);
+  g.strokeStyle='#c9a55a';g.lineWidth=1;g.beginPath();g.moveTo(PAD,HEAD-6);g.lineTo(W-PAD,HEAD-6);g.stroke();
+  let y=HEAD;
+  blocks.forEach(b=>{
+   if(b.lab){g.font='800 17px '+FF;g.fillStyle='#17303f';g.textAlign='left';g.fillText(b.lab,PAD,y+22);y+=40}else y+=14;
+   g.fillStyle='#fff';g.fillRect(PAD,y,b.w,b.h);
+   b.cells.forEach(c=>{if(c.w<1||c.h<1)return;const X=PAD+c.x,Y=y+c.y;
+    if(c.bg&&c.bg!=='rgba(0, 0, 0, 0)'&&c.bg!=='transparent'){g.fillStyle=c.bg;g.fillRect(X,Y,c.w,c.h)}
+    g.strokeStyle='#cfd6d2';g.lineWidth=.6;g.strokeRect(X+.3,Y+.3,c.w,c.h);
+    if(!c.tx)return;const lines=c.tx.split('\n'),lh=c.fs*1.25;g.font=`${c.fw} ${c.fs}px ${FF}`;g.fillStyle=c.col;
+    const al=c.al==='right'||c.al==='end'?'right':c.al==='center'?'center':'left';g.textAlign=al;const tx=al==='right'?X+c.w-7:al==='center'?X+c.w/2:X+7;
+    lines.forEach((t,i)=>g.fillText(t,tx,Y+c.h/2+(i-(lines.length-1)/2)*lh,c.w-6))});
+   g.strokeStyle='#8f9c97';g.lineWidth=1;g.strokeRect(PAD,y,b.w,b.h);y+=b.h});
+  g.font='500 12px '+FF;g.fillStyle='#8a97a0';g.textAlign='right';g.fillText('선물취합봇',W-PAD,H-18);
+  const name=`${title.split(' · ')[0].split('~')[0].trim()||'선물취합'}_${dLab(day)} 마감.png`;
+  cv.toBlob(bl=>{if(!bl){alert('이미지를 만들지 못했어요.');return}const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);sfx('ok')},'image/png');
+ }catch(e){sheet.classList.remove('cap');alert('이미지를 만들지 못했어요.')}
+ btn.textContent=old;btn.disabled=false;
+}
+
 /* ───────── 소리: 효과음 + BGM (기기에서 직접 만들어 내는 소리, 음원 파일 없음) ───────── */
 const AU={ctx:null,bgm:ls.get('giftcount_bgm')!=='0',sfxOn:ls.get('giftcount_sfx')!=='0',next:0,bar:0,timer:null,lastSave:0};
 function auInit(){
@@ -577,6 +618,7 @@ $('bar').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const g=b.closest('[data-seg]'),a=b.dataset.act;if(a!=='sfx'&&a!=='bgm')sfx(b.getAttribute('aria-disabled')==='true'?'err':'tap');
  if(g){const n=g.dataset.seg,v=b.dataset.v;flush();if(n==='day'){if(v!==today&&!admin)return;day=v;dayLab=mkLab()}else if(n==='unit'){if(tab==='diff')dunit=v;else unit=v}else if(n==='dview')dview=v;render()}
  else if(a==='xlsx')toXlsx(b);
+ else if(a==='img')toImage(b);
  else if(a==='admin')toggleAdmin();
  else if(a==='bgm'||a==='sfx')setSound(a);
 });
