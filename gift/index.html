@@ -172,7 +172,7 @@ input.c:focus{outline:2px solid #1f8a5f;outline-offset:-2px;background:#e9f6ef}
 @keyframes bob{50%{transform:translateY(-6px)}}
 @media (max-width:520px){.tabs button{font-size:15px;padding:12px 0}.htitle span{display:none}.htitle b{white-space:nowrap;font-size:17px}.sync{padding:5px 8px;font-size:11px;gap:5px}.hwrap{gap:8px}.logo{width:34px;height:34px}
  main{padding:12px 8px 0}.bar{gap:6px}
- .seg.day{display:flex;width:100%}.seg.day button{flex:1;padding:9px 0;font-size:13.5px;white-space:nowrap}
+ .seg.day{display:flex;flex-wrap:wrap;width:100%}.seg.day button{flex:1 0 30%;padding:9px 0;font-size:13.5px;white-space:nowrap}
  .seg.day button{line-height:1.2}.seg.day button small{display:block;width:max-content;margin:2px auto 0;font-size:10px;padding:1px 6px}
  .seg button,.seg.big button{font-size:13.5px;padding:8px 11px}.btn{font-size:13px;padding:8px 11px}.btn.sq{width:36px;padding:8px 0}.btn.adm{padding:8px 10px}
  .cards{grid-template-columns:1fr 1fr;gap:6px}.card{padding:10px 12px}
@@ -267,9 +267,9 @@ const LY=[[18,4,6,9,8,9,7,9,7,0,0,0,6,15,11,0,0,7,6,5,0,2,2,2,2,6,2,3,3,0,1,0,6,
 const pad=n=>String(n).padStart(2,'0');
 const STORES=STORE_NAMES.map((n,i)=>({id:'g'+pad(i+1),n,i}));
 const P=PRODUCTS.map(([c,n,s,p,g],i)=>({id:'p'+c,n,s,p,g,m:MIDOF[g],i,gs:i>0&&PRODUCTS[i-1][4]!==g}));
-const SEQ=['29','30','31','01'];   // 취합 기간: 12/29 ~ 1/1 마감
+const SEQ=['29','30','31','01'],SEQW=['29','30','31','01','02','03'];   // 재고·과부족은 1/1까지, 폐기는 1/3까지   // 취합 기간: 12/29 ~ 1/1 마감
 const bizDay=()=>{const t=new Date(Date.now()+9*36e5);return{d:pad(t.getUTCDate())}};
-const WK={'29':'화','30':'수','31':'목','01':'금'},dShort=d=>(Number(d)>=20?'12/':'1/')+Number(d)+(WK[d]?`(${WK[d]})`:'');
+const WK={'29':'화','30':'수','31':'목','01':'금','02':'토','03':'일','04':'월'},dShort=d=>(Number(d)>=20?'12/':'1/')+Number(d)+(WK[d]?`(${WK[d]})`:'');
 const dLab=d=>(Number(d)>=20?'12월 ':'1월 ')+Number(d)+'일';
 const LYD=null;   // 전년 일자별 판매 {'30':[[점포별 품목 수량]],'31':…,'01':…} — 받으면 채움
 const KN={stock:'재고',waste:'폐기'};
@@ -375,7 +375,7 @@ addEventListener('pagehide',flush);document.addEventListener('visibilitychange',
 
 /* ───────── 화면 ───────── */
 function seg(cls,name,items,cur){return`<div class="seg ${cls}" data-seg="${name}">`+items.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')+'</div>'}
-const daySeg=()=>{const ds=SEQ.includes(today)?SEQ:SEQ.concat([today]);return`<div class="seg day" data-seg="day">`+ds.map(d=>`<button data-v="${d}" aria-pressed="${d===day}" class="${d===today?'now':'off'}"${d!==today&&!admin?' aria-disabled="true" title="관리자만 볼 수 있어요"':''}>${dShort(d)}${d===today?'<small>오늘</small>':''}</button>`).join('')+`</div><button class="btn adm${admin?' on':''}" data-act="admin">${admin?'관리자 해제':'관리자'}</button><button class="btn snd" data-act="bgm" aria-pressed="${AU.bgm}">♪ BGM</button><button class="btn snd" data-act="sfx" aria-pressed="${AU.sfxOn}">효과음</button>`};
+const daySeg=()=>{let ds=(tab==='waste'?SEQW:SEQ).slice();[today,day].forEach(d=>{if(!ds.includes(d))ds.push(d)});ds.sort((a,b)=>(SEQW.indexOf(a)<0?99:SEQW.indexOf(a))-(SEQW.indexOf(b)<0?99:SEQW.indexOf(b)));return`<div class="seg day" data-seg="day">`+ds.map(d=>`<button data-v="${d}" aria-pressed="${d===day}" class="${d===today?'now':'off'}"${d!==today&&!admin?' aria-disabled="true" title="관리자만 볼 수 있어요"':''}>${dShort(d)}${d===today?'<small>오늘</small>':''}</button>`).join('')+`</div><button class="btn adm${admin?' on':''}" data-act="admin">${admin?'관리자 해제':'관리자'}</button><button class="btn snd" data-act="bgm" aria-pressed="${AU.bgm}">♪ BGM</button><button class="btn snd" data-act="sfx" aria-pressed="${AU.sfxOn}">효과음</button>`};
 function render(){
  flush();
  [...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
@@ -493,7 +493,7 @@ async function toXlsx(btn){
    ws.addRow([]);return any;
   };
   const sheet=n=>{const ws=wb.addWorksheet(n,{views:[{state:'frozen',xSplit:1}]});ws.getColumn(1).width=16;for(let i=2;i<=P.length+2;i++)ws.getColumn(i).width=11;return ws};
-  const ks=new Set([day]);Object.values(DATA).forEach(x=>Object.keys((x&&x.v)||{}).forEach(d=>ks.add(d)));const days=[...ks].sort((a,b)=>(SEQ.indexOf(a)<0?99:SEQ.indexOf(a))-(SEQ.indexOf(b)<0?99:SEQ.indexOf(b))).filter(d=>d===day||STORES.some(s=>has(s.id,d,'stock')||has(s.id,d,'waste'))).map(d=>({d}));const today=day;
+  const ks=new Set([day]);Object.values(DATA).forEach(x=>Object.keys((x&&x.v)||{}).forEach(d=>ks.add(d)));const days=[...ks].sort((a,b)=>(SEQW.indexOf(a)<0?99:SEQW.indexOf(a))-(SEQW.indexOf(b)<0?99:SEQW.indexOf(b))).filter(d=>d===day||STORES.some(s=>has(s.id,d,'stock')||has(s.id,d,'waste'))).map(d=>({d}));const today=day;
   days.forEach(x=>{
    const st=STORES.map(s=>[s.n,P.map(p=>has(s.id,x.d,'stock')?(val(s.id,x.d,'stock',p.id)??null):null)]);
    let ws=sheet(`재고 ${dLab(x.d)}`);block(ws,`${dLab(x.d)} 재고 수량`,st,false);block(ws,`${dLab(x.d)} 재고 금액 환산가 (원)`,st,true);
