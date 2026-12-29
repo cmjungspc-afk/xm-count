@@ -524,43 +524,57 @@ async function toXlsx(btn){
  btn.textContent=old;btn.disabled=false;
 }
 
-/* ───────── 이미지 받기: 지금 보이는 표를 그대로 PNG 한 장으로 ───────── */
-function toImage(btn){
- const sheet=document.querySelector('#view .sheet');if(!sheet){alert('받을 표가 아직 없어요.');return}
- const old=btn.textContent;btn.textContent='만드는 중…';btn.disabled=true;
+/* ───────── 이미지 받기: 재고 수량 · 재고 금액 · 과부족, PNG 3장 ───────── */
+// 화면에 그려진 표(sheet 안의 pick번째 표들)를 그대로 캔버스에 옮긴다.
+function drawSheet(sheet,pick,title){
+ const hint=document.querySelector('tr.hint');if(hint)hint.remove();
+ sheet.classList.add('cap');   // 잠깐 고정·스크롤을 풀어 표 전체 위치를 잰다
+ const sub=((sheet.querySelector('.sh span')||{}).innerText||'').replace(/\s*\n\s*/g,' ');
+ const blocks=[...sheet.querySelectorAll('table.mx')].filter((t,n)=>!pick||pick.includes(n)).map(t=>{
+  const r=t.getBoundingClientRect(),sec=t.closest('.mxw').previousElementSibling,lab=sec&&sec.classList.contains('sec')?((sec.querySelector('b.amt')||{}).textContent||''):'';
+  const cells=[...t.querySelectorAll('th,td')].map(c=>{const b=c.getBoundingClientRect(),cs=getComputedStyle(c),inp=c.querySelector('input'),is=inp?getComputedStyle(inp):cs;
+   return{x:b.left-r.left,y:b.top-r.top,w:b.width,h:b.height,bg:cs.backgroundColor,col:is.color,fw:is.fontWeight,fs:parseFloat(is.fontSize),al:inp?'center':cs.textAlign,tx:inp?inp.value:c.innerText.replace(/\s*\n\s*/g,'\n').trim()}});
+  return{w:r.width,h:r.height,lab,cells}});
+ sheet.classList.remove('cap');
+ const PAD=28,HEAD=88,W=Math.ceil(Math.max(...blocks.map(b=>b.w),480)+PAD*2),H=Math.ceil(HEAD+blocks.reduce((a,b)=>a+(b.lab?40:14)+b.h,0)+PAD+26);
+ const S=Math.max(1,Math.min(2,Math.sqrt(15e6/(W*H)))),cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);
+ const g=cv.getContext('2d'),FF='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';g.scale(S,S);
+ g.fillStyle='#fffdf7';g.fillRect(0,0,W,H);g.fillStyle='#17303f';g.textBaseline='middle';
+ g.font='800 24px '+FF;g.textAlign='left';g.fillText(title,PAD,PAD+12);
+ g.font='500 13.5px '+FF;g.fillStyle='#5d7584';g.fillText(sub+' · '+new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 받음',PAD,PAD+40);
+ g.strokeStyle='#c9a55a';g.lineWidth=1;g.beginPath();g.moveTo(PAD,HEAD-6);g.lineTo(W-PAD,HEAD-6);g.stroke();
+ let y=HEAD;
+ blocks.forEach(b=>{
+  if(b.lab){g.font='800 17px '+FF;g.fillStyle='#17303f';g.textAlign='left';g.fillText(b.lab,PAD,y+22);y+=40}else y+=14;
+  g.fillStyle='#fff';g.fillRect(PAD,y,b.w,b.h);
+  b.cells.forEach(c=>{if(c.w<1||c.h<1)return;const X=PAD+c.x,Y=y+c.y;
+   if(c.bg&&c.bg!=='rgba(0, 0, 0, 0)'&&c.bg!=='transparent'){g.fillStyle=c.bg;g.fillRect(X,Y,c.w,c.h)}
+   g.strokeStyle='#cfd6d2';g.lineWidth=.6;g.strokeRect(X+.3,Y+.3,c.w,c.h);
+   if(!c.tx)return;const lines=c.tx.split('\n'),lh=c.fs*1.25;g.font=`${c.fw} ${c.fs}px ${FF}`;g.fillStyle=c.col;
+   const al=c.al==='right'||c.al==='end'?'right':c.al==='center'?'center':'left';g.textAlign=al;const tx=al==='right'?X+c.w-7:al==='center'?X+c.w/2:X+7;
+   lines.forEach((t,i)=>g.fillText(t,tx,Y+c.h/2+(i-(lines.length-1)/2)*lh,c.w-6))});
+  g.strokeStyle='#8f9c97';g.lineWidth=1;g.strokeRect(PAD,y,b.w,b.h);y+=b.h});
+ g.font='500 12px '+FF;g.fillStyle='#8a97a0';g.textAlign='right';g.fillText('선물취합봇',W-PAD,H-18);
+ return cv;
+}
+const saveCanvas=(cv,name)=>new Promise(res=>cv.toBlob(bl=>{if(bl){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}res(!!bl)},'image/png'));
+async function toImage(btn){
+ flush();
+ const keep={tab,dview},made=[],z=zoom,bar=$('bar'),sx=scrollX,sy=scrollY;
  try{
-  const hint=document.querySelector('tr.hint');if(hint)hint.remove();
-  sheet.classList.add('cap');   // 잠깐 고정·스크롤을 풀어 표 전체 위치를 잰다
-  const title=((sheet.querySelector('.sh h2')||{}).innerText||'').replace(/\s*\n\s*/g,' · '),sub=((sheet.querySelector('.sh span')||{}).innerText||'').replace(/\s*\n\s*/g,' ');
-  const blocks=[...sheet.querySelectorAll('table.mx')].map(t=>{
-   const r=t.getBoundingClientRect(),sec=t.closest('.mxw').previousElementSibling,lab=sec&&sec.classList.contains('sec')?((sec.querySelector('b.amt')||{}).textContent||''):'';
-   const cells=[...t.querySelectorAll('th,td')].map(c=>{const b=c.getBoundingClientRect(),cs=getComputedStyle(c),inp=c.querySelector('input'),is=inp?getComputedStyle(inp):cs;
-    return{x:b.left-r.left,y:b.top-r.top,w:b.width,h:b.height,bg:cs.backgroundColor,col:is.color,fw:is.fontWeight,fs:parseFloat(is.fontSize),al:inp?'center':cs.textAlign,tx:inp?inp.value:c.innerText.replace(/\s*\n\s*/g,'\n').trim()}});
-   return{w:r.width,h:r.height,lab,cells}});
-  sheet.classList.remove('cap');
-  const PAD=28,HEAD=88,W=Math.ceil(Math.max(...blocks.map(b=>b.w),480)+PAD*2),H=Math.ceil(HEAD+blocks.reduce((a,b)=>a+(b.lab?40:14)+b.h,0)+PAD+26);
-  const S=Math.max(1,Math.min(2,Math.sqrt(15e6/(W*H)))),cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);
-  const g=cv.getContext('2d'),FF='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';g.scale(S,S);
-  g.fillStyle='#fffdf7';g.fillRect(0,0,W,H);g.fillStyle='#17303f';g.textBaseline='middle';
-  g.font='800 24px '+FF;g.textAlign='left';g.fillText(title,PAD,PAD+12);
-  g.font='500 13.5px '+FF;g.fillStyle='#5d7584';g.fillText(sub+' · '+new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 받음',PAD,PAD+40);
-  g.strokeStyle='#c9a55a';g.lineWidth=1;g.beginPath();g.moveTo(PAD,HEAD-6);g.lineTo(W-PAD,HEAD-6);g.stroke();
-  let y=HEAD;
-  blocks.forEach(b=>{
-   if(b.lab){g.font='800 17px '+FF;g.fillStyle='#17303f';g.textAlign='left';g.fillText(b.lab,PAD,y+22);y+=40}else y+=14;
-   g.fillStyle='#fff';g.fillRect(PAD,y,b.w,b.h);
-   b.cells.forEach(c=>{if(c.w<1||c.h<1)return;const X=PAD+c.x,Y=y+c.y;
-    if(c.bg&&c.bg!=='rgba(0, 0, 0, 0)'&&c.bg!=='transparent'){g.fillStyle=c.bg;g.fillRect(X,Y,c.w,c.h)}
-    g.strokeStyle='#cfd6d2';g.lineWidth=.6;g.strokeRect(X+.3,Y+.3,c.w,c.h);
-    if(!c.tx)return;const lines=c.tx.split('\n'),lh=c.fs*1.25;g.font=`${c.fw} ${c.fs}px ${FF}`;g.fillStyle=c.col;
-    const al=c.al==='right'||c.al==='end'?'right':c.al==='center'?'center':'left';g.textAlign=al;const tx=al==='right'?X+c.w-7:al==='center'?X+c.w/2:X+7;
-    lines.forEach((t,i)=>g.fillText(t,tx,Y+c.h/2+(i-(lines.length-1)/2)*lh,c.w-6))});
-   g.strokeStyle='#8f9c97';g.lineWidth=1;g.strokeRect(PAD,y,b.w,b.h);y+=b.h});
-  g.font='500 12px '+FF;g.fillStyle='#8a97a0';g.textAlign='right';g.fillText('선물취합봇',W-PAD,H-18);
-  const name=`${title.split(' · ')[0].split('~')[0].trim()||'선물취합'}_${dLab(day)} 마감.png`;
-  cv.toBlob(bl=>{if(!bl){alert('이미지를 만들지 못했어요.');return}const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);sfx('ok')},'image/png');
- }catch(e){sheet.classList.remove('cap');alert('이미지를 만들지 못했어요.')}
- btn.textContent=old;btn.disabled=false;
+  // 화면을 잠깐 재고 → 과부족으로 바꿔 가며 3장을 만든 뒤 원래 보던 화면으로 돌아온다. 폰에서도 글자가 또렷하게 100% 크기로 그린다.
+  setZoom(1,true);zoom=1;
+  tab='stock';render();let sh=document.querySelector('#view .sheet');
+  if(sh){made.push([drawSheet(sh,[0],'선물류 재고 현황 · 수량'),`1_재고 수량_${dLab(day)} 마감.png`]);made.push([drawSheet(sh,[1],'선물류 재고 현황 · 금액'),`2_재고 금액_${dLab(day)} 마감.png`])}
+  tab='diff';dview='store';render();sh=document.querySelector('#view .sheet');
+  if(sh)made.push([drawSheet(sh,null,'과부족 현황 · ~1/1 판매 대비'),`3_과부족_${dLab(day)} 마감.png`]);
+ }catch(e){made.length=0}
+ zoom=z;tab=keep.tab;dview=keep.dview;render();scrollTo(sx,sy);
+ const b2=bar.querySelector('[data-act=img]');if(b2){b2.textContent='받는 중…';b2.disabled=true}
+ let ok=0;for(const[cv,name]of made){if(await saveCanvas(cv,name))ok++;await new Promise(r=>setTimeout(r,450))}
+ const b3=bar.querySelector('[data-act=img]');if(b3){b3.textContent='이미지 받기';b3.disabled=false}
+ if(!ok)alert('이미지를 만들지 못했어요.');
+ else{sfx('ok');if(made.length<3)alert('재고를 넣은 점포가 없어서 과부족 이미지는 빠졌어요. 재고 수량·금액 2장만 받았어요.')}
 }
 
 /* ───────── 소리: 효과음 + BGM (기기에서 직접 만들어 내는 소리, 음원 파일 없음) ───────── */
