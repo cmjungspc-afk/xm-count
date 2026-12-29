@@ -653,7 +653,7 @@ function renderDiff(){
    const tds=P.map((p,i)=>{if(!e)return`<td class="z${p.gs?' gs':''}">·</td>`;const x=diffOf(s,p)*m(p);if(!off(p))r+=x;col[i]+=x;rg[p.m]+=x;gt[p.m]+=x;return`<td class="num ${sc(x)}${p.gs?' gs':''}">${sg(x)}</td>`}).join('');
    tot+=r;body+=`<tr class="${e?'':'none'}"><th class="s">${esc(s.n)}<small>${entR.includes(s)?'':'미입력'}</small></th>${tds}<td class="s2 sn">${esc(s.n)}</td><td class="t num gs kc ${e?sc(r):'z'}">${e?sg(r):'·'}</td>${MIDS.map((g,i)=>`<td class="num ${e?sc(rg[i]):'z'}${i?'':' gs'}">${e?sg(rg[i]):'·'}</td>`).join('')}<td class="s2">${esc(s.n)}</td></tr>`});
   const tail=`<th class="sn" rowspan="2">점포</th><th class="gs kh" rowspan="2" data-so="d">과부족<br>${U} 합계${ar(dsort)}</th>`+MIDS.map((g,i)=>`<th class="m${i}${i?'':' gs'}" rowspan="2">${g}<br>${U}</th>`).join('')+'<th rowspan="2">점포</th>';
-  return`<div class="sec ${u==='q'?'in':'out'}"><b class="amt">${U}</b>${ZM}<small>~1/1 판매 대비 과부족 ${U} · ${u==='q'?'단위: 개':'단위: 천원'} · 빨강(−) = 부족 · 초록(+) = 여유</small></div><div class="mxw"><table class="mx"><thead>${groupHead('점포',null,tail)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${col.map((c,i)=>`<td class="num${P[i].gs?' gs':''}" style="color:var(--${c<0?'bad':c>0?'ok':'mute'})">${sg(c)}</td>`).join('')}<td class="sn"></td><td class="num gs" style="color:var(--${kc(tot)})">${sg(tot)}</td>${gt.map((c,i)=>`<td class="num${i?'':' gs'}" style="color:var(--${c<0?'bad':c>0?'ok':'mute'})">${sg(c)}</td>`).join('')}<td></td></tr></tfoot></table></div>`};
+  return`<div class="sec ${u==='q'?'in':'out'}"><b class="amt">${U}</b>${ZM}<small>~1/1 판매 대비 과부족 ${U} · ${u==='q'?'단위: 개':'단위: 천원'} · 빨강(−) = 부족 · 초록(+) = 여유</small></div><div class="mxw"><table class="mx"><thead>${groupHead('점포',null,tail)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${col.map((c,i)=>`<td class="num${P[i].gs?' gs':''}" style="color:var(--${c<0?'bad':c>0?'ok':'mute'})">${sg(c)}</td>`).join('')}<td class="sn" style="font-weight:800">합계</td><td class="num gs" style="color:var(--${kc(tot)})">${sg(tot)}</td>${gt.map((c,i)=>`<td class="num${i?'':' gs'}" style="color:var(--${c<0?'bad':c>0?'ok':'mute'})">${sg(c)}</td>`).join('')}<td></td></tr></tfoot></table></div>`};
  keepScroll(()=>{$('view').innerHTML=cards+`<div class="sheet"><div class="sh"><h2>과부족 현황 <small class="h2s">~1/1 판매 대비 <em class="k">품목별 과부족</em></small></h2><span>${dayLab} · 위는 수량, 아래는 금액</span></div>${nt}${tbl('q')}${tbl('a')}</div>`});
  markX();setZoom(zoom,true);runCU();
 }
@@ -735,6 +735,8 @@ async function toImage(btn){
   tab='stock';render();let sh=document.querySelector('#view .sheet');
   if(sh){made.push([drawSheet(sh,[0],'선물류 재고 현황 · 수량'),`1_재고 수량_${dLab(day)} 마감.png`]);made.push([drawSheet(sh,[1],'선물류 재고 현황 · 금액 (천원)'),`2_재고 금액_${dLab(day)} 마감.png`])}
   tab='diff';dview='store';render();sh=document.querySelector('#view .sheet');
+  // 과부족 이미지는 요약만: 점포 · 과부족 합계 · 중분류별 · 점포 (품목별 열은 뺀다)
+  if(sh)sh.querySelectorAll('table.mx').forEach(t=>[...t.rows].forEach(r=>{const c=[...r.children],hide=r.classList.contains('h')?c:r.classList.contains('g')?c.slice(0,1+GROUPS.length):c.slice(0,1+P.length);hide.forEach(x=>{x.style.display='none'})}));
   if(sh){made.push([drawSheet(sh,[0],'과부족 현황 · 수량 (~1/1 판매 대비)'),`3_과부족 수량_${dLab(day)} 마감.png`]);made.push([drawSheet(sh,[1],'과부족 현황 · 금액 (천원, ~1/1 판매 대비)'),`4_과부족 금액_${dLab(day)} 마감.png`])}
  }catch(e){made.length=0}
  zoom=z;tab=keep.tab;dview=keep.dview;render();scrollTo(sx,sy);
