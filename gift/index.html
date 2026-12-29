@@ -101,7 +101,7 @@ table.mx{border-collapse:separate;border-spacing:0;font-size:calc(14.5px*var(--z
 .mx thead th.s{z-index:3;background:#e9eeeb}
 .mx th.s small{display:block;font-weight:500;color:var(--mute);font-size:.74em}
 .mx thead th.s small{color:#1a5fb4;text-decoration:underline}
-.mx td.s2{text-align:left;font-weight:600}
+.mx td.s2{text-align:left;font-weight:600}.mx td.sn{white-space:nowrap;border-left:2px solid #aab5b1}
 .mx td.z{color:#a7b1ae}
 .mx td.t{font-weight:800;background:#f4f6f4}
 .mx tfoot td,.mx tfoot th{background:#e9eeeb;font-weight:800;border-top:2px solid #b4bfbb}
@@ -523,9 +523,9 @@ function markX(){
  $('view').classList.toggle('exl',excl);
  const gx=GROUPS.map((g,gi)=>LONGM.includes(MIDOF[gi]));
  document.querySelectorAll('#view table.mx:not(.pt)').forEach(t=>{[...t.rows].forEach(r=>{const c=r.children,n=c.length;
-  if(r.classList.contains('g')){gx.forEach((x,gi)=>{if(x&&c[1+gi])c[1+gi].classList.add('x')});const base=1+GROUPS.length+1;LONGM.forEach(mi=>{if(c[base+mi])c[base+mi].classList.add('x')})}
+  if(r.classList.contains('g')){gx.forEach((x,gi)=>{if(x&&c[1+gi])c[1+gi].classList.add('x')});const base=1+GROUPS.length+2;LONGM.forEach(mi=>{if(c[base+mi])c[base+mi].classList.add('x')})}
   else if(r.classList.contains('h')){P.forEach((p,i)=>{if(p.x&&c[i])c[i].classList.add('x')})}
-  else if(n>P.length){P.forEach((p,i)=>{if(p.x&&c[1+i])c[1+i].classList.add('x')});const base=1+P.length+1;if(n>=base+MIDS.length)LONGM.forEach(mi=>c[base+mi].classList.add('x'))}})});
+  else if(n>P.length){P.forEach((p,i)=>{if(p.x&&c[1+i])c[1+i].classList.add('x')});const base=1+P.length+2;if(n>=base+MIDS.length)LONGM.forEach(mi=>c[base+mi].classList.add('x'))}})});
 }
 function chrome(){const a=$('admBtn');a.textContent=admin?'관리자 해제':'관리자';a.classList.toggle('on',admin);$('sndBtn').setAttribute('aria-pressed',AU.bgm||AU.sfxOn)}
 function render(){
@@ -562,18 +562,18 @@ function renderMatrix(k){
  const ordBy=m=>sorted?STORES.map(s=>[s,entered(k,s)?totOf(s,m):null]).sort((x,y)=>x[1]==null?(y[1]==null?x[0].i-y[0].i:1):y[1]==null?-1:(x[1]-y[1])*tsort||x[0].i-y[0].i).map(x=>x[0]):STORES;
  let b1='',b2='';
  ordBy(0).forEach(s=>{
-  b1+=`<tr data-s="${s.id}"><th class="s">${esc(s.n)}<small class="num"></small></th>`+P.map(p=>`<td class="e${p.gs?' gs':''}"><input class="c num" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0" autocomplete="off" enterkeyhint="next" data-p="${p.id}" aria-label="${esc(s.n)} ${esc(p.n)}"></td>`).join('')+'<td class="t num gs rq"></td>'+MIDS.map((g,i)=>`<td class="num${i?'':' gs'}" data-gq="${i}"></td>`).join('')+`<td class="s2">${esc(s.n)}</td></tr>`});
+  b1+=`<tr data-s="${s.id}"><th class="s">${esc(s.n)}<small class="num"></small></th>`+P.map(p=>`<td class="e${p.gs?' gs':''}"><input class="c num" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0" autocomplete="off" enterkeyhint="next" data-p="${p.id}" aria-label="${esc(s.n)} ${esc(p.n)}"></td>`).join('')+`<td class="s2 sn">${esc(s.n)}</td><td class="t num gs rq"></td>`+MIDS.map((g,i)=>`<td class="num${i?'':' gs'}" data-gq="${i}"></td>`).join('')+`<td class="s2">${esc(s.n)}</td></tr>`});
  ordBy(1).forEach(s=>{
-  b2+=`<tr data-s="${s.id}"><th class="s">${esc(s.n)}</th>`+P.map(p=>`<td class="num${p.gs?' gs':''}" data-p="${p.id}"></td>`).join('')+'<td class="t num gs ra"></td>'+MIDS.map((g,i)=>`<td class="num${i?'':' gs'}" data-g="${i}"></td>`).join('')+`<td class="s2">${esc(s.n)}</td></tr>`;
+  b2+=`<tr data-s="${s.id}"><th class="s">${esc(s.n)}</th>`+P.map(p=>`<td class="num${p.gs?' gs':''}" data-p="${p.id}"></td>`).join('')+`<td class="s2 sn">${esc(s.n)}</td><td class="t num gs ra"></td>`+MIDS.map((g,i)=>`<td class="num${i?'':' gs'}" data-g="${i}"></td>`).join('')+`<td class="s2">${esc(s.n)}</td></tr>`;
  });
- const tail1=`<th class="gs${sorted?'" data-so="t':''}" rowspan="2">합계수량${sorted?art():''}</th>`+MIDS.map((g,i)=>`<th class="m${i}${i?'':' gs'}" rowspan="2">${g}<br>수량</th>`).join('')+'<th rowspan="2">점포</th>';
- const tail2=`<th class="gs${sorted?'" data-so="t':''}" rowspan="2">합계금액${sorted?art():''}</th>`+MIDS.map((g,i)=>`<th class="m${i}${i?'':' gs'}" rowspan="2">${g}<br>금액</th>`).join('')+'<th rowspan="2">점포</th>';
+ const tail1=`<th class="sn" rowspan="2">점포</th><th class="gs${sorted?'" data-so="t':''}" rowspan="2">합계수량${sorted?art():''}</th>`+MIDS.map((g,i)=>`<th class="m${i}${i?'':' gs'}" rowspan="2">${g}<br>수량</th>`).join('')+'<th rowspan="2">점포</th>';
+ const tail2=`<th class="sn" rowspan="2">점포</th><th class="gs${sorted?'" data-so="t':''}" rowspan="2">합계금액${sorted?art():''}</th>`+MIDS.map((g,i)=>`<th class="m${i}${i?'':' gs'}" rowspan="2">${g}<br>금액</th>`).join('')+'<th rowspan="2">점포</th>';
  const pcs=P.map(p=>`<td class="num${p.gs?' gs':''}"></td>`).join('');
  keepScroll(()=>{$('view').innerHTML=`<div class="cards" id="mc"></div><div class="sheet"><div class="sh"><h2>${TITLE[k]}</h2><span id="shT"></span></div>
 <div class="sec in"><b class="amt">${KN[k]}</b>${ZM}<small>우리 점포 줄에 ${dLab(day)} 마감 ${KN[k]} 수량을 바로 입력 · 넣으면 바로 저장 · Enter(다음)는 옆 품목 · 표는 − ＋ 버튼이나 두 손가락으로 확대·축소</small></div>
-<div class="mxw"><table class="mx ed" data-k="${k}"><thead>${groupHead('점포',null,tail1)}</thead><tbody>${b1}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${pcs}<td class="num gs"></td>${MIDS.map((g,i)=>`<td class="num${i?'':' gs'}"></td>`).join('')}<td></td></tr></tfoot></table></div>
+<div class="mxw"><table class="mx ed" data-k="${k}"><thead>${groupHead('점포',null,tail1)}</thead><tbody>${b1}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${pcs}<th class="sn"></th><td class="num gs"></td>${MIDS.map((g,i)=>`<td class="num${i?'':' gs'}"></td>`).join('')}<td></td></tr></tfoot></table></div>
 <div class="sec out"><b class="amt">금액</b>${ZM}<small>자동 계산 (수량 × 판매가, 단위: 천원)</small></div>
-<div class="mxw"><table class="mx out" data-a="${k}"><thead>${groupHead('점포',null,tail2)}</thead><tbody><tr class="pr"><th class="s">판매가</th>${P.map(p=>`<td class="num${p.gs?' gs':''}">${pk(p.p)}</td>`).join('')}<td class="gs"></td>${MIDS.map((g,i)=>`<td class="${i?'':'gs'}"></td>`).join('')}<td></td></tr>${b2}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${pcs}<td class="num gs"></td>${MIDS.map((g,i)=>`<td class="num${i?'':' gs'}"></td>`).join('')}<td></td></tr></tfoot></table></div>
+<div class="mxw"><table class="mx out" data-a="${k}"><thead>${groupHead('점포',null,tail2)}</thead><tbody><tr class="pr"><th class="s">판매가</th>${P.map(p=>`<td class="num${p.gs?' gs':''}">${pk(p.p)}</td>`).join('')}<td class="sn"></td><td class="gs"></td>${MIDS.map((g,i)=>`<td class="${i?'':'gs'}"></td>`).join('')}<td></td></tr>${b2}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${pcs}<th class="sn"></th><td class="num gs"></td>${MIDS.map((g,i)=>`<td class="num${i?'':' gs'}"></td>`).join('')}<td></td></tr></tfoot></table></div>
 <p class="note" id="mn" style="margin-top:10px"></p></div>`});
  markX();fillMatrix(true);
 }
@@ -621,10 +621,10 @@ function renderLY(){
  const tbl=money=>{const fm=money?fk:FM,col=P.map(()=>0),gt=MIDS.map(()=>0),U=money?'금액':'수량';let T=0,body='';const rws=[];
   STORES.forEach(s=>{const rg=MIDS.map(()=>0);let r=0;
    const tds=P.map((p,i)=>{const v=lyOf(s,p,lyv)*(money?p.p:1);if(!off(p))r+=v;col[i]+=v;rg[p.m]+=v;gt[p.m]+=v;return`<td class="num${v?'':' z'}${p.gs?' gs':''}">${fm(v)}</td>`}).join('');
-   T+=r;rws.push([r,s.i,`<tr><th class="s">${esc(s.n)}</th>${tds}<td class="t num gs">${fm(r)}</td>${MIDS.map((g,i)=>`<td class="num${rg[i]?'':' z'}${i?'':' gs'}">${fm(rg[i])}</td>`).join('')}<td class="s2">${esc(s.n)}</td></tr>`])});
+   T+=r;rws.push([r,s.i,`<tr><th class="s">${esc(s.n)}</th>${tds}<td class="s2 sn">${esc(s.n)}</td><td class="t num gs">${fm(r)}</td>${MIDS.map((g,i)=>`<td class="num${rg[i]?'':' z'}${i?'':' gs'}">${fm(rg[i])}</td>`).join('')}<td class="s2">${esc(s.n)}</td></tr>`])});
   body=rws.sort((a,b)=>(a[0]-b[0])*tsort||a[1]-b[1]).map(x=>x[2]).join('');
-  const tail=`<th class="gs" rowspan="2" data-so="t">합계${U}${art()}</th>`+MIDS.map((g,i)=>`<th class="m${i}${i?'':' gs'}" rowspan="2">${g}<br>${U}</th>`).join('')+'<th rowspan="2">점포</th>';
-  return`<div class="sec ${money?'out':'in'}"><b class="amt">${U}</b>${ZM}<small>전년 ${lyv==='all'?LDAYS.map(d=>dShort(d).replace(/\(.\)/,'')).join(' + '):dLab(lyv)} 판매${money?' 금액 (금년 판매가 기준, 단위: 천원)':' 수량'}</small></div><div class="mxw"><table class="mx"><thead>${groupHead('점포',null,tail)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${col.map((c,i)=>`<td class="num${P[i].gs?' gs':''}">${fm(c)}</td>`).join('')}<td class="num gs">${fm(T)}</td>${gt.map((c,i)=>`<td class="num${i?'':' gs'}">${fm(c)}</td>`).join('')}<td></td></tr></tfoot></table></div>`};
+  const tail=`<th class="sn" rowspan="2">점포</th><th class="gs" rowspan="2" data-so="t">합계${U}${art()}</th>`+MIDS.map((g,i)=>`<th class="m${i}${i?'':' gs'}" rowspan="2">${g}<br>${U}</th>`).join('')+'<th rowspan="2">점포</th>';
+  return`<div class="sec ${money?'out':'in'}"><b class="amt">${U}</b>${ZM}<small>전년 ${lyv==='all'?LDAYS.map(d=>dShort(d).replace(/\(.\)/,'')).join(' + '):dLab(lyv)} 판매${money?' 금액 (금년 판매가 기준, 단위: 천원)':' 수량'}</small></div><div class="mxw"><table class="mx"><thead>${groupHead('점포',null,tail)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${col.map((c,i)=>`<td class="num${P[i].gs?' gs':''}">${fm(c)}</td>`).join('')}<td class="sn"></td><td class="num gs">${fm(T)}</td>${gt.map((c,i)=>`<td class="num${i?'':' gs'}">${fm(c)}</td>`).join('')}<td></td></tr></tfoot></table></div>`};
  keepScroll(()=>{$('view').innerHTML=cards+`<div class="sheet"><div class="sh"><h2>전년 판매량 <small class="h2s">${lyv==='all'?'12/30 ~ 1/1 <em class="k">3일 합계</em>':'<em class="k">'+dLab(lyv)+'</em> 하루'}</small></h2><span>전년 같은 날짜 기준 · 위 카드나 버튼을 누르면 날짜별로 볼 수 있어요${excl?' · 쿠키·랑그드샤·모나카는 빼고 보는 중':''}</span></div>${tbl(false)}${tbl(true)}</div>`});
  markX();setZoom(zoom,true);runCU();
 }
@@ -651,9 +651,9 @@ function renderDiff(){
  const tbl=u=>{const sg=u==='q'?SG:sk,m=p=>u==='q'?1:p.p,col=P.map(()=>0),gt=MIDS.map(()=>0),U=u==='q'?'수량':'금액';let tot=0,body='';
   order.forEach(s=>{const e=ent.includes(s),rg=MIDS.map(()=>0);let r=0;
    const tds=P.map((p,i)=>{if(!e)return`<td class="z${p.gs?' gs':''}">·</td>`;const x=diffOf(s,p)*m(p);if(!off(p))r+=x;col[i]+=x;rg[p.m]+=x;gt[p.m]+=x;return`<td class="num ${sc(x)}${p.gs?' gs':''}">${sg(x)}</td>`}).join('');
-   tot+=r;body+=`<tr class="${e?'':'none'}"><th class="s">${esc(s.n)}<small>${entR.includes(s)?'':'미입력'}</small></th>${tds}<td class="t num gs kc ${e?sc(r):'z'}">${e?sg(r):'·'}</td>${MIDS.map((g,i)=>`<td class="num ${e?sc(rg[i]):'z'}${i?'':' gs'}">${e?sg(rg[i]):'·'}</td>`).join('')}<td class="s2">${esc(s.n)}</td></tr>`});
-  const tail=`<th class="gs kh" rowspan="2" data-so="d">과부족<br>${U} 합계${ar(dsort)}</th>`+MIDS.map((g,i)=>`<th class="m${i}${i?'':' gs'}" rowspan="2">${g}<br>${U}</th>`).join('')+'<th rowspan="2">점포</th>';
-  return`<div class="sec ${u==='q'?'in':'out'}"><b class="amt">${U}</b>${ZM}<small>~1/1 판매 대비 과부족 ${U} · ${u==='q'?'단위: 개':'단위: 천원'} · 빨강(−) = 부족 · 초록(+) = 여유</small></div><div class="mxw"><table class="mx"><thead>${groupHead('점포',null,tail)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${col.map((c,i)=>`<td class="num${P[i].gs?' gs':''}" style="color:var(--${c<0?'bad':c>0?'ok':'mute'})">${sg(c)}</td>`).join('')}<td class="num gs" style="color:var(--${kc(tot)})">${sg(tot)}</td>${gt.map((c,i)=>`<td class="num${i?'':' gs'}" style="color:var(--${c<0?'bad':c>0?'ok':'mute'})">${sg(c)}</td>`).join('')}<td></td></tr></tfoot></table></div>`};
+   tot+=r;body+=`<tr class="${e?'':'none'}"><th class="s">${esc(s.n)}<small>${entR.includes(s)?'':'미입력'}</small></th>${tds}<td class="s2 sn">${esc(s.n)}</td><td class="t num gs kc ${e?sc(r):'z'}">${e?sg(r):'·'}</td>${MIDS.map((g,i)=>`<td class="num ${e?sc(rg[i]):'z'}${i?'':' gs'}">${e?sg(rg[i]):'·'}</td>`).join('')}<td class="s2">${esc(s.n)}</td></tr>`});
+  const tail=`<th class="sn" rowspan="2">점포</th><th class="gs kh" rowspan="2" data-so="d">과부족<br>${U} 합계${ar(dsort)}</th>`+MIDS.map((g,i)=>`<th class="m${i}${i?'':' gs'}" rowspan="2">${g}<br>${U}</th>`).join('')+'<th rowspan="2">점포</th>';
+  return`<div class="sec ${u==='q'?'in':'out'}"><b class="amt">${U}</b>${ZM}<small>~1/1 판매 대비 과부족 ${U} · ${u==='q'?'단위: 개':'단위: 천원'} · 빨강(−) = 부족 · 초록(+) = 여유</small></div><div class="mxw"><table class="mx"><thead>${groupHead('점포',null,tail)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${col.map((c,i)=>`<td class="num${P[i].gs?' gs':''}" style="color:var(--${c<0?'bad':c>0?'ok':'mute'})">${sg(c)}</td>`).join('')}<td class="sn"></td><td class="num gs" style="color:var(--${kc(tot)})">${sg(tot)}</td>${gt.map((c,i)=>`<td class="num${i?'':' gs'}" style="color:var(--${c<0?'bad':c>0?'ok':'mute'})">${sg(c)}</td>`).join('')}<td></td></tr></tfoot></table></div>`};
  keepScroll(()=>{$('view').innerHTML=cards+`<div class="sheet"><div class="sh"><h2>과부족 현황 <small class="h2s">~1/1 판매 대비 <em class="k">품목별 과부족</em></small></h2><span>${dayLab} · 위는 수량, 아래는 금액</span></div>${nt}${tbl('q')}${tbl('a')}</div>`});
  markX();setZoom(zoom,true);runCU();
 }
@@ -815,7 +815,7 @@ $('view').addEventListener('input',e=>{const i=e.target;if(!i.classList||!i.clas
 let hintTr=null;
 function showHint(inp){
  const tr=inp.closest('tr');if(!tr||!tr.dataset.s)return;
- if(!hintTr){hintTr=document.createElement('tr');hintTr.className='hint';hintTr.innerHTML='<th class="s">품목 ▼</th>'+P.map(p=>`<td class="g${p.g}${p.gs?' gs':''}" data-p="${p.id}">${esc(p.s)}</td>`).join('')+`<td class="gs" colspan="${MIDS.length+2}"></td>`}
+ if(!hintTr){hintTr=document.createElement('tr');hintTr.className='hint';hintTr.innerHTML='<th class="s">품목 ▼</th>'+P.map(p=>`<td class="g${p.g}${p.gs?' gs':''}" data-p="${p.id}">${esc(p.s)}</td>`).join('')+`<td class="gs" colspan="${MIDS.length+3}"></td>`}
  if(hintTr.nextElementSibling!==tr){const w=tr.closest('.mxw'),y=inp.getBoundingClientRect().top;tr.parentNode.insertBefore(hintTr,tr);const d=inp.getBoundingClientRect().top-y;if(w&&d)w.scrollTop+=d}
  P.forEach((p,i)=>hintTr.children[1+i].classList.toggle('x',p.x));
  hintTr.querySelectorAll('td.cur').forEach(c=>c.classList.remove('cur'));const c=hintTr.querySelector(`td[data-p="${inp.dataset.p}"]`);if(c)c.classList.add('cur');
