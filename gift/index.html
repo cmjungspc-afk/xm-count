@@ -116,7 +116,7 @@ table.mx{border-collapse:separate;border-spacing:0;font-size:calc(14.5px*var(--z
 .mx.out tbody td{background:#f8faf8}.mx.out tbody td.t{background:#eef1ee}
 .mx td.e{padding:0;background:#fffef6}
 input.c{display:block;width:3.6em;height:2.3em;margin:0 auto;border:0;border-radius:0;background:transparent;color:#1d2523;text-align:center;font-size:1.08em;font-weight:700;padding:0}
-input.c.z0{color:#a7b1ae;font-weight:500}
+input.c.z0{color:#a7b1ae;font-weight:500}input.c::placeholder{color:#a7b1ae;font-weight:500;opacity:1}input.c:focus::placeholder{color:transparent}
 input.c:focus{outline:2px solid #1f8a5f;outline-offset:-2px;background:#e9f6ef}
 .mx.ed tbody tr:focus-within th.s{color:#1f8a5f;box-shadow:inset 4px 0 0 #1f8a5f}
 .mx.ed tbody tr:focus-within td.e{background:#f1f9f4}
@@ -555,7 +555,7 @@ function renderMatrix(k){
  const ordBy=m=>sorted?STORES.map(s=>[s,entered(k,s)?totOf(s,m):null]).sort((x,y)=>x[1]==null?(y[1]==null?x[0].i-y[0].i:1):y[1]==null?-1:(x[1]-y[1])*tsort||x[0].i-y[0].i).map(x=>x[0]):STORES;
  let b1='',b2='';
  ordBy(0).forEach(s=>{
-  b1+=`<tr data-s="${s.id}"><th class="s">${esc(s.n)}<small class="num"></small></th>`+P.map(p=>`<td class="e${p.gs?' gs':''}"><input class="c num" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="next" data-p="${p.id}" aria-label="${esc(s.n)} ${esc(p.n)}"></td>`).join('')+'<td class="t num gs rq"></td>'+MIDS.map((g,i)=>`<td class="num${i?'':' gs'}" data-gq="${i}"></td>`).join('')+`<td class="s2">${esc(s.n)}</td></tr>`});
+  b1+=`<tr data-s="${s.id}"><th class="s">${esc(s.n)}<small class="num"></small></th>`+P.map(p=>`<td class="e${p.gs?' gs':''}"><input class="c num" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0" autocomplete="off" enterkeyhint="next" data-p="${p.id}" aria-label="${esc(s.n)} ${esc(p.n)}"></td>`).join('')+'<td class="t num gs rq"></td>'+MIDS.map((g,i)=>`<td class="num${i?'':' gs'}" data-gq="${i}"></td>`).join('')+`<td class="s2">${esc(s.n)}</td></tr>`});
  ordBy(1).forEach(s=>{
   b2+=`<tr data-s="${s.id}"><th class="s">${esc(s.n)}</th>`+P.map(p=>`<td class="num${p.gs?' gs':''}" data-p="${p.id}"></td>`).join('')+'<td class="t num gs ra"></td>'+MIDS.map((g,i)=>`<td class="num${i?'':' gs'}" data-g="${i}"></td>`).join('')+`<td class="s2">${esc(s.n)}</td></tr>`;
  });
