@@ -563,7 +563,7 @@ function renderMatrix(k){
 <div class="sec in"><b class="amt">${KN[k]}</b>${ZM}<small>우리 점포 줄에 ${dLab(day)} 마감 ${KN[k]} 수량을 바로 입력 · 넣으면 바로 저장 · Enter(다음)는 옆 품목 · 표는 − ＋ 버튼이나 두 손가락으로 확대·축소</small></div>
 <div class="mxw"><table class="mx ed" data-k="${k}"><thead>${groupHead('점포',null,tail1)}</thead><tbody>${b1}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${pcs}<td class="num gs"></td>${MIDS.map((g,i)=>`<td class="num${i?'':' gs'}"></td>`).join('')}<td></td></tr></tfoot></table></div>
 <div class="sec out"><b class="amt">금액</b>${ZM}<small>자동 계산 (수량 × 판매가, 단위: 천원)</small></div>
-<div class="mxw"><table class="mx out" data-a="${k}"><thead>${groupHead('점포',null,tail2)}</thead><tbody><tr class="pr"><th class="s">예상 판매가</th>${P.map(p=>`<td class="num${p.gs?' gs':''}">${pk(p.p)}</td>`).join('')}<td class="gs"></td>${MIDS.map((g,i)=>`<td class="${i?'':'gs'}"></td>`).join('')}<td></td></tr>${b2}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${pcs}<td class="num gs"></td>${MIDS.map((g,i)=>`<td class="num${i?'':' gs'}"></td>`).join('')}<td></td></tr></tfoot></table></div>
+<div class="mxw"><table class="mx out" data-a="${k}"><thead>${groupHead('점포',null,tail2)}</thead><tbody><tr class="pr"><th class="s">판매가</th>${P.map(p=>`<td class="num${p.gs?' gs':''}">${pk(p.p)}</td>`).join('')}<td class="gs"></td>${MIDS.map((g,i)=>`<td class="${i?'':'gs'}"></td>`).join('')}<td></td></tr>${b2}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${pcs}<td class="num gs"></td>${MIDS.map((g,i)=>`<td class="num${i?'':' gs'}"></td>`).join('')}<td></td></tr></tfoot></table></div>
 <p class="note" id="mn" style="margin-top:10px"></p></div>`});
  markX();fillMatrix(true);
 }
