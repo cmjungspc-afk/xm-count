@@ -6,7 +6,7 @@
 <title>선물취합봇 · 연말 선물류 재고 취합</title>
 <link rel="icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0e1f1a">
+<meta name="theme-color" content="#9fcfe3">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="선물취합봇">
@@ -180,6 +180,25 @@ input.c:focus{outline:2px solid #1f8a5f;outline-offset:-2px;background:#e9f6ef}
  .card b{font-size:clamp(18px,6vw,24px)}.card.key b{font-size:clamp(22px,8.5vw,32px)}.card.key span{font-size:13px}
  .card.ok b small{display:block}
  .sheet{padding:14px 10px 12px;border-radius:14px}.sh h2{font-size:20px}.sec small{flex-basis:100%}.mx th.s{min-width:0}}
+
+/* ── 연말 선물류 포장 분위기: 겨울 하늘빛·겹겹의 산 능선·눈·금박·아이보리 ── */
+:root{--bg:light-dark(#e4f0f5,#0d1c2a);--panel:light-dark(#fbfdfd,#13283a);--panel2:light-dark(#edf5f8,#1a3549);
+ --ink:light-dark(#17303f,#eef3f5);--mute:light-dark(#587282,#9db3c2);--line:light-dark(#cbdfe8,#28465c);
+ --gold:light-dark(#96712a,#d9b76f);--head:light-dark(#17303f,#0a1622)}
+body{background:var(--bg) linear-gradient(180deg,color-mix(in srgb,#8fc3d9 14%,var(--bg)) 0,var(--bg) 420px) no-repeat}
+header{position:relative;background:radial-gradient(circle at 12% 22%,#fff 0 1.6px,transparent 2px),radial-gradient(circle at 37% 12%,#fff 0 1.2px,transparent 1.6px),radial-gradient(circle at 58% 30%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 81% 16%,#fff 0 1.3px,transparent 1.8px),radial-gradient(circle at 93% 38%,#fff 0 1.2px,transparent 1.6px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V62l60-26 70 24 80-40 90 38 70-22 90 30 70-34 70 26v42z' fill='%2396c6da' opacity='.55'/%3E%3Cpath d='M0 100V78l90-30 80 22 100-34 90 30 110-26 130 36v24z' fill='%2380b7cf' opacity='.6'/%3E%3Cpath d='M0 100V90l120-22 110 16 130-24 120 20 120-14v34z' fill='%236ea9c4' opacity='.65'/%3E%3C/svg%3E") bottom/600px 70% repeat-x,linear-gradient(180deg,#9fcfe3 0%,#c6e2ee 55%,#e6f2f6 100%);color:#17303f;border-bottom:1px solid #b8923f;box-shadow:0 3px 0 #f4ecd8,0 4px 0 #b8923f,0 10px 24px rgba(0,0,0,.25)}
+.logo{color:#8a6a1f}.logo svg{stroke-width:1.5}
+.htitle b{color:#17303f;letter-spacing:.04em}.htitle span{color:#35596d;font-weight:600}
+.hbtn{border-color:#8a6a1f;color:#8a6a1f;background:rgba(255,253,246,.6)}.hbtn:active{background:rgba(255,253,246,.9)}
+.sync{border-color:rgba(23,48,63,.22);color:#17303f;background:rgba(255,253,246,.72)}
+.sync i{background:#c98a1b}.sync[data-s=ok] i,.sync[data-s=saved] i{background:#1f8a5f}.sync[data-s=offline] i,.sync[data-s=denied] i,.sync[data-s=fail] i{background:#c2332f}
+.tabs{border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.sheet{background:#fffdf7;border-color:#c9a55a;box-shadow:0 0 0 4px rgba(217,183,111,.2),0 14px 34px rgba(0,0,0,.28)}
+.sheet .sh{padding-bottom:10px;border-bottom:1px solid #e3d5b0}
+.mx thead th.g0{background:#cbe3ee}.mx tfoot td.g0,.mx tr.hint td.g0{background:#cbe3ee}
+.mx thead th.g3,.mx tfoot td.g3,.mx tr.hint td.g3{background:#f7e3a1}
+#splash{background:radial-gradient(circle at 12% 22%,#fff 0 1.6px,transparent 2px),radial-gradient(circle at 37% 12%,#fff 0 1.2px,transparent 1.6px),radial-gradient(circle at 58% 30%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 81% 16%,#fff 0 1.3px,transparent 1.8px),radial-gradient(circle at 93% 38%,#fff 0 1.2px,transparent 1.6px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V62l60-26 70 24 80-40 90 38 70-22 90 30 70-34 70 26v42z' fill='%2396c6da' opacity='.55'/%3E%3Cpath d='M0 100V78l90-30 80 22 100-34 90 30 110-26 130 36v24z' fill='%2380b7cf' opacity='.6'/%3E%3Cpath d='M0 100V90l120-22 110 16 130-24 120 20 120-14v34z' fill='%236ea9c4' opacity='.65'/%3E%3C/svg%3E") bottom/600px 34% repeat-x,linear-gradient(180deg,#9fcfe3,#d5e9f1 70%,#eef6f8);color:#8a6a1f}
+#splash p{color:#17303f}
 </style>
 </head>
 <body>
