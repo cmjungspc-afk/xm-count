@@ -434,6 +434,13 @@ const has=(sid,d,k)=>Object.values(map(sid,d,k)).some(v=>typeof v==='number');
 const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
 
 /* ───────── 저장소 ───────── */
+// 자동 백업: 앱이 열려 있는 동안 한 시간에 한 번, 전 점포 입력값을 통째로 따로 복사해 둔다. 원본(g01~g24)은 읽기만 하고 바꾸지 않는다.
+const sortKeys=o=>o&&typeof o==='object'?Object.keys(o).sort().reduce((r,k)=>(r[k]=sortKeys(o[k]),r),{}):o;let BKH='';
+function autoBk(col,o){try{const t=new Date(Date.now()+9*3600e3).toISOString(),id='bkg-'+t.slice(0,10).replace(/-/g,'')+'-'+t.slice(11,13)+'00-auto';
+ if(id===BKH)return;const live={},st=new Set();let cells=0,sum=0;
+ for(const s in o){const x=o[s]||{};live[s]={v:x.v||{},t:x.t||{}};for(const d in live[s].v)for(const k in live[s].v[d]||{})for(const c in live[s].v[d][k]||{}){const n=live[s].v[d][k][c];if(typeof n==='number'){cells++;sum+=n;st.add(s)}}}
+ if(!cells)return;BKH=id;const ref=col.doc(id),json=JSON.stringify(sortKeys(live));
+ ref.get().then(r=>{if(!r.exists)return ref.set({kind:'backup',tag:'자동 백업',made:Date.now(),stores:st.size,cells,sum,json})}).catch(()=>{BKH=''})}catch(e){}}
 function fireBackend(){
  let col;
  return{
@@ -441,7 +448,7 @@ function fireBackend(){
    try{firebase.initializeApp(FIREBASE_CONFIG);col=firebase.firestore().collection(COLLECTION)}catch(e){onState('fail');return}
    const slow=setTimeout(()=>{if(!LOADED)onState('slow')},10000),FP=firebase.firestore.FieldPath.documentId();
    col.where(FP,'>=','g').where(FP,'<','h').onSnapshot({includeMetadataChanges:true},sn=>{
-    clearTimeout(slow);const o={};sn.forEach(d=>{if(/^g\d\d$/.test(d.id))o[d.id]=d.data()||{}});onData(o);
+    clearTimeout(slow);const o={};sn.forEach(d=>{if(/^g\d\d$/.test(d.id))o[d.id]=d.data()||{}});onData(o);if(!sn.metadata.hasPendingWrites&&!sn.metadata.fromCache)autoBk(col,o);
     onState(sn.metadata.hasPendingWrites?(navigator.onLine?'saving':'offline'):(sn.metadata.fromCache&&!navigator.onLine?'offline':'ok'));
    },e=>{clearTimeout(slow);onState(e&&e.code==='permission-denied'?'denied':'fail')});
   },
@@ -511,7 +518,7 @@ function openExternal(){const t=extUrl(),u=location.href.split('#')[0];
  if(t){location.href=t;return}
  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>alert('주소를 복사했어요.\nSafari나 크롬 주소창에 붙여 넣어 열어 주세요.'),()=>prompt('이 주소를 복사해서 Safari나 크롬에서 열어 주세요.',u))}
 const XB=()=>`<button class="btn tg" data-act="excl" aria-pressed="${excl}">${excl?'✓ ':''}쿠키·랑그드샤·모나카 제외</button>`;
-const DL=()=>XB()+(admin?'<button class="btn" data-act="img">이미지 받기</button><button class="btn" data-act="xlsx">엑셀 받기</button>':'')+(INAPP?'<button class="btn ext" data-act="ext">브라우저로 열기</button>':'');
+const DL=()=>XB()+(admin?'<button class="btn" data-act="img">이미지 받기</button><button class="btn" data-act="xlsx">엑셀 받기</button><a class="btn" href="backup.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">백업·복구</a>':'')+(INAPP?'<button class="btn ext" data-act="ext">브라우저로 열기</button>':'');
 function markX(){
  $('view').classList.toggle('exl',excl);
  const gx=GROUPS.map((g,gi)=>LONGM.includes(MIDOF[gi]));
@@ -685,7 +692,7 @@ async function toXlsx(btn){
  btn.textContent=old;btn.disabled=false;
 }
 
-/* ───────── 이미지 받기: 재고 수량 · 재고 금액 · 과부족, PNG 3장 ───────── */
+/* ───────── 이미지 받기: 재고 수량 · 재고 금액 · 과부족 수량 · 과부족 금액, PNG 4장 ───────── */
 // 화면에 그려진 표(sheet 안의 pick번째 표들)를 그대로 캔버스에 옮긴다.
 function drawSheet(sheet,pick,title){
  const hint=document.querySelector('tr.hint');if(hint)hint.remove();
@@ -723,19 +730,19 @@ async function toImage(btn){
  flush();
  const keep={tab,dview},made=[],z=zoom,bar=$('bar'),sx=scrollX,sy=scrollY;
  try{
-  // 화면을 잠깐 재고 → 과부족으로 바꿔 가며 3장을 만든 뒤 원래 보던 화면으로 돌아온다. 폰에서도 글자가 또렷하게 100% 크기로 그린다.
+  // 화면을 잠깐 재고 → 과부족으로 바꿔 가며 4장을 만든 뒤 원래 보던 화면으로 돌아온다. 폰에서도 글자가 또렷하게 100% 크기로 그린다.
   setZoom(1,true);zoom=1;
   tab='stock';render();let sh=document.querySelector('#view .sheet');
   if(sh){made.push([drawSheet(sh,[0],'선물류 재고 현황 · 수량'),`1_재고 수량_${dLab(day)} 마감.png`]);made.push([drawSheet(sh,[1],'선물류 재고 현황 · 금액 (천원)'),`2_재고 금액_${dLab(day)} 마감.png`])}
   tab='diff';dview='store';render();sh=document.querySelector('#view .sheet');
-  if(sh)made.push([drawSheet(sh,null,'과부족 현황 · ~1/1 판매 대비'),`3_과부족_${dLab(day)} 마감.png`]);
+  if(sh){made.push([drawSheet(sh,[0],'과부족 현황 · 수량 (~1/1 판매 대비)'),`3_과부족 수량_${dLab(day)} 마감.png`]);made.push([drawSheet(sh,[1],'과부족 현황 · 금액 (천원, ~1/1 판매 대비)'),`4_과부족 금액_${dLab(day)} 마감.png`])}
  }catch(e){made.length=0}
  zoom=z;tab=keep.tab;dview=keep.dview;render();scrollTo(sx,sy);
  const b2=bar.querySelector('[data-act=img]');if(b2){b2.textContent='받는 중…';b2.disabled=true}
  let ok=0;for(const[cv,name]of made){if(await saveCanvas(cv,name))ok++;await new Promise(r=>setTimeout(r,450))}
  const b3=bar.querySelector('[data-act=img]');if(b3){b3.textContent='이미지 받기';b3.disabled=false}
  if(!ok)alert('이미지를 만들지 못했어요.');
- else{sfx('ok');if(made.length<3)alert('재고를 넣은 점포가 없어서 과부족 이미지는 빠졌어요. 재고 수량·금액 2장만 받았어요.')}
+ else sfx('ok')
 }
 
 /* ───────── 소리: 효과음 + BGM (기기에서 직접 만들어 내는 소리, 음원 파일 없음) ───────── */
