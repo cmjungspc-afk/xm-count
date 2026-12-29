@@ -111,7 +111,7 @@ table.mx{border-collapse:separate;border-spacing:0;font-size:calc(14.5px*var(--z
 .mx .gs{border-left:2px solid #aeb9b5}
 .mx tr.none th.s,.mx tr.none td{opacity:.5}
 .mx td.neg{color:var(--bad);background:#fdecea;font-weight:700}
-.mx td.pos{color:var(--ok);font-weight:600}
+.mx td.pos{color:#a7b1ae;font-weight:400}
 .mx tr.pr th,.mx tr.pr td{color:#1a3fd0;font-weight:700;background:#fff}
 .mx.out tbody td{background:#f8faf8}.mx.out tbody td.t{background:#eef1ee}
 .mx td.e{padding:0;background:#fffef6}
@@ -176,7 +176,7 @@ input.c:focus{outline:2px solid #1f8a5f;outline-offset:-2px;background:#e9f6ef}
  .seg.day button{line-height:1.2}.seg.day button small{display:block;width:max-content;margin:2px auto 0;font-size:10px;padding:1px 6px}
  .seg button,.seg.big button{font-size:13.5px;padding:8px 11px}.btn{font-size:13px;padding:8px 11px}.btn.sq{width:36px;padding:8px 0}.btn.adm{padding:8px 10px}
  .cards{grid-template-columns:1fr 1fr;gap:6px}.card{padding:10px 12px}
- .cards .card.key:first-child,.cards .card:last-child:nth-child(odd){grid-column:1/-1}
+ .cards:not(.big) .card:last-child:nth-child(odd){grid-column:1/-1}.cards.big .card.key:first-child{grid-column:1/-1}
  .card b{font-size:clamp(18px,6vw,24px)}.card.key b{font-size:clamp(22px,8.5vw,32px)}.card.key span{font-size:13px}
  .card.ok b small{display:block}
  .sheet{padding:14px 10px 12px;border-radius:14px}.sh h2{font-size:20px}.sec small{flex-basis:100%}.mx th.s{min-width:0}}
@@ -212,6 +212,12 @@ header{position:relative;background:radial-gradient(circle at 12% 22%,#fff 0 1.6
 .ny .seal{position:relative;width:46px;height:46px;flex:none;filter:drop-shadow(0 2px 3px rgba(120,40,30,.3))}
 #splash svg{width:84px;height:84px;stroke:none;fill:initial}
 @media (max-width:520px){.ny{height:84px;gap:9px}.ny .pf{width:92px;bottom:-2px}.ny .pf.l{left:-22px}.ny .pf.r{right:-22px}.ny .bok{font-size:34px}.nyt strong{font-size:18px}.nyt span{font-size:12px}.ny .seal{width:38px;height:38px}}
+.mx.pt th.s{min-width:11em;white-space:nowrap}.mx.pt td.wrap{white-space:normal;text-align:left;min-width:18em;max-width:44em;padding:.35em .5em}
+.mx.pt td.wrap .tag{display:inline-block;margin:2px 4px 2px 0;font-size:.86em;padding:2px 9px}
+.gdot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.5em;border:1px solid rgba(0,0,0,.15)}
+.gdot.g0{background:#cbe3ee}.gdot.g1{background:#cfcbe8}.gdot.g2{background:#e8cfe6}.gdot.g3{background:#f7e3a1}.gdot.g4{background:#cfe6cf}.gdot.g5{background:#f8d3bc}
+@media (min-width:700px){.mx td.kc,.mx thead th.kh{position:sticky;right:0}.mx td.kc{z-index:1;box-shadow:-2px 0 0 #aeb9b5}.mx thead th.kh{z-index:3}.mx.pt td.kc,.mx.pt thead th.kh{position:static;box-shadow:none}}
+@media (max-width:520px){.mx.pt th.s{min-width:8.5em;white-space:normal}}
 </style>
 </head>
 <body>
@@ -358,7 +364,7 @@ function render(){
  [...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
  const tools=`<span class="grow"></span>${tab==='diff'?seg('big','unit',[['a','부족 금액'],['q','부족 수량']],dunit):''}<button class="btn" data-act="xlsx">엑셀 받기</button>`;
  if(tab==='diff'){
-  $('bar').innerHTML=daySeg()+seg('','dview',[['store','점포별 표'],['prod','품목별 요약']],dview)+(dview==='store'?tools:'<span class="grow"></span><button class="btn" data-act="xlsx">엑셀 받기</button>');
+  $('bar').innerHTML=daySeg()+seg('','dview',[['store','점포별 표'],['prod','품목별 표']],dview)+(dview==='store'?tools:'<span class="grow"></span><button class="btn" data-act="xlsx">엑셀 받기</button>');
   renderDiff();
  }else{
   $('bar').innerHTML=daySeg()+tools;
@@ -428,29 +434,29 @@ function renderDiff(){
  if(!ent.length){$('view').innerHTML=`<div class="empty"><b>${dLab(day)} 마감 재고를 넣은 점포가 아직 없어요.</b><br>점포가 재고를 입력하면 전년 판매량과 비교한 과부족이 여기에 나와요.</div>`;return}
  let sq=0,sa=0,oq=0,oa=0;ent.forEach(s=>P.forEach(p=>{const d=diffOf(s,p);if(d<0){sq-=d;sa-=d*p.p}else{oq+=d;oa+=d*p.p}}));
  const KEY='~1/1 판매 대비';
- const cards=`<div class="cards big"><div class="card bad key"><span>${KEY} <em>부족 금액</em></span><b class="num">−${fm(sa)}<small>원</small></b></div><div class="card bad key"><span>${KEY} <em>부족 수량</em></span><b class="num">−${fm(sq)}<small>개</small></b></div><div class="card ok"><span>${KEY} 여유</span><b class="num">+${fm(oa)}<small>원 · +${fm(oq)}개</small></b></div><div class="card"><span>재고 입력 점포</span><b class="num">${ent.length}<small> / ${STORES.length}</small></b></div></div><p class="note">과부족 = ${dLab(day)} 마감 재고 − ${LYD?(SEQ.indexOf(day)>=SEQ.length-1?'남은 판매 없음':'전년 '+dLab(SEQ[SEQ.indexOf(day)+1])+' ~ 1월 1일 판매량'):'전년 판매량(올려 주신 엑셀 전체 기간)'} · 재고를 넣은 점포만 계산 · 그 점포의 빈칸은 0으로 봄${dview==='store'?' · 부족 금액이 큰 점포부터':''}</p>`;
+ const cards=`<div class="cards big"><div class="card bad key"><span>${KEY} <em>부족 금액</em></span><b class="num">−${fm(sa)}<small>원</small></b></div><div class="card bad key"><span>${KEY} <em>부족 수량</em></span><b class="num">−${fm(sq)}<small>개</small></b></div><div class="card"><span>재고 입력 점포</span><b class="num">${ent.length}<small> / ${STORES.length}</small></b></div></div><p class="note">과부족 = ${dLab(day)} 마감 재고 − ${LYD?(SEQ.indexOf(day)>=SEQ.length-1?'남은 판매 없음':'전년 '+dLab(SEQ[SEQ.indexOf(day)+1])+' ~ 1월 1일 판매량'):'전년 판매량(올려 주신 엑셀 전체 기간)'} · 재고를 넣은 점포만 계산 · 그 점포의 빈칸은 0으로 봄${dview==='store'?' · 부족 금액이 큰 점포부터':''}</p>`;
  if(dview==='prod'){
-  let h='';
-  P.forEach(p=>{
-   let st=0,l=0;const sh=[],ov=[];
-   ent.forEach(s=>{st+=val(s.id,day,'stock',p.id)||0;l+=ly(s,p);const d=diffOf(s,p);if(d<0)sh.push([s.n,d]);else if(d>0)ov.push([s.n,d])});
-   sh.sort((a,b)=>a[1]-b[1]);ov.sort((a,b)=>b[1]-a[1]);const d=st-l;
-   h+=`<details class="pl ${d<0?'bad':d>0?'ok':''}" data-p="${p.id}"${openP.has(p.id)?' open':''}><summary><span class="nm">${esc(p.n)}</span><span class="df num">${sg(d)}<small>${won(d*p.p)}</small></span><span class="sub num">재고 ${fm(st)} · ~1/1 전년 판매 ${fm(l)}${l?'':' (전년 없음)'} · 부족 ${sh.length}점 · 여유 ${ov.length}점</span></summary><div class="in">${sh.length?`<h4>부족한 점포</h4><div class="tags">${sh.map(x=>`<span class="tag bad num">${esc(x[0])} ${sg(x[1])}</span>`).join('')}</div>`:''}${ov.length?`<h4>여유 있는 점포</h4><div class="tags">${ov.map(x=>`<span class="tag ok num">${esc(x[0])} ${sg(x[1])}</span>`).join('')}</div>`:''}${!sh.length&&!ov.length?'<h4>모든 점포가 전년 판매와 같아요</h4>':''}</div></details>`;
-  });
-  $('view').innerHTML=cards+h;return;
+  // 품목별 요약 표: 부족 금액이 큰 품목부터
+  const ci=cards.indexOf('<p class="note">'),cd=cards.slice(0,ci),nt=cards.slice(ci);
+  const rows=P.map(p=>{let st=0,l=0,q=0;const sh=[];ent.forEach(s=>{st+=val(s.id,day,'stock',p.id)||0;l+=ly(s,p);const d=diffOf(s,p);if(d<0){q-=d;sh.push([s.n,d])}});sh.sort((a,b)=>a[1]-b[1]);return{p,st,l,q,a:q*p.p,sh}}).sort((a,b)=>b.a-a.a||a.p.i-b.p.i);
+  let body='',T={st:0,l:0,q:0,a:0};
+  rows.forEach(r=>{T.st+=r.st;T.l+=r.l;T.q+=r.q;T.a+=r.a;
+   body+=`<tr><th class="s"><span class="gdot g${r.p.g}"></span>${esc(r.p.n)}</th><td class="num">${fm(r.p.p)}</td><td class="num">${fm(r.st)}</td><td class="num">${fm(r.l)}</td><td class="num ${r.q?'neg':'z'}">${r.q?'−'+fm(r.q):'0'}</td><td class="t num kc ${r.a?'neg':'z'}">${r.a?'−'+fm(r.a):'0'}</td><td class="num ${r.sh.length?'':'z'}">${r.sh.length}</td><td class="wrap">${r.sh.map(x=>`<span class="tag bad num">${esc(x[0])} ${sg(x[1])}</span>`).join('')}</td></tr>`});
+  keepScroll(()=>{$('view').innerHTML=cd+`<div class="sheet"><div class="sh"><h2>~1/1 판매 대비 <em class="k">품목별 부족</em></h2><span>${dayLab} · 부족 금액이 큰 품목부터 · 부족 점포 옆 숫자는 부족 수량</span>${ZM}</div>${nt}<div class="mxw"><table class="mx pt"><thead><tr class="g"><th class="s">품목</th><th>판매가</th><th>재고<br>합계</th><th>~1/1<br>전년 판매</th><th>부족<br>수량</th><th class="kh">~1/1 판매 대비<br>부족 금액</th><th>부족<br>점포 수</th><th style="text-align:left">부족 점포</th></tr></thead><tbody>${body}</tbody><tfoot><tr><th class="s">합계</th><td></td><td class="num">${fm(T.st)}</td><td class="num">${fm(T.l)}</td><td class="num" style="color:var(--bad)">−${fm(T.q)}</td><td class="num" style="color:var(--bad)">−${fm(T.a)}</td><td></td><td></td></tr></tfoot></table></div></div>`});
+  setZoom(zoom,true);return;
  }
- const col=P.map(()=>0),m=p=>dunit==='q'?1:p.p;let tot=0,tsh=0,tov=0,body='';
+ const col=P.map(()=>0),colS=P.map(()=>0),m=p=>dunit==='q'?1:p.p;let tot=0,tsh=0,tov=0,body='';
  const shAmt=s=>{let t=0;P.forEach(p=>{const d=diffOf(s,p);if(d<0)t-=d*p.p});return t};
  const order=ent.map(s=>[s,shAmt(s)]).sort((a,b)=>b[1]-a[1]||a[0].i-b[0].i).map(x=>x[0]).concat(STORES.filter(s=>!ent.includes(s)));
  order.forEach(s=>{
   const e=ent.includes(s);let sh=0,ov=0;
-  const tds=P.map((p,i)=>{if(!e)return`<td class="z${p.gs?' gs':''}">·</td>`;const d=diffOf(s,p),x=d*m(p);if(d<0)sh+=x;else ov+=x;col[i]+=x;return`<td class="num ${d<0?'neg':d>0?'pos':'z'}${p.gs?' gs':''}">${d?sg(x):'0'}</td>`}).join('');
+  const tds=P.map((p,i)=>{if(!e)return`<td class="z${p.gs?' gs':''}">·</td>`;const d=diffOf(s,p),x=d*m(p);if(d<0){sh+=x;colS[i]+=x}else ov+=x;col[i]+=x;return`<td class="num ${d<0?'neg':d>0?'pos':'z'}${p.gs?' gs':''}">${d?sg(x):'0'}</td>`}).join('');
   tsh+=sh;tov+=ov;tot+=sh+ov;
-  body+=`<tr class="${e?'':'none'}"><th class="s">${esc(s.n)}<small>${e?'':'미입력'}</small></th><td class="t num kc ${sh<0?'neg':'z'}">${e?sg(sh):'·'}</td><td class="t num ${ov>0?'pos':'z'}">${e?sg(ov):'·'}</td><td class="t num" style="color:var(--${sh+ov<0?'bad':'ok'})">${e?sg(sh+ov):'·'}</td>${tds.replace('<td class="','<td class="gs ')}</tr>`;
+  body+=`<tr class="${e?'':'none'}"><th class="s">${esc(s.n)}<small>${e?'':'미입력'}</small></th>${tds}<td class="t num gs kc ${sh<0?'neg':'z'}">${e?sg(sh):'·'}</td></tr>`;
  });
  const f=v=>sg(dunit==='q'?v:v);
  const ci=cards.indexOf('<p class="note">'),cd=cards.slice(0,ci),nt=cards.slice(ci);
- keepScroll(()=>{$('view').innerHTML=cd+`<div class="sheet"><div class="sh"><h2>~1/1 판매 대비 <em class="k">${dunit==='a'?'부족 금액':'부족 수량'}</em></h2><span>${dayLab} · ${dunit==='a'?'단위: 원':'단위: 개'} · 빨강 = 부족, 초록 = 여유</span>${ZM}</div>${nt}<div class="mxw"><table class="mx"><thead>${groupHead('점포',null,' ',`<th class="kh" rowspan="2">~1/1 판매 대비<br>${dunit==='q'?'부족 수량':'부족 금액'}</th><th rowspan="2">여유<br>${dunit==='q'?'수량':'금액'}</th><th rowspan="2">과부족<br>합계</th>`)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">합계</th><td class="num" style="color:var(--bad)">${f(tsh)}</td><td class="num" style="color:var(--ok)">${f(tov)}</td><td class="num" style="color:var(--${tot<0?'bad':'ok'})">${f(tot)}</td>${col.map((c,i)=>`<td class="num${P[i].gs||!i?' gs':''}" style="color:var(--${c<0?'bad':'ok'})">${f(c)}</td>`).join('')}</tr></tfoot></table></div></div>`});
+ keepScroll(()=>{$('view').innerHTML=cd+`<div class="sheet"><div class="sh"><h2>~1/1 판매 대비 <em class="k">${dunit==='a'?'부족 금액':'부족 수량'}</em></h2><span>${dayLab} · ${dunit==='a'?'단위: 원':'단위: 개'} · 빨강 = 부족 · 회색 = 남는 수량</span>${ZM}</div>${nt}<div class="mxw"><table class="mx"><thead>${groupHead('점포',null,`<th class="gs kh" rowspan="2">~1/1 판매 대비<br>${dunit==='q'?'부족 수량':'부족 금액'}</th>`)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">부족 합계</th>${colS.map((c,i)=>`<td class="num${P[i].gs?' gs':''}" style="color:var(--${c<0?'bad':'mute'})">${c?f(c):'0'}</td>`).join('')}<td class="num gs" style="color:var(--bad)">${f(tsh)}</td></tr></tfoot></table></div></div>`});
  setZoom(zoom,true);
 }
 
