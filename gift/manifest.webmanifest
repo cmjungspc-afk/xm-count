@@ -1,0 +1,12 @@
+{
+  "name": "선물취합봇",
+  "short_name": "선물취합봇",
+  "id": "/xm-count/gift/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1f1a",
+  "theme_color": "#0e1f1a",
+  "lang": "ko",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}
