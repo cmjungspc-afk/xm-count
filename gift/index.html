@@ -551,7 +551,7 @@ const entered=(k,s)=>has(s.id,day,k);
 // SV 양식: 위는 기입란(수량을 칸에 바로 입력), 아래는 도출란(수량 × 판매가 금액, 자동 계산)
 const TITLE={stock:'선물류 재고 현황',waste:'선물류 폐기 현황'};
 function renderMatrix(k){
- const sorted=!!admin,totOf=(s,m)=>P.reduce((a,p)=>off(p)?a:a+(val(s.id,day,k,p.id)||0)*(m?p.p:1),0);
+ const sorted=true,totOf=(s,m)=>P.reduce((a,p)=>off(p)?a:a+(val(s.id,day,k,p.id)||0)*(m?p.p:1),0);
  const ordBy=m=>sorted?STORES.map(s=>[s,entered(k,s)?totOf(s,m):null]).sort((x,y)=>x[1]==null?(y[1]==null?x[0].i-y[0].i:1):y[1]==null?-1:(x[1]-y[1])*tsort||x[0].i-y[0].i).map(x=>x[0]):STORES;
  let b1='',b2='';
  ordBy(0).forEach(s=>{
