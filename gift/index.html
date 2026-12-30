@@ -550,7 +550,7 @@ const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
  b.innerHTML=h;document.body.appendChild(b);
  const st=document.createElement('style');st.textContent=[...Array(n)].map((_,i)=>`#snowfall i:nth-child(${i+1})::before{animation-duration:${(2.5+Math.random()*3).toFixed(1)}s}`).join('');document.head.appendChild(st)})();
 // 새 버전 확인: 고친 내용이 올라오면 예전 화면이 남아 있지 않게 스스로 새로 연다(입력 중에는 기다린다).
-const VER='20261230-1946';
+const VER='20261230-2030';
 function verCheck(){fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;
  let done='';try{done=sessionStorage.getItem('giftcount_ver')||''}catch(e){}if(done===m[1])return;
  const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
@@ -745,12 +745,12 @@ function fillMatrix(force){
   P.forEach((p,i)=>{const v=cellV(k,s,p),c=cells[i];
    if(v!=null&&!off(p)){rq+=v;ra+=v*p.p}if(v!=null){col[i]+=v;gq[p.m]+=v;ga[p.m]+=v*p.p;rg[p.m]+=v*p.p;rgq[p.m]+=v}
    if(force||(document.activeElement!==c&&!isPend(s.id,k,p.id))){const nv=v==null?'':String(v);if(c.value!==nv){c.value=nv;if(LIVE)flash(c.parentNode)}}c.classList.toggle('z0',v===0);
-   setT(c2[i],e?fk((v||0)*p.p):'');c2[i].classList.toggle('z',!v)});
+   setT(c2[i],fk((v||0)*p.p));c2[i].classList.toggle('z',!v)});
   tq+=rq;ta+=ra;if(e)n++;else miss.push(s.n);
   const t=tsOf(s.id,day,k);if(e&&t>last)last=t;
   {const sm=tr.querySelector('th.s small');sm.textContent=e?(t?hm(t)+' 입력':'입력'):'미입력';sm.classList.toggle('new',!!(e&&t&&Date.now()-t<90000))}
-  setT(tr.querySelector('.rq'),e?fm(rq)+'개':'');g1.forEach((c,i)=>{setT(c,e?fm(rgq[i])+'개':'');c.classList.toggle('z',!rgq[i])});
-  setT(r2.querySelector('.ra'),e?fk(ra)+'천':'');g2.forEach((c,i)=>{setT(c,e?fk(rg[i])+'천':'');c.classList.toggle('z',!rg[i])});
+  setT(tr.querySelector('.rq'),fm(rq)+'개');g1.forEach((c,i)=>{setT(c,fm(rgq[i])+'개');c.classList.toggle('z',!rgq[i])});
+  setT(r2.querySelector('.ra'),fk(ra)+'천');g2.forEach((c,i)=>{setT(c,fk(rg[i])+'천');c.classList.toggle('z',!rg[i])});
  });
  const f1=tb.querySelectorAll('tfoot td');col.forEach((c,i)=>{setT(f1[i],fm(c))});setT(f1[P.length],fm(tq)+'개');gq.forEach((q,i)=>{setT(f1[P.length+1+i],fm(q)+'개')});
  const f2=t2.querySelectorAll('tfoot td');col.forEach((c,i)=>{setT(f2[i],fk(c*P[i].p))});setT(f2[P.length],fk(ta)+'천');ga.forEach((a,i)=>{setT(f2[P.length+1+i],fk(a)+'천')});
@@ -827,7 +827,7 @@ async function toXlsx(btn){
   const sheet=n=>{const ws=wb.addWorksheet(n,{views:[{state:'frozen',xSplit:1}]});ws.getColumn(1).width=16;for(let i=2;i<=P.length+2;i++)ws.getColumn(i).width=11;return ws};
   const ks=new Set([day]);Object.values(DATA).forEach(x=>Object.keys((x&&x.v)||{}).forEach(d=>ks.add(d)));const days=[...ks].sort((a,b)=>(SEQW.indexOf(a)<0?99:SEQW.indexOf(a))-(SEQW.indexOf(b)<0?99:SEQW.indexOf(b))).filter(d=>d===day||STORES.some(s=>has(s.id,d,'stock')||(WASTE_ON&&has(s.id,d,'waste')))).map(d=>({d}));const today=day;
   days.forEach(x=>{
-   const st=STORES.map(s=>[s.n,P.map(p=>has(s.id,x.d,'stock')?(val(s.id,x.d,'stock',p.id)??null):null)]);
+   const st=STORES.map(s=>[s.n,P.map(p=>val(s.id,x.d,'stock',p.id)||0)]);
    let ws=sheet(`재고 ${dLab(x.d)}`);block(ws,`${dLab(x.d)} 재고 수량`,st,false);block(ws,`${dLab(x.d)} 재고 금액 환산가 (천원)`,st,true);
    day=x.d;const df=STORES.map(s=>[s.n,P.map(p=>(val(s.id,x.d,'stock',p.id)||0)-ly(s,p))]);day=today;
    ws=sheet(`과부족 ${dLab(x.d)}`);block(ws,`${dLab(x.d)} 과부족 수량 (재고 − 전년 판매량, 미입력 점포는 재고 0)`,df,false,-dsort);block(ws,`${dLab(x.d)} 과부족 금액 (천원)`,df,true,-dsort);
@@ -850,7 +850,7 @@ function drawSheet(sheet,pick,title){
  const blocks=[...sheet.querySelectorAll('table.mx')].filter((t,n)=>!pick||pick.includes(n)).map(t=>{
   const r=t.getBoundingClientRect(),sec=t.closest('.mxw').previousElementSibling,lab=sec&&sec.classList.contains('sec')?((sec.querySelector('b.amt')||{}).textContent||''):'';
   const cells=[...t.querySelectorAll('th,td')].map(c=>{const b=c.getBoundingClientRect(),cs=getComputedStyle(c),inp=c.querySelector('input'),is=inp?getComputedStyle(inp):cs;
-   return{x:b.left-r.left,y:b.top-r.top,w:b.width,h:b.height,bg:cs.backgroundColor,col:is.color,fw:is.fontWeight,fs:parseFloat(is.fontSize),al:inp?'center':cs.textAlign,tx:inp?inp.value:c.innerText.replace(/\s*\n\s*/g,'\n').trim()}});
+   return{x:b.left-r.left,y:b.top-r.top,w:b.width,h:b.height,bg:cs.backgroundColor,col:inp&&!inp.value?'rgb(167,177,174)':is.color,fw:inp&&!inp.value?'500':is.fontWeight,fs:parseFloat(is.fontSize),al:inp?'center':cs.textAlign,tx:inp?(inp.value||'0'):c.innerText.replace(/\s*\n\s*/g,'\n').trim()}});
   return{w:r.width,h:r.height,lab,cells}});
  sheet.classList.remove('cap');
  const PAD=28,HEAD=88,W=Math.ceil(Math.max(...blocks.map(b=>b.w),480)+PAD*2),H=Math.ceil(HEAD+blocks.reduce((a,b)=>a+(b.lab?40:14)+b.h,0)+PAD+26);
