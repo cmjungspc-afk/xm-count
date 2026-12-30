@@ -389,12 +389,15 @@ header::before{content:"";position:absolute;left:0;bottom:0;height:62%;width:cal
  animation:ringspin 2.6s linear infinite;filter:drop-shadow(0 0 3px rgba(255,255,255,.8))}
 @keyframes ringspin{to{--ang:360deg}}
 @media (prefers-reduced-motion:reduce){.tabs button[aria-selected=true]::before,.seg button[aria-pressed=true]::before,.btn.tg[aria-pressed=true]::before{animation:none}}
-/* 눈 내리기: 화면 전체, 입력을 가리지 않게 눌림 없음 */
+/* 눈 내리기: 화면 전체에 또렷하게. 표(.sheet)는 눈보다 앞에 있어서 표 위로는 눈이 지나가지 않는다 */
 #snowfall{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden;contain:strict}
-#snowfall i{position:absolute;top:-14px;display:block;animation:snowY linear infinite;will-change:transform}
-#snowfall i::before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:#fff;box-shadow:0 0 5px rgba(46,170,148,.8),0 0 1px rgba(16,90,76,.5);animation:snowX ease-in-out infinite alternate}
-@keyframes snowY{to{transform:translateY(calc(100vh + 30px))}}
-@keyframes snowX{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+.sheet{z-index:16}
+#snowfall i{position:absolute;top:-26px;display:block;animation:snowY linear infinite;will-change:transform}
+#snowfall i::before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(38,150,130,.5),0 0 9px 2px rgba(120,235,212,.95);animation:snowX ease-in-out infinite alternate}
+#snowfall i.f{width:auto!important;height:auto!important}
+#snowfall i.f::before{content:"❄";width:auto;height:auto;background:none;box-shadow:none;border-radius:0;color:#fff;line-height:1;font-size:var(--fs,18px);text-shadow:0 0 1px #1c8f7b,0 0 2px #1c8f7b,0 0 9px rgba(120,235,212,.95)}
+@keyframes snowY{to{transform:translateY(calc(100vh + 40px))}}
+@keyframes snowX{from{transform:translateX(-18px) rotate(-25deg)}to{transform:translateX(18px) rotate(25deg)}}
 @media (prefers-reduced-motion:reduce){#snowfall{display:none}}
 </style>
 </head>
@@ -485,13 +488,13 @@ const has=(sid,d,k)=>Object.values(map(sid,d,k)).some(v=>typeof v==='number');
 const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
 
 /* ───────── 저장소 ───────── */
-// 눈: 화면 전체에 천천히 내린다(폰은 조금 적게)
-(function(){const b=document.createElement('div');b.id='snowfall';b.setAttribute('aria-hidden','true');const n=innerWidth<600?22:40;let h='';
- for(let i=0;i<n;i++){const z=2.5+Math.random()*4.5,d=9+Math.random()*10;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;opacity:${(.55+Math.random()*.45).toFixed(2)};animation-duration:${d.toFixed(1)}s;animation-delay:-${(Math.random()*d).toFixed(1)}s"></i>`}
+// 눈: 화면 전체에 또렷하게 내린다(폰은 조금 적게). 세 송이 중 하나는 눈꽃 모양
+(function(){const b=document.createElement('div');b.id='snowfall';b.setAttribute('aria-hidden','true');const n=innerWidth<600?34:64;let h='';
+ for(let i=0;i<n;i++){const fl=i%3===0,z=4+Math.random()*5,d=8+Math.random()*9;h+=`<i${fl?' class="f"':''} style="left:${(Math.random()*100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;--fs:${(14+Math.random()*10).toFixed(0)}px;opacity:${(.8+Math.random()*.2).toFixed(2)};animation-duration:${d.toFixed(1)}s;animation-delay:-${(Math.random()*d).toFixed(1)}s"></i>`}
  b.innerHTML=h;document.body.appendChild(b);
  const st=document.createElement('style');st.textContent=[...Array(n)].map((_,i)=>`#snowfall i:nth-child(${i+1})::before{animation-duration:${(2.5+Math.random()*3).toFixed(1)}s}`).join('');document.head.appendChild(st)})();
 // 새 버전 확인: 고친 내용이 올라오면 예전 화면이 남아 있지 않게 스스로 새로 연다(입력 중에는 기다린다).
-const VER='20261230-1733';
+const VER='20261230-1741';
 function verCheck(){fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;
  let done='';try{done=sessionStorage.getItem('giftcount_ver')||''}catch(e){}if(done===m[1])return;
  const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
@@ -664,11 +667,11 @@ function fillMatrix(force){
   tq+=rq;ta+=ra;if(e)n++;else miss.push(s.n);
   const t=tsOf(s.id,day,k);if(e&&t>last)last=t;
   {const sm=tr.querySelector('th.s small');sm.textContent=e?(t?hm(t)+' 입력':'입력'):'미입력';sm.classList.toggle('new',!!(e&&t&&Date.now()-t<90000))}
-  setT(tr.querySelector('.rq'),e?fm(rq):'');g1.forEach((c,i)=>{setT(c,e?fm(rgq[i]):'');c.classList.toggle('z',!rgq[i])});
-  setT(r2.querySelector('.ra'),e?fk(ra):'');g2.forEach((c,i)=>{setT(c,e?fk(rg[i]):'');c.classList.toggle('z',!rg[i])});
+  setT(tr.querySelector('.rq'),e?fm(rq)+'개':'');g1.forEach((c,i)=>{setT(c,e?fm(rgq[i])+'개':'');c.classList.toggle('z',!rgq[i])});
+  setT(r2.querySelector('.ra'),e?fk(ra)+'천':'');g2.forEach((c,i)=>{setT(c,e?fk(rg[i])+'천':'');c.classList.toggle('z',!rg[i])});
  });
- const f1=tb.querySelectorAll('tfoot td');col.forEach((c,i)=>{setT(f1[i],fm(c))});setT(f1[P.length],fm(tq));gq.forEach((q,i)=>{setT(f1[P.length+1+i],fm(q))});
- const f2=t2.querySelectorAll('tfoot td');col.forEach((c,i)=>{setT(f2[i],fk(c*P[i].p))});setT(f2[P.length],fk(ta));ga.forEach((a,i)=>{setT(f2[P.length+1+i],fk(a))});
+ const f1=tb.querySelectorAll('tfoot td');col.forEach((c,i)=>{setT(f1[i],fm(c))});setT(f1[P.length],fm(tq)+'개');gq.forEach((q,i)=>{setT(f1[P.length+1+i],fm(q)+'개')});
+ const f2=t2.querySelectorAll('tfoot td');col.forEach((c,i)=>{setT(f2[i],fk(c*P[i].p))});setT(f2[P.length],fk(ta)+'천');ga.forEach((a,i)=>{setT(f2[P.length+1+i],fk(a)+'천')});
  const lab=KN[k];
  $('shT').textContent=`${dayLab}${last?' · '+hm(last)+' 기준':''} · 입력 ${n}/${STORES.length}점포`;
  $('mc').innerHTML=`<div class="card"><span>입력한 점포</span><b class="num">${cu(k+'n',n)}<small> / ${STORES.length}</small></b><i class="bar"><i style="width:${Math.round(n/STORES.length*100)}%"></i></i></div><div class="card"><span>${dLab(day)} 마감 ${lab} 수량</span><b class="num">${cu(k+'q',tq)}<small> 개</small></b></div><div class="card"><span>${dLab(day)} 마감 ${lab} 금액 (판매가 기준)</span><b class="num">${cu(k+'a',ta,'k')}<small> 천원</small></b></div>`;runCU();
@@ -682,13 +685,13 @@ const lyOf=(s,p,d)=>d==='all'?LDAYS.reduce((a,x)=>a+((LYD[x][s.i]||[])[p.i]||0),
 function renderLY(){
  const tot=d=>{let q=0,a=0;STORES.forEach(s=>P.forEach(p=>{if(off(p))return;const v=lyOf(s,p,d);q+=v;a+=v*p.p}));return[q,a]};
  const cards='<div class="cards lyc">'+[['all','3일 합계']].concat(LDAYS.map(d=>[d,'전년 '+dShort(d)])).map(([d,n])=>{const[q,a]=tot(d);return`<button class="card lyb${d===lyv?' on':''}" data-lyd="${d}"><span>${n} 판매</span><b class="num">${cu('ly'+d+(excl?'x':''),q)}<small>개</small></b><small class="sub2 num">${fk(a)} 천원</small></button>`}).join('')+'</div>';
- const tbl=money=>{const fm=money?fk:FM,col=P.map(()=>0),gt=MIDS.map(()=>0),U=money?'금액':'수량';let T=0,body='';const rws=[];
+ const tbl=money=>{const fm=money?fk:FM,col=P.map(()=>0),gt=MIDS.map(()=>0),U=money?'금액':'수량',uu=money?'천':'개';let T=0,body='';const rws=[];
   STORES.forEach(s=>{const rg=MIDS.map(()=>0);let r=0;
    const tds=P.map((p,i)=>{const v=lyOf(s,p,lyv)*(money?p.p:1);if(!off(p))r+=v;col[i]+=v;rg[p.m]+=v;gt[p.m]+=v;return`<td class="num${v?'':' z'}${p.gs?' gs':''}">${fm(v)}</td>`}).join('');
-   T+=r;rws.push([r,s.i,`<tr><th class="s">${esc(s.n)}</th>${tds}<td class="s2 sn">${esc(s.n)}</td><td class="t num gs">${fm(r)}</td>${MIDS.map((g,i)=>`<td class="num${rg[i]?'':' z'}${i?'':' gs'}">${fm(rg[i])}</td>`).join('')}<td class="s2">${esc(s.n)}</td></tr>`])});
+   T+=r;rws.push([r,s.i,`<tr><th class="s">${esc(s.n)}</th>${tds}<td class="s2 sn">${esc(s.n)}</td><td class="t num gs">${fm(r)}${uu}</td>${MIDS.map((g,i)=>`<td class="num${rg[i]?'':' z'}${i?'':' gs'}">${fm(rg[i])}${uu}</td>`).join('')}<td class="s2">${esc(s.n)}</td></tr>`])});
   body=rws.sort((a,b)=>(a[0]-b[0])*tsort||a[1]-b[1]).map(x=>x[2]).join('');
   const tail=`<th class="sn" rowspan="2">점포</th><th class="gs" rowspan="2" data-so="t">합계${U}${art()}</th>`+MIDS.map((g,i)=>`<th class="m${i}${i?'':' gs'}" rowspan="2">${g}<br>${U}</th>`).join('')+'<th rowspan="2">점포</th>';
-  return`<div class="sec ${money?'out':'in'}"><b class="amt">${U}</b>${ZM}<small>전년 ${lyv==='all'?LDAYS.map(d=>dShort(d).replace(/\(.\)/,'')).join(' + '):dLab(lyv)} 판매${money?' 금액 (금년 판매가 기준, 단위: 천원)':' 수량'}</small></div><div class="mxw"><table class="mx"><thead>${groupHead('점포',null,tail)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${col.map((c,i)=>`<td class="num${P[i].gs?' gs':''}">${fm(c)}</td>`).join('')}<td class="sn"></td><td class="num gs">${fm(T)}</td>${gt.map((c,i)=>`<td class="num${i?'':' gs'}">${fm(c)}</td>`).join('')}<td></td></tr></tfoot></table></div>`};
+  return`<div class="sec ${money?'out':'in'}"><b class="amt">${U}</b>${ZM}<small>전년 ${lyv==='all'?LDAYS.map(d=>dShort(d).replace(/\(.\)/,'')).join(' + '):dLab(lyv)} 판매${money?' 금액 (금년 판매가 기준, 단위: 천원)':' 수량'}</small></div><div class="mxw"><table class="mx"><thead>${groupHead('점포',null,tail)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${col.map((c,i)=>`<td class="num${P[i].gs?' gs':''}">${fm(c)}</td>`).join('')}<td class="sn"></td><td class="num gs">${fm(T)}${uu}</td>${gt.map((c,i)=>`<td class="num${i?'':' gs'}">${fm(c)}${uu}</td>`).join('')}<td></td></tr></tfoot></table></div>`};
  keepScroll(()=>{$('view').innerHTML=cards+`<div class="sheet"><div class="sh"><h2>전년 판매량 <small class="h2s">${lyv==='all'?'12/30 ~ 1/1 <em class="k">3일 합계</em>':'<em class="k">'+dLab(lyv)+'</em> 하루'}</small></h2><span>전년 같은 날짜 기준 · 위 카드나 버튼을 누르면 날짜별로 볼 수 있어요${excl?' · 쿠키·랑그드샤·모나카는 빼고 보는 중':''}</span></div>${tbl(false)}${tbl(true)}</div>`});
  markX();setZoom(zoom,true);runCU();
 }
@@ -712,12 +715,12 @@ function renderDiff(){
  // 전체 표: 위는 과부족 수량, 아래는 과부족 금액. 줄 순서는 과부족 금액 기준으로 두 표가 같다.
  const netA=s=>{let t=0;P.forEach(p=>{if(!off(p))t+=diffOf(s,p)*p.p});return t};
  const order=ent.map(s=>[s,netA(s)]).sort((a,b)=>(a[1]-b[1])*-dsort||a[0].i-b[0].i).map(x=>x[0]).concat(STORES.filter(s=>!ent.includes(s)));
- const tbl=u=>{const sg=u==='q'?SG:sk,m=p=>u==='q'?1:p.p,col=P.map(()=>0),gt=MIDS.map(()=>0),U=u==='q'?'수량':'금액';let tot=0,body='';
+ const tbl=u=>{const sg=u==='q'?SG:sk,m=p=>u==='q'?1:p.p,col=P.map(()=>0),gt=MIDS.map(()=>0),U=u==='q'?'수량':'금액',uu=u==='q'?'개':'천';let tot=0,body='';
   order.forEach(s=>{const e=ent.includes(s),rg=MIDS.map(()=>0);let r=0;
    const tds=P.map((p,i)=>{if(!e)return`<td class="z${p.gs?' gs':''}">·</td>`;const x=diffOf(s,p)*m(p);if(!off(p))r+=x;col[i]+=x;rg[p.m]+=x;gt[p.m]+=x;return`<td class="num ${sc(x)}${p.gs?' gs':''}">${sg(x)}</td>`}).join('');
-   tot+=r;body+=`<tr class="${e?'':'none'}"><th class="s">${esc(s.n)}<small>${entR.includes(s)?'':'미입력'}</small></th>${tds}<td class="s2 sn">${esc(s.n)}</td><td class="t num gs kc ${e?sc(r):'z'}">${e?sg(r):'·'}</td>${MIDS.map((g,i)=>`<td class="num ${e?sc(rg[i]):'z'}${i?'':' gs'}">${e?sg(rg[i]):'·'}</td>`).join('')}<td class="s2">${esc(s.n)}</td></tr>`});
+   tot+=r;body+=`<tr class="${e?'':'none'}"><th class="s">${esc(s.n)}<small>${entR.includes(s)?'':'미입력'}</small></th>${tds}<td class="s2 sn">${esc(s.n)}</td><td class="t num gs kc ${e?sc(r):'z'}">${e?sg(r)+uu:'·'}</td>${MIDS.map((g,i)=>`<td class="num ${e?sc(rg[i]):'z'}${i?'':' gs'}">${e?sg(rg[i])+uu:'·'}</td>`).join('')}<td class="s2">${esc(s.n)}</td></tr>`});
   const tail=`<th class="sn" rowspan="2">점포</th><th class="gs kh" rowspan="2" data-so="d">과부족<br>${U} 합계${ar(dsort)}</th>`+MIDS.map((g,i)=>`<th class="m${i}${i?'':' gs'}" rowspan="2">${g}<br>${U}</th>`).join('')+'<th rowspan="2">점포</th>';
-  return`<div class="sec ${u==='q'?'in':'out'}"><b class="amt">${U}</b>${ZM}<small>~1/1 판매 대비 과부족 ${U} · ${u==='q'?'단위: 개':'단위: 천원'} · 빨강(−) = 부족 · 초록(+) = 여유</small></div><div class="mxw"><table class="mx"><thead>${groupHead('점포',null,tail)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${col.map((c,i)=>`<td class="num${P[i].gs?' gs':''}" style="color:var(--${c<0?'bad':c>0?'ok':'mute'})">${sg(c)}</td>`).join('')}<td class="sn" style="font-weight:800">합계</td><td class="num gs" style="color:var(--${kc(tot)})">${sg(tot)}</td>${gt.map((c,i)=>`<td class="num${i?'':' gs'}" style="color:var(--${c<0?'bad':c>0?'ok':'mute'})">${sg(c)}</td>`).join('')}<td></td></tr></tfoot></table></div>`};
+  return`<div class="sec ${u==='q'?'in':'out'}"><b class="amt">${U}</b>${ZM}<small>~1/1 판매 대비 과부족 ${U} · ${u==='q'?'단위: 개':'단위: 천원'} · 빨강(−) = 부족 · 초록(+) = 여유</small></div><div class="mxw"><table class="mx"><thead>${groupHead('점포',null,tail)}</thead><tbody>${body}</tbody><tfoot class="stk"><tr><th class="s">합계</th>${col.map((c,i)=>`<td class="num${P[i].gs?' gs':''}" style="color:var(--${c<0?'bad':c>0?'ok':'mute'})">${sg(c)}</td>`).join('')}<td class="sn" style="font-weight:800">합계</td><td class="num gs" style="color:var(--${kc(tot)})">${sg(tot)}${uu}</td>${gt.map((c,i)=>`<td class="num${i?'':' gs'}" style="color:var(--${c<0?'bad':c>0?'ok':'mute'})">${sg(c)}${uu}</td>`).join('')}<td></td></tr></tfoot></table></div>`};
  keepScroll(()=>{$('view').innerHTML=cards+`<div class="sheet"><div class="sh"><h2>과부족 현황 <small class="h2s">~1/1 판매 대비 <em class="k">품목별 과부족</em></small></h2><span>${dayLab} · 위는 수량, 아래는 금액</span></div>${nt}${tbl('q')}${tbl('a')}</div>`});
  markX();setZoom(zoom,true);runCU();
 }
