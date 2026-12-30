@@ -470,7 +470,7 @@ let today=BD.d,day=today,admin=false;
 const ADMIN_HASH='c53e97ad1c4653a59713c987a186fc522910d7dc450cf3eabb29a11f30505788';
 const mkLab=()=>`${dLab(day)}${WK[day]?'('+WK[day]+')':''} 마감`;let dayLab=mkLab();
 let dstore=STORES.some(s=>s.id===ls.get('giftcount_store'))?ls.get('giftcount_store'):'';
-let excl=false;   // 제외 버튼은 뺌(2026-12-30). 예전에 켜 둔 기기도 전체 품목이 보이게 항상 끔const off=p=>excl&&p.x;
+let excl=false;const off=p=>excl&&p.x;   // 제외 버튼은 뺌(2026-12-30). 예전에 켜 둔 기기도 전체 품목이 보이게 항상 끔
 let unit='q',dunit='q',dview='store',ssort=0,dsort=-1;   // ssort: 재고 표 과부족 정렬(0 원래 순서, -1 부족 큰 순, 1 작은 순), dsort: 과부족 탭
 let tsort=-1;const art=()=>`<i class="ar">${tsort<0?'▼ 많은 순':'▲ 적은 순'}</i>`;
 const ar=d=>`<i class="ar">${d<0?'▼ 부족 큰 순':'▲ 여유 큰 순'}</i>`;const cum=false;
@@ -491,7 +491,7 @@ const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
  b.innerHTML=h;document.body.appendChild(b);
  const st=document.createElement('style');st.textContent=[...Array(n)].map((_,i)=>`#snowfall i:nth-child(${i+1})::before{animation-duration:${(2.5+Math.random()*3).toFixed(1)}s}`).join('');document.head.appendChild(st)})();
 // 새 버전 확인: 고친 내용이 올라오면 예전 화면이 남아 있지 않게 스스로 새로 연다(입력 중에는 기다린다).
-const VER='20261230-1731';
+const VER='20261230-1733';
 function verCheck(){fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;
  let done='';try{done=sessionStorage.getItem('giftcount_ver')||''}catch(e){}if(done===m[1])return;
  const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
