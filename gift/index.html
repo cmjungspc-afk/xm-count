@@ -400,6 +400,13 @@ header::before{content:"";position:absolute;left:0;bottom:0;height:62%;width:cal
 @keyframes snowY{to{transform:translateY(calc(100vh + 40px))}}
 @keyframes snowX{from{transform:translateX(-18px) rotate(-25deg)}to{transform:translateX(18px) rotate(25deg)}}
 @media (prefers-reduced-motion:reduce){#snowfall{display:none}}
+#ask{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;width:min(400px,calc(100vw - 24px));border-radius:18px;padding:16px 14px 14px;text-align:center;color:#06372f;background:linear-gradient(180deg,#f6fffb,#c9f5e8);border:2px solid #fff;box-shadow:0 0 0 4px rgba(111,227,204,.45),0 18px 44px rgba(0,0,0,.5);animation:askin .45s cubic-bezier(.2,1.4,.4,1) both}
+#ask p{margin:0 0 12px;font-size:17px;font-weight:800}
+#ask p b{color:#0e8f78}
+#ask div{display:flex;gap:8px}
+#ask button{flex:1;border-radius:12px;padding:13px 6px;font-size:15px;font-weight:800;border:1px solid #9fd9cb;background:#fff;color:#4d7a6e}
+#ask button[data-a=yes]{border:0;color:#fff;background:linear-gradient(180deg,#2fbfa3,#128a73);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px rgba(18,138,115,.45)}
+@keyframes askin{from{opacity:0;transform:translate(-50%,30px)}to{opacity:1;transform:translateX(-50%)}}
 /* 점포 입력이 끝나면: 붉은 양이 걸어 나와 세배 (직접 그린 그림) */
 #bow{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,rgba(10,62,53,.95),rgba(3,22,19,.97));backdrop-filter:blur(4px);animation:bowbg .4s ease both;padding:16px;overflow:hidden}
 #bow.out{opacity:0;transition:opacity .45s}
@@ -534,7 +541,7 @@ const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
  b.innerHTML=h;document.body.appendChild(b);
  const st=document.createElement('style');st.textContent=[...Array(n)].map((_,i)=>`#snowfall i:nth-child(${i+1})::before{animation-duration:${(2.5+Math.random()*3).toFixed(1)}s}`).join('');document.head.appendChild(st)})();
 // 새 버전 확인: 고친 내용이 올라오면 예전 화면이 남아 있지 않게 스스로 새로 연다(입력 중에는 기다린다).
-const VER='20261230-1822';
+const VER='20261230-1833';
 function verCheck(){fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;
  let done='';try{done=sessionStorage.getItem('giftcount_ver')||''}catch(e){}if(done===m[1])return;
  const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
@@ -698,19 +705,21 @@ const PETAL='<svg viewBox="0 0 20 20"><path d="M10 1c4 3 7 7 7 11a7 7 0 0 1-14 0
 function bow(st){if($('bow')||!st)return;const o=document.createElement('div');o.id='bow';let pt='';
  for(let i=0;i<14;i++){const d=5+Math.random()*5;pt+=`<i class="pt" style="left:${(Math.random()*110).toFixed(0)}%;width:${(10+Math.random()*10).toFixed(0)}px;height:${(10+Math.random()*10).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${(-Math.random()*d).toFixed(1)}s;opacity:${(.6+Math.random()*.4).toFixed(2)}">${PETAL}</i>`}
  o.innerHTML=pt+`<div class="stage"><div class="frm"><img src="${bowBlob?URL.createObjectURL(bowBlob):'yang.webp'}" alt="한복 입은 붉은 양이 세배하는 모습" width="640" height="360"></div><div class="msg"><h3>파리크라상 여러분<br><b>새해 복</b> 많이 받으세요</h3><p><b>${esc(st.n)}</b> 입력 감사합니다 · 고생하셨어요</p><small>화면을 누르면 닫혀요</small></div></div>`;
- document.body.appendChild(o);sfx('bow');let end=false,sayT=0;const img=o.querySelector('.frm img');
- // 양이 입을 여는 장면(시작 2초 뒤)에 맞춰 목소리가 나온다
- const go=()=>{sayT=setTimeout(yangSay,1900)};if(img.complete)go();else img.addEventListener('load',go,{once:true});
- const close=()=>{if(end)return;end=true;clearTimeout(sayT);try{speechSynthesis.cancel()}catch(e){}o.classList.add('out');setTimeout(()=>o.remove(),460)};o.addEventListener('click',close);setTimeout(close,9500)}
-// 양 목소리: 휴대폰·컴퓨터에 들어 있는 한국어 읽어 주기 기능을 쓴다(음향을 켰을 때만, 없는 기기는 조용히 넘어감)
+ document.body.appendChild(o);sfx('bow');let end=false;
+ const close=()=>{if(end)return;end=true;o.classList.add('out');setTimeout(()=>o.remove(),460)};o.addEventListener('click',close);setTimeout(close,9500)}
 let bowBlob=null;
-function yangSay(){try{if(!AU.sfxOn||!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance('파리크라상 여러분, 새해 복 많이 받으세요!');u.lang='ko-KR';u.pitch=1.7;u.rate=1.02;u.volume=1;
- const v=speechSynthesis.getVoices().find(x=>/^ko/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 let bowSid='',bowT=0;
 function bowDone(){try{const j=JSON.parse(ls.get('giftcount_bow')||'{}');return j.d===today?j.ids||[]:[]}catch(e){return[]}}
-function bowArm(sid){if(!bowArm.pre){bowArm.pre=1;fetch('yang.webp').then(r=>r.ok?r.blob():null).then(b=>{bowBlob=b}).catch(()=>{});try{speechSynthesis.getVoices()}catch(e){}}bowSid=sid;clearTimeout(bowT);bowT=setTimeout(()=>{const st=STORES.find(x=>x.id===bowSid);
+function bowArm(sid){askClose();if(!bowArm.pre){bowArm.pre=1;fetch('yang.webp').then(r=>r.ok?r.blob():null).then(b=>{bowBlob=b}).catch(()=>{})}bowSid=sid;clearTimeout(bowT);bowT=setTimeout(()=>{const st=STORES.find(x=>x.id===bowSid);
  if(!st||document.querySelector('input.c:focus')||day!==today||!MYW[st.id]||!has(st.id,today,'stock'))return;
- const ids=bowDone();if(ids.includes(st.id))return;ids.push(st.id);ls.set('giftcount_bow',JSON.stringify({d:today,ids}));bow(st)},6000)}
+ if(bowDone().includes(st.id))return;askDone(st)},5000)}
+// "입력을 마치시겠습니까?" — 확인을 눌러야 양이 나온다. 아직이면 닫고, 다음에 손을 떼면 다시 묻는다
+function askClose(){const a=$('ask');if(a)a.remove()}
+function askDone(st){askClose();if($('bow'))return;const o=document.createElement('div');o.id='ask';o.setAttribute('role','dialog');
+ o.innerHTML=`<p><b>${esc(st.n)}</b> 입력을 마치시겠습니까?</p><div><button type="button" data-a="no">아직 더 넣을게요</button><button type="button" data-a="yes">네, 마쳤어요</button></div>`;
+ o.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;askClose();sfx('tap');
+  if(a==='yes'){const ids=bowDone();if(!ids.includes(st.id)){ids.push(st.id);ls.set('giftcount_bow',JSON.stringify({d:today,ids}))}bow(st)}});
+ document.body.appendChild(o)}
 function toast(msg){let b=$('toasts');const t=document.createElement('div');t.className='toast';t.textContent=msg;b.appendChild(t);while(b.children.length>3)b.firstChild.remove();setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400)},3200)}
 function fillMatrix(force){
  LIVE=!force;setZoom(zoom,true);
@@ -949,7 +958,7 @@ function showHint(inp){
  hintTr.querySelectorAll('td.cur').forEach(c=>c.classList.remove('cur'));const c=hintTr.querySelector(`td[data-p="${inp.dataset.p}"]`);if(c)c.classList.add('cur');
 }
 function hideHint(){if(hintTr&&hintTr.parentNode&&!document.querySelector('input.c:focus'))hintTr.remove()}
-$('view').addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('c')){e.target.select();showHint(e.target)}});
+$('view').addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('c')){askClose();clearTimeout(bowT);e.target.select();showHint(e.target)}});
 $('view').addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('c')){setTimeout(hideHint,150);const tr=e.target.closest('tr[data-s]'),tb=e.target.closest('table[data-k]');if(tr&&tb&&tb.dataset.k==='stock')bowArm(tr.dataset.s)}});
 $('view').addEventListener('keydown',e=>{
  const i=e.target;if(!i.classList||!i.classList.contains('c'))return;
