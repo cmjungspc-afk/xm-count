@@ -400,6 +400,19 @@ header::before{content:"";position:absolute;left:0;bottom:0;height:62%;width:cal
 @keyframes snowY{to{transform:translateY(calc(100vh + 40px))}}
 @keyframes snowX{from{transform:translateX(-18px) rotate(-25deg)}to{transform:translateX(18px) rotate(25deg)}}
 @media (prefers-reduced-motion:reduce){#snowfall{display:none}}
+/* 전 점포 입력 완료 축하 */
+#cele{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(3,26,22,.62);backdrop-filter:blur(3px);animation:celebg .35s ease both;padding:18px}
+#cele canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cele .cbox{position:relative;max-width:360px;width:100%;text-align:center;border-radius:22px;padding:26px 20px 20px;color:#06372f;background:linear-gradient(180deg,#f6fffb,#c9f5e8 70%,#9fe6d3);border:2px solid #fff;box-shadow:0 0 0 4px rgba(111,227,204,.45),0 24px 60px rgba(0,0,0,.5);animation:celepop .6s cubic-bezier(.2,1.5,.4,1) both}
+#cele .cbox .em{font-size:56px;line-height:1;display:block;animation:celebob 1.2s ease-in-out infinite}
+#cele .cbox h3{margin:10px 0 4px;font-size:25px;font-weight:900;letter-spacing:-.02em}
+#cele .cbox p{margin:3px 0;font-size:15px;font-weight:700;color:#0b5a4c}
+#cele .cbox p b{font-size:19px;color:#06372f}
+#cele .cbox button{margin-top:16px;width:100%;border:0;border-radius:13px;padding:13px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#2fbfa3,#128a73);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px rgba(18,138,115,.45)}
+#cele.out{opacity:0;transition:opacity .4s}
+@keyframes celebg{from{opacity:0}to{opacity:1}}
+@keyframes celepop{from{opacity:0;transform:scale(.6) translateY(30px)}to{opacity:1;transform:none}}
+@keyframes celebob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(6deg)}}
 </style>
 </head>
 <body>
@@ -495,7 +508,7 @@ const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
  b.innerHTML=h;document.body.appendChild(b);
  const st=document.createElement('style');st.textContent=[...Array(n)].map((_,i)=>`#snowfall i:nth-child(${i+1})::before{animation-duration:${(2.5+Math.random()*3).toFixed(1)}s}`).join('');document.head.appendChild(st)})();
 // 새 버전 확인: 고친 내용이 올라오면 예전 화면이 남아 있지 않게 스스로 새로 연다(입력 중에는 기다린다).
-const VER='20261230-1748';
+const VER='20261230-1756';
 function verCheck(){fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;
  let done='';try{done=sessionStorage.getItem('giftcount_ver')||''}catch(e){}if(done===m[1])return;
  const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
@@ -654,6 +667,22 @@ function runCU(){document.querySelectorAll('.cu').forEach(el=>{const k=el.datase
  if(from===to||matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=F(to);return}
  const t0=performance.now(),D=650;el.classList.add('tick');const step=t=>{const x=Math.min(1,(t-t0)/D),e=1-Math.pow(1-x,3);if(!el.isConnected)return;el.textContent=F(from+(to-from)*e);if(x<1)requestAnimationFrame(step);else el.classList.remove('tick')};requestAnimationFrame(step)})}
 const MYW={};toast.last={};
+// 전 점포 입력 완료 축하: 오늘 재고를 24곳이 모두 넣으면 기기마다 하루 한 번 (입력 중인 기기는 입력이 끝난 뒤에)
+function celeCheck(){if(!LOADED||!STORES.every(s=>has(s.id,today,'stock')))return;const key='giftcount_cele'+(DEMO?'_demo':'');if(ls.get(key)===today||$('cele'))return;
+ const a=document.activeElement;if(a&&a.tagName==='INPUT'&&a.classList.contains('c')){clearTimeout(celeCheck.t);celeCheck.t=setTimeout(celeCheck,3000);return}
+ ls.set(key,today);celebrate()}
+function celebrate(){if($('cele'))return;let q=0,a=0,last=null,lt=0;STORES.forEach(s=>{P.forEach(p=>{const v=val(s.id,today,'stock',p.id)||0;q+=v;a+=v*p.p});const t=tsOf(s.id,today,'stock');if(t>lt){lt=t;last=s}});
+ const n=STORES.filter(s=>has(s.id,today,'stock')).length,o=document.createElement('div');o.id='cele';
+ o.innerHTML=`<canvas></canvas><div class="cbox"><span class="em">🎉</span><h3>${n>=STORES.length?'전 점포 입력 완료!':'입력 완료 축하 미리보기'}</h3><p><b>${n} / ${STORES.length}</b> 점포 · ${dLab(today)} 마감</p>${last?`<p>마지막 주자 <b>${esc(last.n)}</b> ${hm(lt)}</p>`:''}<p>재고 <b>${fm(q)}</b>개 · <b>${fk(a)}</b>천원</p><button type="button">확인</button></div>`;
+ document.body.appendChild(o);sfx('cele');
+ const cv=o.querySelector('canvas'),g=cv.getContext('2d'),D=Math.min(2,devicePixelRatio||1);let W=cv.width=innerWidth*D,H=cv.height=innerHeight*D;
+ const C=['#6fe3cc','#ffffff','#f5d98a','#ff7a70','#2fbfa3','#bfeee2'],ps=[];
+ const burst=(x,dir)=>{for(let i=0;i<70;i++){const sp=(9+Math.random()*13)*D,an=-Math.PI/2+dir*(.25+Math.random()*.75);ps.push({x,y:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,w:(5+Math.random()*7)*D,h:(3+Math.random()*5)*D,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:C[i%C.length]})}};
+ burst(0,1);burst(W,-1);setTimeout(()=>{burst(0,1);burst(W,-1)},700);
+ let end=false;const t0=performance.now();(function tick(t){if(end)return;g.clearRect(0,0,W,H);
+  ps.forEach(p=>{p.vy+=.28*D;p.vx*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()});
+  if(t-t0<6500)requestAnimationFrame(tick);else g.clearRect(0,0,W,H)})(t0);
+ const close=()=>{if(end)return;end=true;o.classList.add('out');setTimeout(()=>o.remove(),420)};o.addEventListener('click',close);setTimeout(close,9000)}
 function toast(msg){let b=$('toasts');const t=document.createElement('div');t.className='toast';t.textContent=msg;b.appendChild(t);while(b.children.length>3)b.firstChild.remove();setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400)},3200)}
 function fillMatrix(force){
  LIVE=!force;setZoom(zoom,true);
@@ -841,6 +870,7 @@ function bgmStop(){if(!AU.ctx)return;const n=AU.ctx.currentTime;AU.bg.gain.cance
 function sfx(k){
  if(!AU.sfxOn||!auInit())return;if(AU.ctx.state!=='running'){AU.ctx.resume&&AU.ctx.resume();if(AU.ctx.state!=='running')return}
  const n=AU.ctx.currentTime+.005,F=AU.fx;
+ if(k==='cele'){[74,78,81,86,90].forEach((m,i)=>tone(F,'triangle',hz(m),n+i*.11,.55,.09,.005));[74,81,86,90].forEach(m=>tone(F,'sine',hz(m),n+.66,1.4,.055,.01));return}
  if(k==='tap')tone(F,'sine',1180,n,.07,.07,.003);
  else if(k==='type')tone(F,'triangle',1560,n,.045,.035,.002);
  else if(k==='saved'){if(Date.now()-AU.lastSave<1500)return;AU.lastSave=Date.now();tone(F,'sine',hz(86),n,.45,.06,.004);tone(F,'sine',hz(93),n+.09,.6,.055,.004)}
@@ -922,6 +952,7 @@ backend.start(o=>{
  if(LOADED&&!DEMO)STORES.forEach(s=>{const a=((((DATA[s.id]||{}).t||{})[day]||{}).stock)||0,b=((((o[s.id]||{}).t||{})[day]||{}).stock)||0;if(b>a&&Date.now()-(MYW[s.id]||0)>6000&&Date.now()-(toast.last[s.id]||0)>20000){toast.last[s.id]=Date.now();toast(`${s.n} 점포가 재고를 입력했어요`)}});
  const first=!LOADED;DATA=o;LOADED=true;if(first)enter();if(pctx)applyLocal(pctx,pend);
  if(!first&&(tab==='stock'||tab==='waste')&&document.querySelector('table.mx[data-k]'))fillMatrix();else render();
+ if(first&&/[?&]cele=1/.test(location.search))setTimeout(celebrate,900);else setTimeout(celeCheck,first?1200:300);
 },setSync);
 if(!DEMO&&!self.firebase)setSync('fail');
 </script>
