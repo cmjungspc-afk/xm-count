@@ -545,7 +545,7 @@ const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
  b.innerHTML=h;document.body.appendChild(b);
  const st=document.createElement('style');st.textContent=[...Array(n)].map((_,i)=>`#snowfall i:nth-child(${i+1})::before{animation-duration:${(2.5+Math.random()*3).toFixed(1)}s}`).join('');document.head.appendChild(st)})();
 // 새 버전 확인: 고친 내용이 올라오면 예전 화면이 남아 있지 않게 스스로 새로 연다(입력 중에는 기다린다).
-const VER='20261230-1916';
+const VER='20261230-1925';
 function verCheck(){fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;
  let done='';try{done=sessionStorage.getItem('giftcount_ver')||''}catch(e){}if(done===m[1])return;
  const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
@@ -708,7 +708,7 @@ const MYW={};toast.last={};
 const PETAL='<svg viewBox="0 0 20 20"><path d="M10 1c4 3 7 7 7 11a7 7 0 0 1-14 0c0-4 3-8 7-11z" fill="#ffb3aa"/><path d="M10 6v10" stroke="#ff8a80" stroke-width="1" /></svg>';
 function bow(st){if($('bow')||!st)return;const o=document.createElement('div');o.id='bow';let pt='';
  for(let i=0;i<14;i++){const d=5+Math.random()*5;pt+=`<i class="pt" style="left:${(Math.random()*110).toFixed(0)}%;width:${(10+Math.random()*10).toFixed(0)}px;height:${(10+Math.random()*10).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${(-Math.random()*d).toFixed(1)}s;opacity:${(.6+Math.random()*.4).toFixed(2)}">${PETAL}</i>`}
- o.innerHTML=pt+`<div class="stage"><div class="frm"><img src="${bowBlob?URL.createObjectURL(bowBlob):'yang.webp'}" alt="한복 입은 붉은 양이 세배하는 모습" width="640" height="360"></div><div class="msg"><h3>파리크라상 여러분<br><b>새해 복</b> 많이 받으세요</h3><p><b>${esc(st.n)}</b> 입력 감사합니다 · 고생하셨어요</p><small>화면을 누르면 닫혀요</small></div></div>`;
+ o.innerHTML=pt+`<div class="stage"><div class="frm"><img src="${bowBlob?URL.createObjectURL(bowBlob):'yang.webp'}" alt="한복 입은 붉은 양이 세배하는 모습" width="640" height="360"></div><div class="msg"><h3>파리크라상 여러분<br><b>새해 복</b> 많이 받으세요</h3><p><b>${esc(st.n)}점</b>, 입력 감사합니다.<br>퇴근길 조심하세요</p><small>화면을 누르면 닫혀요</small></div></div>`;
  document.body.appendChild(o);sfx('bow');let end=false;
  const close=()=>{if(end)return;end=true;o.classList.add('out');setTimeout(()=>o.remove(),460)};o.addEventListener('click',close);setTimeout(close,9500)}
 let bowBlob=null;
