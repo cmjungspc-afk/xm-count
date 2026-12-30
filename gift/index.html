@@ -427,7 +427,9 @@ body.soloing .sndfab{display:none}
 #bow .msg{position:relative;margin-top:16px}
 #bow .stage{width:min(440px,94vw)}
 #bow .frm{position:relative;border-radius:20px;overflow:hidden;border:3px solid #fff3d6;box-shadow:0 0 0 4px rgba(111,227,204,.5),0 0 44px rgba(255,170,110,.45),0 22px 50px rgba(0,0,0,.55);background:#2a1a12;animation:bowfrm .7s cubic-bezier(.2,1.4,.4,1) both}
-#bow .frm img{display:block;width:100%;height:auto;aspect-ratio:16/9}
+#bow .frm video{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#2a1a12}
+#bow .stage{width:min(400px,92vw)}
+#bow .msg p{font-size:18px;line-height:1.45;color:#eafff9;animation-delay:.6s}#bow .msg p b{color:#7be8d1;font-size:21px}#bow .msg small{animation-delay:1.4s}
 @keyframes bowfrm{from{opacity:0;transform:scale(.7) translateY(30px)}to{opacity:1;transform:none}}
 #bow .msg h3{animation-delay:.9s}#bow .msg p{animation-delay:1.3s}#bow .msg small{animation-delay:2.2s}
 #bow .msg h3{margin:0;line-height:1.25;font-size:clamp(23px,7vw,30px);font-weight:900;letter-spacing:-.02em;color:#fff3d6;text-shadow:0 2px 0 #9b241c,0 0 18px rgba(255,120,90,.55);animation:bowtxt .7s 2.5s cubic-bezier(.2,1.5,.4,1) both}
@@ -545,7 +547,7 @@ const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
  b.innerHTML=h;document.body.appendChild(b);
  const st=document.createElement('style');st.textContent=[...Array(n)].map((_,i)=>`#snowfall i:nth-child(${i+1})::before{animation-duration:${(2.5+Math.random()*3).toFixed(1)}s}`).join('');document.head.appendChild(st)})();
 // 새 버전 확인: 고친 내용이 올라오면 예전 화면이 남아 있지 않게 스스로 새로 연다(입력 중에는 기다린다).
-const VER='20261230-1925';
+const VER='20261230-1935';
 function verCheck(){fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;
  let done='';try{done=sessionStorage.getItem('giftcount_ver')||''}catch(e){}if(done===m[1])return;
  const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
@@ -708,13 +710,17 @@ const MYW={};toast.last={};
 const PETAL='<svg viewBox="0 0 20 20"><path d="M10 1c4 3 7 7 7 11a7 7 0 0 1-14 0c0-4 3-8 7-11z" fill="#ffb3aa"/><path d="M10 6v10" stroke="#ff8a80" stroke-width="1" /></svg>';
 function bow(st){if($('bow')||!st)return;const o=document.createElement('div');o.id='bow';let pt='';
  for(let i=0;i<14;i++){const d=5+Math.random()*5;pt+=`<i class="pt" style="left:${(Math.random()*110).toFixed(0)}%;width:${(10+Math.random()*10).toFixed(0)}px;height:${(10+Math.random()*10).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${(-Math.random()*d).toFixed(1)}s;opacity:${(.6+Math.random()*.4).toFixed(2)}">${PETAL}</i>`}
- o.innerHTML=pt+`<div class="stage"><div class="frm"><img src="${bowBlob?URL.createObjectURL(bowBlob):'yang.webp'}" alt="한복 입은 붉은 양이 세배하는 모습" width="640" height="360"></div><div class="msg"><h3>파리크라상 여러분<br><b>새해 복</b> 많이 받으세요</h3><p><b>${esc(st.n)}점</b>, 입력 감사합니다.<br>퇴근길 조심하세요</p><small>화면을 누르면 닫혀요</small></div></div>`;
- document.body.appendChild(o);sfx('bow');let end=false;
- const close=()=>{if(end)return;end=true;o.classList.add('out');setTimeout(()=>o.remove(),460)};o.addEventListener('click',close);setTimeout(close,9500)}
+ o.innerHTML=pt+`<div class="stage"><div class="frm"><video playsinline webkit-playsinline preload="auto" poster="yang.jpg" src="${bowBlob?URL.createObjectURL(bowBlob):'yang.mp4'}" aria-label="한복 입은 붉은 양이 새해 인사하는 영상" width="640" height="480"></video></div><div class="msg"><p><b>${esc(st.n)}점</b>, 입력 감사합니다.<br>퇴근길 조심하세요</p><small>화면을 누르면 닫혀요</small></div></div>`;
+ document.body.appendChild(o);let end=false;const v=o.querySelector('video'),snd=AU.sfxOn||AU.bgm;
+ // 양이 직접 말하는 영상: 음향을 켰으면 소리와 함께, 껐으면 소리 없이. 말하는 동안 배경음은 줄인다
+ const duck=x=>{try{if(AU.ctx&&AU.out)AU.out.gain.setTargetAtTime(x,AU.ctx.currentTime,.08)}catch(e){}};
+ v.muted=!snd;if(snd)duck(.12);const pl=v.play();if(pl&&pl.catch)pl.catch(()=>{v.muted=true;duck(.9);v.play().catch(()=>{})});
+ const close=()=>{if(end)return;end=true;duck(.9);try{v.pause()}catch(e){}o.classList.add('out');setTimeout(()=>o.remove(),460)};
+ o.addEventListener('click',close);v.addEventListener('ended',()=>setTimeout(close,1400));setTimeout(close,16000)}
 let bowBlob=null;
 // 내 점포만 보기: 자기 점포 입력 칸을 누르면 다른 점포 줄은 숨기고 품목 + 내 점포 줄만 남긴다. 아래 "저장하기"를 누르면 전체 표로 돌아오고 양이 세배한다
 let solo='';
-setTimeout(()=>{fetch('yang.webp').then(r=>r.ok?r.blob():null).then(b=>{bowBlob=b}).catch(()=>{})},1500);   // 양 영상은 미리 받아 둔다
+setTimeout(()=>{fetch('yang.mp4').then(r=>r.ok?r.blob():null).then(b=>{bowBlob=b}).catch(()=>{})},1500);   // 양 영상은 미리 받아 둔다
 function applySolo(){const tb=document.querySelector('table.mx.ed[data-k="stock"]'),old=$('solobar');
  document.body.classList.toggle('soloing',!!(tb&&solo&&tab==='stock'));
  if(!tb||!solo||tab!=='stock'){if(old)old.remove();document.querySelectorAll('.sheet.solo').forEach(x=>x.classList.remove('solo'));return}
@@ -995,7 +1001,7 @@ backend.start(o=>{
  if(LOADED&&!DEMO)STORES.forEach(s=>{const a=((((DATA[s.id]||{}).t||{})[day]||{}).stock)||0,b=((((o[s.id]||{}).t||{})[day]||{}).stock)||0;if(b>a&&Date.now()-(MYW[s.id]||0)>6000&&Date.now()-(toast.last[s.id]||0)>20000){toast.last[s.id]=Date.now();toast(`${s.n} 점포가 재고를 입력했어요`)}});
  const first=!LOADED;DATA=o;LOADED=true;if(first)enter();if(pctx)applyLocal(pctx,pend);
  if(!first&&(tab==='stock'||tab==='waste')&&document.querySelector('table.mx[data-k]'))fillMatrix();else render();
- if(first&&/[?&]bow=1/.test(location.search))setTimeout(()=>bow(STORES[14]),900);
+ if(first&&/[?&]bow=1/.test(location.search)){setTimeout(()=>toast('화면을 한 번 누르면 양 영상 미리보기가 시작돼요'),900);document.addEventListener('pointerup',()=>setTimeout(()=>bow(STORES[14]),50),{once:true})}
 },setSync);
 if(!DEMO&&!self.firebase)setSync('fail');
 </script>
