@@ -413,8 +413,13 @@ header::before{content:"";position:absolute;left:0;bottom:0;height:62%;width:cal
 #bow .eye{transform-box:fill-box;transform-origin:center;animation:boweye 3.3s 1.35s ease both}
 #bow .leg{transform-box:view-box;transform-origin:138px 168px;animation:bowleg 3.3s 1.35s ease both}
 #bow .tail{transform-box:fill-box;transform-origin:left center;animation:bowtail .5s ease-in-out infinite alternate}
-#bow .msg{position:relative;margin-top:-6px}
-#bow .msg h3{margin:0;font-size:30px;font-weight:900;letter-spacing:-.02em;color:#fff3d6;text-shadow:0 2px 0 #9b241c,0 0 18px rgba(255,120,90,.55);animation:bowtxt .7s 2.5s cubic-bezier(.2,1.5,.4,1) both}
+#bow .msg{position:relative;margin-top:16px}
+#bow .stage{width:min(440px,94vw)}
+#bow .frm{position:relative;border-radius:20px;overflow:hidden;border:3px solid #fff3d6;box-shadow:0 0 0 4px rgba(111,227,204,.5),0 0 44px rgba(255,170,110,.45),0 22px 50px rgba(0,0,0,.55);background:#2a1a12;animation:bowfrm .7s cubic-bezier(.2,1.4,.4,1) both}
+#bow .frm img{display:block;width:100%;height:auto;aspect-ratio:16/9}
+@keyframes bowfrm{from{opacity:0;transform:scale(.7) translateY(30px)}to{opacity:1;transform:none}}
+#bow .msg h3{animation-delay:.9s}#bow .msg p{animation-delay:1.3s}#bow .msg small{animation-delay:2.2s}
+#bow .msg h3{margin:0;line-height:1.25;font-size:clamp(23px,7vw,30px);font-weight:900;letter-spacing:-.02em;color:#fff3d6;text-shadow:0 2px 0 #9b241c,0 0 18px rgba(255,120,90,.55);animation:bowtxt .7s 2.5s cubic-bezier(.2,1.5,.4,1) both}
 #bow .msg h3 b{color:#ff6f61}
 #bow .msg p{margin:8px 0 0;font-size:15.5px;font-weight:700;color:#bfeee2;animation:bowtxt .6s 2.9s ease both}
 #bow .msg p b{color:#fff}
@@ -529,7 +534,7 @@ const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
  b.innerHTML=h;document.body.appendChild(b);
  const st=document.createElement('style');st.textContent=[...Array(n)].map((_,i)=>`#snowfall i:nth-child(${i+1})::before{animation-duration:${(2.5+Math.random()*3).toFixed(1)}s}`).join('');document.head.appendChild(st)})();
 // 새 버전 확인: 고친 내용이 올라오면 예전 화면이 남아 있지 않게 스스로 새로 연다(입력 중에는 기다린다).
-const VER='20261230-1806';
+const VER='20261230-1822';
 function verCheck(){fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;
  let done='';try{done=sessionStorage.getItem('giftcount_ver')||''}catch(e){}if(done===m[1])return;
  const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
@@ -689,38 +694,21 @@ function runCU(){document.querySelectorAll('.cu').forEach(el=>{const k=el.datase
  const t0=performance.now(),D=650;el.classList.add('tick');const step=t=>{const x=Math.min(1,(t-t0)/D),e=1-Math.pow(1-x,3);if(!el.isConnected)return;el.textContent=F(from+(to-from)*e);if(x<1)requestAnimationFrame(step);else el.classList.remove('tick')};requestAnimationFrame(step)})}
 const MYW={};toast.last={};
 // 점포 입력이 끝나면 붉은 양이 세배: 내가 입력한 점포 줄에서 손을 뗀 뒤 6초 동안 더 안 넣으면, 점포마다 하루 한 번
-const YANG=`<svg class="yg" viewBox="0 0 260 260" aria-hidden="true">
-<ellipse cx="136" cy="236" rx="74" ry="9" fill="rgba(0,0,0,.28)"/>
-<g class="walk"><g class="hop">
- <g class="leg"><rect x="121" y="166" width="15" height="62" rx="7" fill="#f6efe4"/><rect x="143" y="166" width="15" height="62" rx="7" fill="#fffaf2"/><path d="M119 220h19v9a5 5 0 0 1-5 5h-9a5 5 0 0 1-5-5z" fill="#3a2a25"/><path d="M141 220h19v9a5 5 0 0 1-5 5h-9a5 5 0 0 1-5-5z" fill="#3a2a25"/></g>
- <g class="up">
-  <g class="tail"><circle cx="181" cy="150" r="11" fill="#fffaf2"/><circle cx="190" cy="145" r="7" fill="#fff"/></g>
-  <g fill="#fffaf2"><circle cx="140" cy="128" r="40"/><circle cx="112" cy="118" r="22"/><circle cx="166" cy="112" r="24"/><circle cx="170" cy="144" r="22"/><circle cx="116" cy="150" r="22"/><circle cx="142" cy="162" r="24"/><circle cx="138" cy="96" r="24"/></g>
-  <path d="M104 108c10-12 30-18 50-12 14 4 22 14 24 26l2 40c-22 12-58 12-80-2z" fill="#d8392f"/>
-  <path d="M104 108c10-12 30-18 50-12l-22 34z" fill="#f04a3d"/>
-  <path d="M100 160c22 14 58 14 80 2l.6 9c-24 13-58 12-80-2z" fill="#f3c969"/>
-  <path d="M132 130l22-34" stroke="#f3c969" stroke-width="5" stroke-linecap="round"/>
-  <path d="M128 132c-8 4-12 14-10 26" stroke="#ffe9a8" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="118" cy="160" r="5" fill="#ffe9a8"/>
-  <g class="arm"><path d="M124 118c-16 6-30 18-40 34" stroke="#d8392f" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M92 141l-9 13" stroke="#f3c969" stroke-width="20" stroke-linecap="butt"/><circle cx="80" cy="158" r="11" fill="#3a2a25"/></g>
-  <g>
-   <ellipse cx="128" cy="62" rx="10" ry="18" transform="rotate(38 128 62)" fill="#ffd9c7"/><ellipse cx="129" cy="63" rx="5" ry="11" transform="rotate(38 129 63)" fill="#ff9d94"/>
-   <g fill="#fff"><circle cx="112" cy="40" r="17"/><circle cx="92" cy="38" r="15"/><circle cx="128" cy="50" r="15"/><circle cx="76" cy="46" r="12"/><circle cx="103" cy="30" r="13"/></g>
-   <path d="M70 66c0-18 14-28 32-28s30 12 30 30c0 22-14 36-32 36S70 88 70 66z" fill="#ffe8d6"/>
-   <g class="eye"><ellipse cx="84" cy="66" rx="4.2" ry="5.6" fill="#2b1f1b"/><ellipse cx="108" cy="67" rx="4.2" ry="5.6" fill="#2b1f1b"/><circle cx="85.4" cy="64" r="1.5" fill="#fff"/><circle cx="109.4" cy="65" r="1.5" fill="#fff"/></g>
-   <ellipse cx="76" cy="80" rx="7" ry="4.5" fill="#ff9d94" opacity=".75"/><ellipse cx="116" cy="82" rx="7" ry="4.5" fill="#ff9d94" opacity=".75"/>
-   <path d="M91 79q5 3 10 0" stroke="#b5544a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M88 85q8 9 16 0" stroke="#b5544a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-   <path d="M82 30l10-14 9 10 10-12 8 16z" fill="#d8392f"/><path d="M82 30h37" stroke="#f3c969" stroke-width="4" stroke-linecap="round"/><circle cx="101" cy="13" r="4" fill="#f3c969"/>
-  </g>
- </g>
-</g></g></svg>`;
 const PETAL='<svg viewBox="0 0 20 20"><path d="M10 1c4 3 7 7 7 11a7 7 0 0 1-14 0c0-4 3-8 7-11z" fill="#ffb3aa"/><path d="M10 6v10" stroke="#ff8a80" stroke-width="1" /></svg>';
 function bow(st){if($('bow')||!st)return;const o=document.createElement('div');o.id='bow';let pt='';
  for(let i=0;i<14;i++){const d=5+Math.random()*5;pt+=`<i class="pt" style="left:${(Math.random()*110).toFixed(0)}%;width:${(10+Math.random()*10).toFixed(0)}px;height:${(10+Math.random()*10).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${(-Math.random()*d).toFixed(1)}s;opacity:${(.6+Math.random()*.4).toFixed(2)}">${PETAL}</i>`}
- o.innerHTML=pt+`<div class="stage"><div class="sun"></div>${YANG}<div class="msg"><h3><b>새해 복</b> 많이 받으세요</h3><p><b>${esc(st.n)}</b> 입력 감사합니다 · 고생하셨어요</p><small>화면을 누르면 닫혀요</small></div></div>`;
- document.body.appendChild(o);sfx('bow');let end=false;const close=()=>{if(end)return;end=true;o.classList.add('out');setTimeout(()=>o.remove(),460)};o.addEventListener('click',close);setTimeout(close,7500)}
+ o.innerHTML=pt+`<div class="stage"><div class="frm"><img src="${bowBlob?URL.createObjectURL(bowBlob):'yang.webp'}" alt="한복 입은 붉은 양이 세배하는 모습" width="640" height="360"></div><div class="msg"><h3>파리크라상 여러분<br><b>새해 복</b> 많이 받으세요</h3><p><b>${esc(st.n)}</b> 입력 감사합니다 · 고생하셨어요</p><small>화면을 누르면 닫혀요</small></div></div>`;
+ document.body.appendChild(o);sfx('bow');let end=false,sayT=0;const img=o.querySelector('.frm img');
+ // 양이 입을 여는 장면(시작 2초 뒤)에 맞춰 목소리가 나온다
+ const go=()=>{sayT=setTimeout(yangSay,1900)};if(img.complete)go();else img.addEventListener('load',go,{once:true});
+ const close=()=>{if(end)return;end=true;clearTimeout(sayT);try{speechSynthesis.cancel()}catch(e){}o.classList.add('out');setTimeout(()=>o.remove(),460)};o.addEventListener('click',close);setTimeout(close,9500)}
+// 양 목소리: 휴대폰·컴퓨터에 들어 있는 한국어 읽어 주기 기능을 쓴다(음향을 켰을 때만, 없는 기기는 조용히 넘어감)
+let bowBlob=null;
+function yangSay(){try{if(!AU.sfxOn||!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance('파리크라상 여러분, 새해 복 많이 받으세요!');u.lang='ko-KR';u.pitch=1.7;u.rate=1.02;u.volume=1;
+ const v=speechSynthesis.getVoices().find(x=>/^ko/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 let bowSid='',bowT=0;
 function bowDone(){try{const j=JSON.parse(ls.get('giftcount_bow')||'{}');return j.d===today?j.ids||[]:[]}catch(e){return[]}}
-function bowArm(sid){bowSid=sid;clearTimeout(bowT);bowT=setTimeout(()=>{const st=STORES.find(x=>x.id===bowSid);
+function bowArm(sid){if(!bowArm.pre){bowArm.pre=1;fetch('yang.webp').then(r=>r.ok?r.blob():null).then(b=>{bowBlob=b}).catch(()=>{});try{speechSynthesis.getVoices()}catch(e){}}bowSid=sid;clearTimeout(bowT);bowT=setTimeout(()=>{const st=STORES.find(x=>x.id===bowSid);
  if(!st||document.querySelector('input.c:focus')||day!==today||!MYW[st.id]||!has(st.id,today,'stock'))return;
  const ids=bowDone();if(ids.includes(st.id))return;ids.push(st.id);ls.set('giftcount_bow',JSON.stringify({d:today,ids}));bow(st)},6000)}
 function toast(msg){let b=$('toasts');const t=document.createElement('div');t.className='toast';t.textContent=msg;b.appendChild(t);while(b.children.length>3)b.firstChild.remove();setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400)},3200)}
