@@ -541,7 +541,7 @@ const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
  b.innerHTML=h;document.body.appendChild(b);
  const st=document.createElement('style');st.textContent=[...Array(n)].map((_,i)=>`#snowfall i:nth-child(${i+1})::before{animation-duration:${(2.5+Math.random()*3).toFixed(1)}s}`).join('');document.head.appendChild(st)})();
 // 새 버전 확인: 고친 내용이 올라오면 예전 화면이 남아 있지 않게 스스로 새로 연다(입력 중에는 기다린다).
-const VER='20261230-1836';
+const VER='20261230-1852';
 function verCheck(){fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;
  let done='';try{done=sessionStorage.getItem('giftcount_ver')||''}catch(e){}if(done===m[1])return;
  const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
@@ -714,7 +714,7 @@ function bowDone(){try{const j=JSON.parse(ls.get('giftcount_bow')||'{}');return 
 setTimeout(()=>{fetch('yang.webp').then(r=>r.ok?r.blob():null).then(b=>{bowBlob=b}).catch(()=>{})},1500);
 function bowArm(sid){askClose();bowSid=sid;clearTimeout(bowT);bowT=setTimeout(()=>{const st=STORES.find(x=>x.id===bowSid);
  if(!st||document.querySelector('input.c:focus')||day!==today||!MYW[st.id]||!has(st.id,today,'stock'))return;
- if(bowDone().includes(st.id))return;askDone(st)},1800)}
+ if(bowDone().includes(st.id))return;askDone(st)},600)}
 // "입력을 마치시겠습니까?" — 확인을 눌러야 양이 나온다. 아직이면 닫고, 다음에 손을 떼면 다시 묻는다
 function askClose(){const a=$('ask');if(a)a.remove()}
 function askDone(st){askClose();if($('bow'))return;const o=document.createElement('div');o.id='ask';o.setAttribute('role','dialog');
