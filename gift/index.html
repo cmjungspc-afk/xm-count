@@ -392,6 +392,7 @@ header::before{content:"";position:absolute;left:0;bottom:0;height:62%;width:cal
 /* 눈 내리기: 화면 전체에 또렷하게. 표(.sheet)는 눈보다 앞에 있어서 표 위로는 눈이 지나가지 않는다 */
 #snowfall{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden;contain:strict}
 .sheet{z-index:16}
+.cards{position:relative;z-index:16}   /* 금액·수량 카드도 눈보다 앞 */
 #snowfall i{position:absolute;top:-26px;display:block;animation:snowY linear infinite;will-change:transform}
 #snowfall i::before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(38,150,130,.5),0 0 9px 2px rgba(120,235,212,.95);animation:snowX ease-in-out infinite alternate}
 #snowfall i.f{width:auto!important;height:auto!important}
@@ -494,7 +495,7 @@ const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
  b.innerHTML=h;document.body.appendChild(b);
  const st=document.createElement('style');st.textContent=[...Array(n)].map((_,i)=>`#snowfall i:nth-child(${i+1})::before{animation-duration:${(2.5+Math.random()*3).toFixed(1)}s}`).join('');document.head.appendChild(st)})();
 // 새 버전 확인: 고친 내용이 올라오면 예전 화면이 남아 있지 않게 스스로 새로 연다(입력 중에는 기다린다).
-const VER='20261230-1741';
+const VER='20261230-1748';
 function verCheck(){fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;
  let done='';try{done=sessionStorage.getItem('giftcount_ver')||''}catch(e){}if(done===m[1])return;
  const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
