@@ -455,6 +455,21 @@ body.soloing .sndfab{display:none}
 @keyframes bowpet{to{transform:translate(-60px,calc(100vh + 40px))}}
 @keyframes bowspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#bow .walk,#bow .hop,#bow .up,#bow .arm,#bow .eye,#bow .leg{animation:none}}
+
+/* ───────── 하단 이동 탭: X-mas 케익 · 연말 선물 · 설 선물 (세 화면 공통) ───────── */
+.appnav{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:min(430px,calc(100vw - 16px));padding:5px;border-radius:22px;background:rgba(14,18,17,.9);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(217,183,111,.55);box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","One UI Sans KR","Malgun Gothic",system-ui,sans-serif}
+.appnav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 2px 5px;border-radius:17px;text-decoration:none;color:#c3cbc6;font-size:12.5px;font-weight:800;letter-spacing:0;line-height:1.1;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s,transform .12s}
+.appnav a:active{transform:scale(.96)}
+.appnav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.appnav a[aria-current=page]{color:#2a1a08;background:linear-gradient(180deg,#fbeecb,#e3c480 60%,#cfa95c);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(120,88,20,.22),0 4px 14px rgba(217,183,111,.4)}
+.appnav a i{position:absolute;top:3px;right:50%;margin-right:-38px;font-style:normal;font-size:8.5px;font-weight:900;letter-spacing:.04em;line-height:1;padding:2.5px 4.5px;border-radius:999px;background:#c8473c;color:#fff}
+.appnav a[aria-current=page] i{display:none}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+body.soloing .appnav,body:has(input:focus,textarea:focus,select:focus) .appnav,body:has(#bow) .appnav,body:has(#pe) .appnav{display:none}
+@media print{.appnav{display:none}}
+/* 하단 이동 탭 위로 올림 */
+.sndfab{bottom:calc(84px + env(safe-area-inset-bottom))}
+#toasts{bottom:calc(86px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -482,6 +497,11 @@ body.soloing .sndfab{display:none}
  <div class="bar" id="bar"></div>
  <div id="view"></div>
 </main>
+<nav class="appnav" aria-label="취합봇 이동">
+ <a href="../" data-app="cake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M5 16c1.200 1.200 2.300 1.200 3.500 0s2.300-1.200 3.500 0 2.300 1.200 3.500 0 2.300-1.200 3.500 0"/><path d="M12 12V9.300"/><path d="M12 5.600c1 1 1 2.200 0 3.200-1-1-1-2.200 0-3.200z"/></svg><span>X-mas 케익</span></a>
+ <a href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 10.500h15V20h-15z"/><path d="M3.500 7.500h17v3h-17z"/><path d="M12 7.500V20"/><path d="M12 7.500c-1.500-3.600-6-3.600-5.200-1 .4 1.100 2.600 1 5.200 1z"/><path d="M12 7.500c1.500-3.600 6-3.600 5.200-1-.4 1.100-2.600 1-5.200 1z"/></svg><span>연말 선물</span></a>
+ <a href="../seol/" data-app="seol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9C5.200 11.300 4 14.600 5 17.500c.8 2.300 3.300 3 7 3s6.200-.7 7-3c1-2.900-.2-6.200-3.500-8.500"/><path d="M8.500 9c1 .7 2.200 1 3.500 1s2.500-.3 3.500-1"/><path d="M8.500 9 7 4.800l2.500 1.300L12 4.200l2.500 1.900L17 4.800 15.500 9"/><path d="M12 10v2.800"/><circle cx="12" cy="14.600" r="1.700"/></svg><span>설 선물<i>NEW</i></span></a>
+</nav>
 <div id="toasts" aria-live="polite"></div>
 <div class="sndfab" id="sndfab"><button id="sndBtn" aria-label="음향 켜기/끄기"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="lb">음향</span></button></div>
 <script>
@@ -550,7 +570,7 @@ const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
  b.innerHTML=h;document.body.appendChild(b);
  const st=document.createElement('style');st.textContent=[...Array(n)].map((_,i)=>`#snowfall i:nth-child(${i+1})::before{animation-duration:${(2.5+Math.random()*3).toFixed(1)}s}`).join('');document.head.appendChild(st)})();
 // 새 버전 확인: 고친 내용이 올라오면 예전 화면이 남아 있지 않게 스스로 새로 연다(입력 중에는 기다린다).
-const VER='20261230-2030';
+const VER='20270101-2000';
 function verCheck(){fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;
  let done='';try{done=sessionStorage.getItem('giftcount_ver')||''}catch(e){}if(done===m[1])return;
  const a=document.activeElement;if(a&&a.tagName==='INPUT')return;

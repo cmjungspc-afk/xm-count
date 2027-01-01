@@ -1,0 +1,12 @@
+{
+  "name": "설 선물취합봇",
+  "short_name": "설 선물취합봇",
+  "id": "/xm-count/seol/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#170b0f",
+  "theme_color": "#3a0f1a",
+  "lang": "ko",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}
