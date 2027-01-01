@@ -527,18 +527,20 @@ header::before,header::after{display:none}
 @media (max-width:520px){#pe{padding-left:6px;padding-right:6px}#peL{padding:0 10px 8px}#peL .gh{margin:0 -10px}}
 
 /* 하단 이동 탭이 생겨서, 떠 있는 버튼·알림은 그 위로 올린다 */
-.sndfab{bottom:calc(84px + env(safe-area-inset-bottom))}
-#toasts{bottom:calc(86px + env(safe-area-inset-bottom))}
+.sndfab{bottom:calc(46px + env(safe-area-inset-bottom))}
+#toasts{bottom:calc(48px + env(safe-area-inset-bottom))}
 
-/* ───────── 하단 이동 탭: X-mas 케익 · 연말 선물 · 설 선물 (세 화면 공통) ───────── */
-.appnav{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:min(430px,calc(100vw - 16px));padding:5px;border-radius:22px;background:rgba(14,18,17,.9);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(217,183,111,.55);box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","One UI Sans KR","Malgun Gothic",system-ui,sans-serif}
-.appnav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 2px 5px;border-radius:17px;text-decoration:none;color:#c3cbc6;font-size:12.5px;font-weight:800;letter-spacing:0;line-height:1.1;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s,transform .12s}
-.appnav a:active{transform:scale(.96)}
-.appnav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.appnav a[aria-current=page]{color:#2a1a08;background:linear-gradient(180deg,#fbeecb,#e3c480 60%,#cfa95c);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(120,88,20,.22),0 4px 14px rgba(217,183,111,.4)}
-.appnav a i{position:absolute;top:3px;right:50%;margin-right:-38px;font-style:normal;font-size:8.5px;font-weight:900;letter-spacing:.04em;line-height:1;padding:2.5px 4.5px;border-radius:999px;background:#c8473c;color:#fff}
+/* ───────── 하단 이동 탭: 엑셀 시트 탭처럼 화면 맨 아래에 얇게 (세 화면 공통) ───────── */
+.appnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:flex-end;gap:2px;padding:0 8px calc(3px + env(safe-area-inset-bottom));background:#101715;border-top:1px solid rgba(217,183,111,.55);box-shadow:0 -4px 14px rgba(0,0,0,.35);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","One UI Sans KR","Malgun Gothic",system-ui,sans-serif}
+.appnav a{position:relative;display:flex;align-items:center;gap:5px;height:32px;padding:0 13px;margin-top:-1px;border:1px solid transparent;border-top:0;border-radius:0 0 8px 8px;text-decoration:none;color:#aab4ae;font-size:13px;font-weight:700;letter-spacing:0;line-height:1;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.appnav a+a::before{content:"";position:absolute;left:-2px;top:9px;bottom:9px;width:1px;background:rgba(255,255,255,.14)}
+.appnav a:active{background:rgba(255,255,255,.08)}
+.appnav svg{display:none}
+.appnav a[aria-current=page]{color:#2a1a08;font-weight:900;background:linear-gradient(180deg,#fbeecb,#e3c480);border-color:#cfa95c;box-shadow:inset 0 -3px 0 #b98a2e}
+.appnav a[aria-current=page]::before,.appnav a[aria-current=page]+a::before{display:none}
+.appnav a i{font-style:normal;font-size:8px;font-weight:900;letter-spacing:.03em;line-height:1;padding:2px 4px;border-radius:999px;background:#c8473c;color:#fff}
 .appnav a[aria-current=page] i{display:none}
-body{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+body{padding-bottom:calc(52px + env(safe-area-inset-bottom))!important}
 body.soloing .appnav,body:has(input:focus,textarea:focus,select:focus) .appnav,body:has(#bow) .appnav,body:has(#pe) .appnav{display:none}
 @media print{.appnav{display:none}}
 </style>
@@ -652,7 +654,7 @@ const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
  b.innerHTML=h;document.body.appendChild(b);
  const st=document.createElement('style');st.textContent=[...Array(n)].map((_,i)=>`#snowfall i:nth-child(${i+1})::before{animation-duration:${(2.5+Math.random()*3).toFixed(1)}s}`).join('');document.head.appendChild(st)})();
 // 새 버전 확인: 고친 내용이 올라오면 예전 화면이 남아 있지 않게 스스로 새로 연다(입력 중에는 기다린다).
-const VER='20270101-2015';
+const VER='20270101-2030';
 function verCheck(){fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;
  let done='';try{done=sessionStorage.getItem('seolcount_ver')||''}catch(e){}if(done===m[1])return;
  const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
