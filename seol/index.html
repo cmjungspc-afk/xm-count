@@ -654,7 +654,7 @@ const tsOf=(sid,d,k)=>((((DATA[sid]||{}).t||{})[d]||{})[k])||0;
  b.innerHTML=h;document.body.appendChild(b);
  const st=document.createElement('style');st.textContent=[...Array(n)].map((_,i)=>`#snowfall i:nth-child(${i+1})::before{animation-duration:${(2.5+Math.random()*3).toFixed(1)}s}`).join('');document.head.appendChild(st)})();
 // 새 버전 확인: 고친 내용이 올라오면 예전 화면이 남아 있지 않게 스스로 새로 연다(입력 중에는 기다린다).
-const VER='20270101-2030';
+const VER='20270101-2040';
 function verCheck(){fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const VER='([^']+)'/.exec(t);if(!m||m[1]===VER)return;
  let done='';try{done=sessionStorage.getItem('seolcount_ver')||''}catch(e){}if(done===m[1])return;
  const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
@@ -830,7 +830,7 @@ function bow(st){if($('bow')||!st)return;const o=document.createElement('div');o
 let bowBlob=null;
 // 내 점포만 보기: 자기 점포 입력 칸을 누르면 다른 점포 줄은 숨기고 품목 + 내 점포 줄만 남긴다. 아래 "저장하기"를 누르면 전체 표로 돌아오고 양이 세배한다
 let solo='';
-setTimeout(()=>{try{document.fonts.load("30px 'YangPen'",'이촌점 입력 감사합니다.')}catch(e){}fetch('yang.mp4').then(r=>r.ok?r.blob():null).then(b=>{bowBlob=b}).catch(()=>{})},1500);   // 양 영상은 미리 받아 둔다
+setTimeout(()=>{try{document.fonts.load("30px 'YangPen'",'이촌점 입력 감사합니다.')}catch(e){}},1500);   // 양 영상은 미리 받아 둔다
 function applySolo(){const tb=document.querySelector('table.mx.ed[data-k="stock"]'),old=$('solobar');
  document.body.classList.toggle('soloing',!!(tb&&solo&&tab==='stock'));
  if(!tb||!solo||tab!=='stock'){if(old)old.remove();document.querySelectorAll('.sheet.solo').forEach(x=>x.classList.remove('solo'));return}
@@ -839,7 +839,7 @@ function applySolo(){const tb=document.querySelector('table.mx.ed[data-k="stock"
  if(!old){const b=document.createElement('div');b.id='solobar';b.innerHTML=`<p><b>${esc(st.n)}</b> 재고 입력 중 <small>숫자는 넣는 즉시 저장돼요</small></p><div><button type="button" data-a="all">전체 표 보기</button><button type="button" data-a="save">저장하기</button></div>`;
   b.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;const me=STORES.find(x=>x.id===solo);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();flush();solo='';hideHint();applySolo();sfx('tap');
    const row=me&&document.querySelector(`table.mx.ed tr[data-s="${me.id}"]`);if(row)row.scrollIntoView({block:'center'});
-   if(a==='save'&&me)bow(me)});
+   if(a==='save'&&me){sfx('ok');toast(`${me.n} 재고를 저장했어요`)}});
   tb.closest('.mxw').after(b)}else old.querySelector('p b').textContent=st.n}
 function enterSolo(sid,inp){if(solo===sid||day!==today&&!admin)return;solo=sid;applySolo();if(inp)setTimeout(()=>inp.scrollIntoView({block:'center',inline:'nearest'}),60)}
 function toast(msg){let b=$('toasts');const t=document.createElement('div');t.className='toast';t.textContent=msg;b.appendChild(t);while(b.children.length>3)b.firstChild.remove();setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400)},3200)}
@@ -1156,7 +1156,7 @@ backend.start(o=>{
  if(LOADED&&!DEMO)STORES.forEach(s=>{const a=((((DATA[s.id]||{}).t||{})[day]||{}).stock)||0,b=((((o[s.id]||{}).t||{})[day]||{}).stock)||0;if(b>a&&Date.now()-(MYW[s.id]||0)>6000&&Date.now()-(toast.last[s.id]||0)>20000){toast.last[s.id]=Date.now();toast(`${s.n} 점포가 재고를 입력했어요`)}});
  const first=!LOADED;DATA=o;LOADED=true;if(first)enter();if(pctx)applyLocal(pctx,pend);
  if(PCH){PCH=false;render()}else if(!first&&(tab==='stock'||tab==='waste')&&document.querySelector('table.mx[data-k]'))fillMatrix();else render();
- if(first&&/[?&]bow=1/.test(location.search)){setTimeout(()=>toast('화면을 한 번 누르면 양 영상 미리보기가 시작돼요'),900);document.addEventListener('pointerup',()=>setTimeout(()=>bow(STORES[14]),50),{once:true})}
+ if(first&&/[?&]bow=1/.test(location.search)){}
 },setSync);
 if(!DEMO&&!self.firebase)setSync('fail');
 </script>
